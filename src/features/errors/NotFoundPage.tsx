@@ -1,3 +1,4 @@
+import { uiText } from '@/data/uiText';
 import { Link } from 'react-router-dom';
 import { Home, Compass } from 'lucide-react';
 import BallGame from './components/BallGame';
@@ -12,10 +13,10 @@ const NotFoundPage = () => {
         </h1>
       </div>
       <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-slate-100 mb-2">
-        迷失在副本之外
+        {uiText.errors.missing}
       </h2>
       <p className="text-slate-500 dark:text-slate-400 mb-6 max-w-md">
-        这条路线还未解锁，或者地图已经更新。用键盘打一局弹弹球，或者回到主城开始新冒险吧。
+        {uiText.errors.missingDescription}
       </p>
 
       <div className="mb-8 w-full flex justify-center">
@@ -24,13 +25,13 @@ const NotFoundPage = () => {
 
       <div className="flex flex-wrap gap-3 justify-center">
         <Link to="/" className="btn-primary">
-          <Home className="h-4 w-4 mr-2" /> 返回主城
+          <Home className="h-4 w-4 mr-2" /> {uiText.common.backHome}
         </Link>
         <Link
           to="/blog"
           className="btn-outline text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950"
         >
-          <Compass className="h-4 w-4 mr-2" /> 翻翻攻略
+          <Compass className="h-4 w-4 mr-2" /> {uiText.home.readBlog}
         </Link>
       </div>
     </div>

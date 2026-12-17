@@ -20,11 +20,12 @@ import { CollectionTab } from './tabs/CollectionTab';
 type TabId = 'idols' | 'concerts' | 'checkin' | 'collection';
 
 const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
-  { id: 'idols', label: '偶像墙', icon: Heart },
-  { id: 'concerts', label: '演唱会', icon: Calendar },
-  { id: 'checkin', label: '线下打卡', icon: CheckCircle2 },
-  { id: 'collection', label: '周边收藏', icon: Gift },
+  { id: 'idols', label: uiText.fandom.tabs.idols, icon: Heart },
+  { id: 'concerts', label: uiText.fandom.tabs.concerts, icon: Calendar },
+  { id: 'checkin', label: uiText.fandom.tabs.checkin, icon: CheckCircle2 },
+  { id: 'collection', label: uiText.fandom.tabs.collection, icon: Gift },
 ];
+const publishedLessons = lessons.filter((lesson) => lesson.trim() && lesson.trim() !== 'TODO');
 
 /** 顶部与底部共用同一份 Tab 状态，保证两个导航栏同步；layoutId 需各自唯一避免动画冲突 */
 const FandomTabNav = ({
@@ -43,11 +44,13 @@ const FandomTabNav = ({
   <div
     ref={scrollRef}
     onScroll={onScroll}
-    className="flex gap-1 p-1 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-slate-800 w-fit max-w-full overflow-x-auto scrollbar-none"
+    className="topic-tab-strip flex gap-1 p-1 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-slate-800 w-fit max-w-full overflow-x-auto scrollbar-none"
   >
     {TABS.map((tb) => (
       <button
         key={tb.id}
+        type="button"
+        aria-pressed={tab === tb.id}
         onClick={() => onSelect(tb.id)}
         className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${tab === tb.id
             ? 'text-white'
@@ -88,30 +91,30 @@ const FandomPage = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-canvas tint-rose">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen site-topic-fandom">
+      <div className="site-container site-page">
           <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mb-8"
+          className="site-page-intro"
         >
-          <div className="flex items-center gap-2 text-sm text-rose-500 mb-3">
+          <div className="flex items-center gap-2 site-topic-label text-sm mb-3">
             <Heart className="h-4 w-4 fill-rose-500" />
-            Fandom · {uiText.nav.fandom}
+            {uiText.nav.fandom}
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-slate-100 mb-3">
-            那些发着光的人
+          <h1 className="page-title mb-3">
+            {uiText.fandom.title}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mb-6">
             {fandomConfig.intro}
           </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <StatPill icon={Heart} value={stats.fanYears ? `${stats.fanYears}` : '—'} label="追星 (年)" tone="rose" />
-            <StatPill icon={Ticket} value={stats.attended} label="看过现场" tone="amber" />
-            <StatPill icon={CheckCircle2} value={stats.checkIns} label="打卡次数" tone="fuchsia" />
-            <StatPill icon={Gift} value={stats.items} label="珍藏周边" tone="indigo" />
+            <StatPill icon={Heart} value={stats.fanYears ? `${stats.fanYears}` : '—'} label={uiText.fandom.stats.years} tone="rose" />
+            <StatPill icon={Ticket} value={stats.attended} label={uiText.fandom.stats.shows} tone="amber" />
+            <StatPill icon={CheckCircle2} value={stats.checkIns} label={uiText.fandom.stats.checkins} tone="fuchsia" />
+            <StatPill icon={Gift} value={stats.items} label={uiText.fandom.stats.collections} tone="indigo" />
           </div>
         </motion.div>
 
@@ -150,7 +153,7 @@ const FandomPage = () => {
           />
         </div>
 
-        {lessons.length > 0 && (
+        {publishedLessons.length > 0 && (
           <motion.section
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -160,10 +163,10 @@ const FandomPage = () => {
           >
             <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100 mb-4">
               <Sparkles className="h-5 w-5 text-rose-500" />
-              我从他们身上学到的
+              {uiText.fandom.lessons}
             </h2>
             <ul className="space-y-3">
-              {lessons.map((l) => (
+              {publishedLessons.map((l) => (
                 <li key={l} className="flex items-start gap-3 text-slate-700 dark:text-slate-300">
                   <Heart className="shrink-0 h-4 w-4 mt-1 text-rose-400 fill-rose-300/60" />
                   <span className="leading-relaxed">{l}</span>
@@ -178,7 +181,7 @@ const FandomPage = () => {
         </div>
 
         <p className="mt-8 text-center text-xs text-slate-400 dark:text-slate-500">
-          本页内容仅作为个人记录，无任何商业用途与不当宣传意图
+          {uiText.fandom.notice}
         </p>
       </div>
     </div>

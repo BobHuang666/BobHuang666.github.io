@@ -1,4 +1,5 @@
 /** 档案「基本信息」Tab：教育背景、技术栈、证书、兴趣 */
+import { uiText } from '@/data/uiText';
 import { motion } from 'framer-motion';
 import { Code2, GraduationCap, Heart, Award } from 'lucide-react';
 import { profile, skillGroups, hobbies } from '@/data/profile';
@@ -38,7 +39,7 @@ const PillCloud = ({ groups }: { groups: SkillCategory[] }) => (
 export const BasicInfoTab = () => (
   <div className="space-y-8">
     <div>
-      <SectionHeading icon={GraduationCap} title="教育背景" />
+      <SectionHeading icon={GraduationCap} title={uiText.profile.education} />
       <div className="space-y-4">
         {profile.education.map((edu, i) => (
           <div
@@ -46,10 +47,10 @@ export const BasicInfoTab = () => (
             className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/40 dark:to-purple-950/40 rounded-xl p-6 border border-indigo-100 dark:border-indigo-900/50"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <InfoLine label="学校" value={edu.school} />
-              <InfoLine label="专业" value={edu.major} />
-              <InfoLine label="学历层次" value={edu.degree} />
-              <InfoLine label="时间" value={edu.period} />
+              <InfoLine label={uiText.profile.school} value={edu.school} />
+              <InfoLine label={uiText.profile.major} value={edu.major} />
+              <InfoLine label={uiText.profile.degree} value={edu.degree} />
+              <InfoLine label={uiText.profile.years} value={edu.period} />
             </div>
           </div>
         ))}
@@ -57,12 +58,12 @@ export const BasicInfoTab = () => (
     </div>
 
     <div>
-      <SectionHeading icon={Code2} title="技术栈" />
+      <SectionHeading icon={Code2} title={uiText.profile.stack} />
       <PillCloud groups={skillGroups} />
     </div>
 
     <div>
-      <SectionHeading icon={Award} title="技能特长" />
+      <SectionHeading icon={Award} title={uiText.profile.skills} />
       <div className="space-y-3">
         {profile.certificates.map((c, i) => (
           <div
@@ -78,7 +79,7 @@ export const BasicInfoTab = () => (
     </div>
 
     <div>
-      <SectionHeading icon={Heart} title="兴趣爱好" />
+      <SectionHeading icon={Heart} title={uiText.profile.interests} />
       <PillCloud groups={hobbies} />
     </div>
   </div>

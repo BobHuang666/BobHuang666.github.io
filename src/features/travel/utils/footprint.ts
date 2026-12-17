@@ -3,6 +3,14 @@ import type { PlaceStatus, TravelLeg, TransportMode, TravelPlace, TravelTrip } f
 import { normalizeCityName, provinceOf } from '@/features/travel/meta';
 import { haversineKm, type ChinaGeo, type GeoCity, type WorldGeo } from './projection';
 
+/** 数据统一采用 YYYY.MM.DD，按访客本地日期区分计划与已到访记录。 */
+export function isPlanned(date: string) {
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((part) => String(part).padStart(2, '0')).join('.');
+  return date > today;
+}
+
 /** 一个「点亮的地点」：TravelPlace + 匹配到的地图行政区 */
 export interface FootprintPoint {
   place: TravelPlace;
@@ -13,6 +21,7 @@ export interface FootprintPoint {
   /** 首次抵达日期，wishlist 为 null */
   firstDate: string | null;
   visitCount: number;
+  visitYears: number[];
 }
 
 /** 一段可绘制的路径 */
@@ -74,7 +83,7 @@ export function buildFootprints(
     // 既没有底图也没有显式坐标 → 无法定位，等底图加载后再算
     if (lng === undefined || lat === undefined) continue;
 
-    const sorted = [...place.visits].sort((a, b) => a.date.localeCompare(b.date));
+    const sorted = place.visits.filter(({ date }) => !isPlanned(date)).sort((a, b) => a.date.localeCompare(b.date));
 
     if (city) statusByName.set(city.n, place.status);
     points.push({
@@ -86,7 +95,8 @@ export function buildFootprints(
       // 套用国内规则会把中国算成「内蒙古」、韩国算成「河南」
       province: city && geo && 'cities' in geo ? provinceOf(city.a) : '',
       firstDate: sorted[0]?.date ?? null,
-      visitCount: place.visits.length,
+      visitCount: sorted.length,
+      visitYears: sorted.map(({ date }) => Number(date.slice(0, 4))),
     });
   }
 
@@ -140,15 +150,15 @@ export function buildStats(
   const visited = points.filter((p) => p.place.status !== 'wishlist');
   const provinces = new Set(visited.map((p) => p.province));
   const years = new Set<number>();
-  for (const p of visited) {
-    if (p.firstDate) years.add(Number(p.firstDate.slice(0, 4)));
-  }
-  // 年份游标同时覆盖国内城市与世界国家，切换地图时筛选条件保持一致
-  for (const p of worldPoints) {
-    if (p.place.status !== 'wishlist' && p.firstDate) years.add(Number(p.firstDate.slice(0, 4)));
+  // 年份覆盖国内和世界地图上的每次到访，包括重游。
+  for (const { place, visitYears } of [...visited, ...worldPoints]) {
+    if (place.status === 'wishlist') continue;
+    for (const year of visitYears) years.add(year);
   }
   for (const trip of trips) {
-    for (const leg of trip.legs) years.add(Number(leg.date.slice(0, 4)));
+    for (const leg of trip.legs) {
+      if (!isPlanned(leg.date)) years.add(Number(leg.date.slice(0, 4)));
+    }
   }
 
   const transportMap = new Map<TransportMode, number>();

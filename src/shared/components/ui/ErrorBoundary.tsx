@@ -1,4 +1,5 @@
 /** React 错误边界，降级视图复用 ErrorState */
+import { uiText } from '@/data/uiText';
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { ErrorState } from './ErrorState';
 
@@ -37,12 +38,13 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        this.props.fallback ?? (
+        this.props.fallback !== undefined ? this.props.fallback : (
           <ErrorState
             code="500"
-            title="系统开小差了 💥"
-            description="这个页面遇到了意外问题。请按 Ctrl+Shift+R / Cmd+Shift+R 强制刷新重试。"
+            title={uiText.errors.failed}
+            description={uiText.errors.failedDescription}
             detail={this.state.error?.message}
+            onBack={this.reset}
           />
         )
       );

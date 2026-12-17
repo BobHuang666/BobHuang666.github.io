@@ -26,15 +26,10 @@ export const AwardsSection = () => {
   return (
     <SectionShell
       id="awards"
-      no="03"
-      eyebrow={uiText.home.awardsEyebrow}
       title={uiText.home.awardsTitle}
       subtitle={uiText.home.awardsSub(awards.length)}
-      tint="violet"
-      texture="blueprint"
-      textureFade
     >
-      <div className="flex flex-wrap justify-center gap-2 mb-8">
+      <div className="flex flex-wrap gap-2 mb-5">
         {AWARD_FILTERS.map((lv) => (
           <Chip
             key={lv}

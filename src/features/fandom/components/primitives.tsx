@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Chip } from '@/shared/components/ui/Chip';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
@@ -58,16 +57,11 @@ export const FilterChip = ({
   </Chip>
 );
 
-/** 数据为空时的占位：统一提示去 fandom.ts 补数据 */
+/** 追星记录暂为空时的提示。 */
 export const FandomEmptyState = ({ icon, text }: { icon: LucideIcon; text: string }) => (
   <EmptyState
     icon={icon}
     title={text}
     className="py-16"
-    hint={
-      <>
-        去 fandom.ts 补充数据 <ChevronRight className="h-3 w-3" />
-      </>
-    }
   />
 );

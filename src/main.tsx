@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './app/App.tsx'
 import './index.css'
+import './site.css'
 import { initAnalytics, logWebVitals } from './utils/analytics'
 
 window.addEventListener('vite:preloadError', (event) => {

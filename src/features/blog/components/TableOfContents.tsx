@@ -1,108 +1,74 @@
-/** 文章目录：标题抽取与滚动高亮 */
-import { useEffect, useState, useMemo } from 'react';
-import { List } from 'lucide-react';
+/** 文章目录：使用已渲染的 Markdown 标题，供桌面和移动端跳读。 */
+import { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { uiText } from '@/data/uiText';
+import { scrollToId } from '@/utils/scroll';
 
-interface Heading {
-  id: string;
-  text: string;
-  level: number;
-}
-
-interface Props {
-  /** Markdown 原文，用于解析标题层级 */
-  content: string;
-  /** 用于查找渲染后元素的容器选择器 */
-  containerSelector?: string;
-}
-
-/** 从 markdown 原文提取 # 标题 */
-function extractHeadings(md: string): Heading[] {
-  const out: Heading[] = [];
-  const lines = md.split(/\r?\n/);
-  let inCode = false;
-  for (const line of lines) {
-    if (line.startsWith('```')) {
-      inCode = !inCode;
-      continue;
-    }
-    if (inCode) continue;
-    const m = line.match(/^(#{1,6})\s+(.+?)\s*$/);
-    if (!m) continue;
-    const level = m[1].length;
-    if (level > 4) continue;
-    const text = m[2].replace(/[`*_]/g, '').trim();
-    // 与 rehype-slug 默认 GitHub slug 算法接近的最小化实现
-    const id = text
-      .toLowerCase()
-      .replace(/[^\w\u4e00-\u9fa5\- ]+/g, '')
-      .trim()
-      .replace(/\s+/g, '-');
-    out.push({ id, text, level });
-  }
-  return out;
-}
-
-const TableOfContents = ({ content, containerSelector }: Props) => {
-  const headings = useMemo(() => extractHeadings(content), [content]);
-  const [activeId, setActiveId] = useState<string>('');
+const TableOfContents = ({ articleId }: { articleId: string }) => {
+  const [headings, setHeadings] = useState<HTMLElement[]>([]);
+  const [activeId, setActiveId] = useState('');
 
   useEffect(() => {
-    if (headings.length === 0) return;
-    // 找渲染后的真实 id（rehype-slug 可能 slug 与我们略不同）
-    const root = containerSelector
-      ? document.querySelector(containerSelector)
-      : document;
-    if (!root) return;
-    const elements = Array.from(root.querySelectorAll<HTMLElement>('h1, h2, h3, h4'));
-
-    const onScroll = () => {
-      let current = elements[0]?.id ?? '';
-      for (const el of elements) {
-        if (el.getBoundingClientRect().top < 120) current = el.id;
-        else break;
+    const article = document.getElementById(articleId);
+    if (!article) return;
+    const elements = Array.from(article.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id]'));
+    setHeadings(elements);
+    if (elements.length < 2) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = '';
+      for (const heading of elements) {
+        if (heading.getBoundingClientRect().top > 128) break;
+        current = heading.id;
       }
       setActiveId(current);
     };
-    onScroll();
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [headings, containerSelector]);
-
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const y = el.getBoundingClientRect().top + window.scrollY - 90;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
-  };
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [articleId]);
 
   if (headings.length < 2) return null;
+  const firstLevel = Math.min(...headings.map((heading) => Number(heading.tagName[1])));
+  const links = (
+    <ul>
+      {headings.map((heading, index) => (
+        <li key={index} style={{ paddingInlineStart: `${(Number(heading.tagName[1]) - firstLevel) * 0.65}rem` }}>
+          <button
+            type="button"
+            aria-current={activeId === heading.id ? 'location' : undefined}
+            onClick={(event) => {
+              event.currentTarget.closest('details')?.removeAttribute('open');
+              heading.tabIndex = -1;
+              heading.focus({ preventScroll: true });
+              scrollToId(heading.id);
+            }}
+          >
+            {heading.textContent}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
-    <nav className="hidden xl:block sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto scrollbar-thin">
-      <div className="flex items-center gap-2 mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-        <List className="h-3.5 w-3.5" />
-        {uiText.common.toc}
-      </div>
-      <ul className="space-y-1 text-sm border-l border-slate-200 dark:border-slate-800">
-        {headings.map((h) => (
-          <li key={h.id}>
-            <button
-              onClick={() => scrollTo(h.id)}
-              style={{ paddingLeft: `${(h.level - 1) * 12 + 12}px` }}
-              className={`block w-full text-left py-1 pr-2 -ml-px border-l-2 transition-colors text-[13px] truncate ${
-                activeId === h.id
-                  ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 font-medium'
-                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              {h.text}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <aside className="reader-toc">
+      <nav aria-label={uiText.common.toc} className="reader-toc-desktop">
+        <p>{uiText.common.toc}</p>
+        {links}
+      </nav>
+      <details className="reader-toc-mobile">
+        <summary>{uiText.common.toc}<ChevronDown size={16} aria-hidden="true" /></summary>
+        <nav aria-label={uiText.common.toc}>{links}</nav>
+      </details>
+    </aside>
   );
 };
 

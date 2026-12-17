@@ -5,6 +5,7 @@ import type { Project, ProjectDetailData } from '@/types';
 export const projects: Project[] = [
   {
     id: 'ink-ruler',
+    shortTitle: '墨尺作文平台',
     title: '墨尺智慧作文教学平台',
     subtitle: '挑战杯项目 · 技术负责人',
     description:
@@ -20,6 +21,7 @@ export const projects: Project[] = [
   },
   {
     id: 'aicv-resume',
+    shortTitle: 'AiCV 简历王',
     title: 'AiCV 简历王 微信小程序',
     subtitle: '实习项目 · 已上线',
     description:
@@ -34,6 +36,7 @@ export const projects: Project[] = [
   },
   {
     id: 'igem-wiki',
+    shortTitle: 'iGEM Wiki',
     title: 'iGEM Wiki 前端开发',
     subtitle: '国际基因工程机器大赛',
     description:
@@ -48,6 +51,7 @@ export const projects: Project[] = [
   },
   {
     id: 'ledger',
+    shortTitle: '善堂收客系统',
     title: '汕头存心善堂收客记录系统',
     subtitle: '历史数据管理系统 · 全栈独立开发',
     description:

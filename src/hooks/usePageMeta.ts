@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 export function usePageMeta(title: string, description?: string) {
   useEffect(() => {
     const prev = document.title;
-    document.title = `${title} | Bob Huang`;
+    document.title = `${title} · Bob Huang`;
 
     let metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     const prevDesc = metaDesc?.content ?? '';
@@ -17,11 +17,11 @@ export function usePageMeta(title: string, description?: string) {
       metaDesc.content = description;
     }
 
-      const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+    const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
     const ogDesc = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
     const prevOgTitle = ogTitle?.content ?? '';
     const prevOgDesc = ogDesc?.content ?? '';
-    if (ogTitle) ogTitle.content = `${title} | Bob Huang`;
+    if (ogTitle) ogTitle.content = `${title} · Bob Huang`;
     if (ogDesc && description) ogDesc.content = description;
 
     return () => {

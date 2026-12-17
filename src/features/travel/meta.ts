@@ -68,7 +68,7 @@ export const PLACE_STATUS_META: Record<
 };
 
 /** 未留下足迹的行政区底色 */
-export const NEUTRAL_FILL = 'fill-slate-100 dark:fill-slate-900';
+export const NEUTRAL_FILL = 'fill-slate-100 dark:fill-slate-800';
 
 /** 行政区划代码前两位 → 省级名称，用于「已点亮 N 个省级行政区」统计 */
 const PROVINCE_BY_PREFIX: Record<string, string> = {

@@ -1,146 +1,91 @@
-/** 博客详情页：正文渲染、目录、阅读进度与评论 */
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Calendar, Clock, Tag as TagIcon } from 'lucide-react';
+/** 文章阅读页：正文、目录、进度、评论和相关阅读。 */
+import { useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { ChevronLeft, ScanLine } from 'lucide-react';
 import { uiText } from '@/data/uiText';
-import { getPost, getRelatedPosts, blogMeta } from '@/data/blog';
+import { getPost, getRelatedPosts } from '@/data/blog';
 import MarkdownRenderer from './components/MarkdownRenderer';
 import TableOfContents from './components/TableOfContents';
 import ReadingProgress from '@/shared/components/effects/ReadingProgress';
 import Comments from './components/Comments';
-import { RelatedLink } from '@/shared/components/ui/RelatedLink';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 const BlogDetailPage = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const post = id ? getPost(id) : undefined;
+  const { state } = useLocation();
+  const [focused, setFocused] = useState(false);
+  const journalSearch = typeof state?.journalSearch === 'string' ? state.journalSearch : '';
+  const journal = { pathname: '/blog', search: journalSearch ? `?${journalSearch}` : '' };
 
-  usePageMeta(
-    post ? post.title : uiText.common.notFound,
-    post?.excerpt,
-  );
-
-  // 推荐阅读：相关度计算在 data/blog.ts，页面只消费结果
-  const related = post ? getRelatedPosts(post.id) : [];
+  usePageMeta(post?.title ?? uiText.common.notFound, post?.excerpt);
 
   if (!post) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-3">
-          文章不存在 📭
-        </h2>
-        <p className="text-slate-500 dark:text-slate-400 mb-2">
-          这篇文章可能已下架或链接错误
-        </p>
-        <p className="text-xs text-slate-400 mb-6">
-          可用文章：{blogMeta.map((p) => p.id).join(' / ')}
-        </p>
-        <Link to="/blog" className="btn-primary">
-          {uiText.common.backToList}
-        </Link>
+      <div className="site-container site-page article-missing">
+        <h1 className="page-title">{uiText.common.notFound}</h1>
+        <p>{uiText.blog.missingDescription}</p>
+        <Link to={journal} className="site-button site-button-primary">{uiText.common.backToList}</Link>
       </div>
     );
   }
 
+  const related = getRelatedPosts(post.id);
+  // 有些早期文章把 front matter 标题又写在正文首行。
+  const content = post.content.replace(/^\s*#[ \t]+([^\r\n]+)(?:\r?\n|$)/, (line, title: string) =>
+    title.trim() === post.title.trim() ? '' : line,
+  );
+
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="site-container site-page reader-page" data-focus={focused}>
       <ReadingProgress />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <button
-          onClick={() => navigate(-1)}
-          className="inline-flex items-center text-sm text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 mb-6 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4 mr-1" />
-          {uiText.common.back}
-        </button>
-
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_220px] gap-10">
-          <article id="blog-article" className="min-w-0">
-            <header className="mb-8 pb-8 border-b border-slate-200 dark:border-slate-800">
-              <div className="flex items-center gap-2 mb-4 flex-wrap">
-                <span className="tag-chip rounded-full">
-                  {post.category}
-                </span>
-              </div>
-
-              <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-slate-100 mb-4 leading-tight">
-                {post.title}
-              </h1>
-              <p className="text-slate-600 dark:text-slate-400 mb-5">{post.excerpt}</p>
-
-              <div className="flex items-center gap-5 text-sm text-slate-500 dark:text-slate-400 flex-wrap">
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4" />
-                  发布于 {post.publishDate}
-                </span>
-                {post.updatedDate && (
-                  <span className="flex items-center gap-1.5">
-                    <Calendar className="h-4 w-4" />
-                    更新于 {post.updatedDate.slice(0, 10)}
-                  </span>
-                )}
-                <span className="flex items-center gap-1.5">
-                  <Clock className="h-4 w-4" />
-                  {uiText.common.readingMin(post.readTime)}
-                </span>
-                <span>{post.author}</span>
-              </div>
-
-              {post.tags.length > 0 && (
-                <div className="flex items-center gap-2 mt-4 flex-wrap">
-                  <TagIcon className="h-4 w-4 text-slate-400" />
-                  {post.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs rounded"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </header>
-
-            <MarkdownRenderer content={post.content} />
-
-            {/* 推荐阅读 */}
-            {related.length > 0 && (
-              <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-                  ✨ 推荐阅读
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {related.map((p) => (
-                    <RelatedLink
-                      key={p.id}
-                      to={`/blog/${p.id}`}
-                      emoji="📝"
-                      title={p.title}
-                      desc={p.excerpt}
-                    />
-                  ))}
-                </div>
-              </div>
+      <article className="reader">
+        <header className="reader-header">
+          <div className="reader-controls">
+            <Link to={journal} className="site-text-link reader-back">
+              <ChevronLeft size={16} aria-hidden="true" />
+              {uiText.common.backToList}
+            </Link>
+            <button type="button" className="reader-focus" aria-pressed={focused} onClick={() => setFocused(!focused)}>
+              <ScanLine size={16} aria-hidden="true" />{focused ? uiText.blog.leaveFocus : uiText.blog.focusReading}
+            </button>
+          </div>
+          <p className="reader-category">{post.category}</p>
+          <h1 className="page-title">{post.title}</h1>
+          {post.excerpt && <p className="reader-excerpt">{post.excerpt}</p>}
+          <div className="reader-meta">
+            <span>{post.author}</span>
+            <time dateTime={post.publishDate}>{post.publishDate}</time>
+            {post.updatedDate && (
+              <span>{uiText.common.updatedAt} <time dateTime={post.updatedDate}>{post.updatedDate.slice(0, 10)}</time></span>
             )}
+            <span>{uiText.common.readingMin(post.readTime)}</span>
+          </div>
+          {post.tags.length > 0 && (
+            <ul className="reader-tags">
+              {post.tags.map((tag) => (
+                <li key={tag}><Link to={{ pathname: '/blog', search: `?${new URLSearchParams({ tag })}` }}>{tag}</Link></li>
+              ))}
+            </ul>
+          )}
+        </header>
 
-            <Comments term={`blog-${post.id}`} />
-
-            <div className="mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 text-center">
-              <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                读到这里啦，谢谢你的耐心 🙇
-              </p>
-              <Link to="/blog" className="btn-primary">
-                {uiText.common.backToList}
-              </Link>
-            </div>
-          </article>
-
-          {/* 目录：宽屏时悬浮在右侧 */}
-          <aside>
-            <TableOfContents content={post.content} containerSelector="#blog-article" />
-          </aside>
+        <TableOfContents key={post.id} articleId="article-body" />
+        <div className="reader-content">
+          <div id="article-body"><MarkdownRenderer content={content} /></div>
+          {related.length > 0 && (
+            <section className="reader-related">
+              <h2>{uiText.blog.related}</h2>
+              <ul>
+                {related.map((item) => (
+                  <li key={item.id}><Link to={`/blog/${item.id}`} state={state}>{item.title}</Link></li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <Comments term={`blog-${post.id}`} />
         </div>
-      </div>
+      </article>
     </div>
   );
 };

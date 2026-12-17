@@ -1,8 +1,9 @@
 /** 地图上的城市详情浮层 */
+import { uiText } from '@/data/uiText';
 import { motion } from 'framer-motion';
 import { MapPin, X, CalendarDays } from 'lucide-react';
 import { PLACE_STATUS_META } from '@/features/travel/meta';
-import type { FootprintPoint } from '@/features/travel/utils/footprint';
+import { isPlanned, type FootprintPoint } from '@/features/travel/utils/footprint';
 
 interface Props {
   point: FootprintPoint | null;
@@ -33,7 +34,7 @@ export const PlaceCard = ({ point, onClose }: Props) => {
           </div>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {/* 世界国家没有省级行政区，展示 data/travel.ts 里手填的 region（如「济州」） */}
-            {[point.place.region || point.province, point.visitCount > 0 ? `到访 ${point.visitCount} 次` : '']
+            {[point.place.region || point.province, point.visitCount > 0 ? uiText.travel.visits(point.visitCount) : '']
               .filter(Boolean)
               .join(' · ')}
           </p>
@@ -41,8 +42,8 @@ export const PlaceCard = ({ point, onClose }: Props) => {
         <button
           type="button"
           onClick={onClose}
-          className="shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-          aria-label="关闭详情"
+          className="grid place-items-center -mt-2 -mr-2 h-10 w-10 shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+          aria-label={uiText.travel.closePlace}
         >
           <X className="h-4 w-4" />
         </button>
@@ -56,12 +57,15 @@ export const PlaceCard = ({ point, onClose }: Props) => {
               <li key={v.date} className="flex gap-2 text-sm text-slate-700 dark:text-slate-300">
                 <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
                 <span className="shrink-0 tabular-nums text-slate-500 dark:text-slate-400">{v.date}</span>
-                {v.note && <span className="min-w-0">{v.note}</span>}
+                <span className="min-w-0">
+                  {isPlanned(v.date) && <strong className="mr-1 text-indigo-600 dark:text-indigo-400">{uiText.travel.planned}</strong>}
+                  {v.note}
+                </span>
               </li>
             ))}
         </ul>
       ) : (
-        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">还没去过，先记在心愿单里 ✨</p>
+        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{uiText.travel.wish}</p>
       )}
     </motion.div>
   );

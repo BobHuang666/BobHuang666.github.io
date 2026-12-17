@@ -1,4 +1,5 @@
 /** 智能图片：懒加载 / webp+avif 自动协商 / 失败降级 / 点击放大 */
+import { uiText } from '@/data/uiText';
 import { useState } from 'react';
 import { ZoomIn } from 'lucide-react';
 import Lightbox from './Lightbox';
@@ -91,16 +92,17 @@ export const SmartImage = ({
 
   return (
     <>
-      <div
-        className="relative group cursor-zoom-in"
+      <button
+        type="button"
+        className="relative block w-full group cursor-zoom-in"
         onClick={() => setZoomed(true)}
-        title="点击放大"
+        aria-label={uiText.common.zoomImage(alt)}
       >
         {image}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 rounded-lg">
           <ZoomIn className="h-8 w-8 text-white drop-shadow" />
         </div>
-      </div>
+      </button>
       <Lightbox src={src!} alt={alt} open={zoomed} onClose={() => setZoomed(false)} />
     </>
   );

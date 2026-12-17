@@ -17,18 +17,20 @@ const IDLE_CLASS: Record<ChipTone, string> = {
 
 interface Props {
   active?: boolean;
+  disabled?: boolean;
   tone?: ChipTone;
   onClick?: () => void;
   className?: string;
   children: ReactNode;
 }
 
-export const Chip = ({ active = false, tone = 'indigo', onClick, className = '', children }: Props) => (
+export const Chip = ({ active = false, disabled = false, tone = 'indigo', onClick, className = '', children }: Props) => (
   <button
     type="button"
     onClick={onClick}
+    disabled={disabled}
     aria-pressed={onClick ? active : undefined}
-    className={`inline-flex items-center gap-1 rounded-full text-xs font-medium transition-colors ${
+    className={`inline-flex items-center gap-1 rounded-full text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
       active ? ACTIVE_CLASS[tone] : IDLE_CLASS[tone]
     } ${className}`}
   >

@@ -1,4 +1,5 @@
 /** 「演唱会」Tab：即将赴约倒计时 + 历史票根 */
+import { uiText } from '@/data/uiText';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, MapPin, Music, Quote, Ticket } from 'lucide-react';
 import { concerts, type Concert } from '@/data/fandom';
@@ -71,7 +72,7 @@ export const ConcertsTab = () => {
   const past = concerts.filter((c) => !isUpcoming(c.date));
 
   if (concerts.length === 0) {
-    return <FandomEmptyState icon={Calendar} text="还没有演唱会记录 —— 期待下一场约定" />;
+    return <FandomEmptyState icon={Calendar} text={uiText.fandom.emptyConcerts} />;
   }
 
   return (
@@ -81,7 +82,7 @@ export const ConcertsTab = () => {
         <section>
           <div className="flex items-end gap-3 mb-5">
             <Clock className="h-7 w-7 text-rose-500 pb-1" />
-            <span className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">即将赴约</span>
+            <span className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">{uiText.fandom.upcoming}</span>
             <span className="pb-1 text-sm text-slate-400 dark:text-slate-500">{upcoming.length} 场</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -104,9 +105,9 @@ export const ConcertsTab = () => {
                       </span>
                       <div className="text-right">
                         <div className="text-2xl font-extrabold leading-none">
-                          {days === 0 ? '今天' : days}
+                          {days === 0 ? uiText.fandom.today : days}
                         </div>
-                        <div className="text-[10px] opacity-90">{days === 0 ? '就在今天' : '天后'}</div>
+                        <div className="text-[10px] opacity-90">{days > 0 && uiText.fandom.daysLeft}</div>
                       </div>
                     </div>
                     <h3 className="text-lg font-bold mb-1">{c.tour}</h3>

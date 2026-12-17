@@ -21,10 +21,7 @@ const Comments = ({ term }: Props) => {
           {uiText.common.comments}
         </h3>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          {uiText.common.commentsHint}
-        </p>
-        <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
-          （未启用：请在 <code className="font-mono">src/data/giscus.ts</code> 中填入 repoId 与 categoryId）
+          {uiText.common.commentsUnavailable}
         </p>
       </section>
     );

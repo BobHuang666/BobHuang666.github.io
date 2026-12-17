@@ -11,10 +11,15 @@ const cache = new Map<string, Promise<unknown>>();
 function load<T>(key: string, url: string): Promise<T> {
   let pending = cache.get(key) as Promise<T> | undefined;
   if (!pending) {
-    pending = fetch(url).then((res) => {
-      if (!res.ok) throw new Error(`地图数据加载失败：${res.status}`);
-      return res.json() as Promise<T>;
-    });
+    pending = fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error(`地图数据加载失败：${res.status}`);
+        return res.json() as Promise<T>;
+      })
+      .catch((error: unknown) => {
+        cache.delete(key);
+        throw error;
+      });
     cache.set(key, pending);
   }
   return pending;
@@ -22,7 +27,6 @@ function load<T>(key: string, url: string): Promise<T> {
 
 interface GeoState<T> {
   geo: T | null;
-  loading: boolean;
   error: boolean;
 }
 
@@ -31,27 +35,27 @@ interface GeoState<T> {
  * 数据放在 public/ 下按需 fetch —— 不进 JS bundle，不影响首屏体积预算。
  * enabled=false 时完全不发起请求（用于未切换到的地图）。
  */
-function useGeo<T>(key: string, url: string, enabled: boolean): GeoState<T> {
-  const [state, setState] = useState<GeoState<T>>({ geo: null, loading: enabled, error: false });
+function useGeo<T>(key: string, url: string, enabled: boolean) {
+  const [state, setState] = useState<GeoState<T>>({ geo: null, error: false });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
-    setState((s) => ({ ...s, loading: true }));
+    setState((s) => (s.error ? { ...s, error: false } : s));
     load<T>(key, url)
       .then((geo) => {
-        if (alive) setState({ geo, loading: false, error: false });
+        if (alive) setState({ geo, error: false });
       })
       .catch(() => {
-        cache.delete(key); // 允许重试
-        if (alive) setState({ geo: null, loading: false, error: true });
+        if (alive) setState({ geo: null, error: true });
       });
     return () => {
       alive = false;
     };
-  }, [key, url, enabled]);
+  }, [key, url, enabled, attempt]);
 
-  return state;
+  return { ...state, retry: () => setAttempt((value) => value + 1) };
 }
 
 /** 中国地级行政区底图 */

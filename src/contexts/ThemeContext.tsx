@@ -18,6 +18,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = theme === 'dark' ? '#12101d' : '#f8f6fb';
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 

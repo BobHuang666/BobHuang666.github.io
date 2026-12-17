@@ -1,4 +1,5 @@
 /** 「线下打卡」Tab */
+import { uiText } from '@/data/uiText';
 import { motion } from 'framer-motion';
 import { CalendarDays, MapPin } from 'lucide-react';
 import { checkIns, type CheckIn } from '@/data/fandom';
@@ -53,7 +54,7 @@ const groupByYear = (items: { date: string }[]) => {
 
 /** 线下打卡：按年份分组的时间线（竖向路径 + 打卡点） */
 export const CheckInTab = () => {
-  if (checkIns.length === 0) return <FandomEmptyState icon={MapPin} text="还没有线下打卡记录" />;
+  if (checkIns.length === 0) return <FandomEmptyState icon={MapPin} text={uiText.fandom.emptyCheckIns} />;
 
   return (
     <div className="space-y-10">

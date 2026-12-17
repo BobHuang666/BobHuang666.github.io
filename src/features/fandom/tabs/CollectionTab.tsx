@@ -1,4 +1,5 @@
 /** 「周边收藏」Tab */
+import { uiText } from '@/data/uiText';
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Crown, Gift } from 'lucide-react';
@@ -17,7 +18,7 @@ export const CollectionTab = () => {
   const list = filter === 'all' ? collections : collections.filter((c) => c.category === filter);
 
   if (collections.length === 0) {
-    return <FandomEmptyState icon={Gift} text="收藏柜还空着，等待第一件珍藏" />;
+    return <FandomEmptyState icon={Gift} text={uiText.fandom.emptyCollections} />;
   }
 
   return (
@@ -25,7 +26,7 @@ export const CollectionTab = () => {
       {/* 类别筛选 */}
       <div className="flex flex-wrap gap-2 mb-6">
         <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>
-          全部 <span className="opacity-60">{collections.length}</span>
+          {uiText.common.all} <span className="opacity-60">{collections.length}</span>
         </FilterChip>
         {categories.map((cat) => (
           <FilterChip key={cat} active={filter === cat} onClick={() => setFilter(cat)}>

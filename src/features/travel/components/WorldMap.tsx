@@ -1,6 +1,7 @@
 /** 世界足迹地图（国家粒度） */
+import { uiText } from '@/data/uiText';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2 } from 'lucide-react';
+import { MapControls } from './primitives';
 import type { PlaceStatus } from '@/types';
 import { NEUTRAL_FILL, PLACE_STATUS_META } from '@/features/travel/meta';
 import { createMapProjection, type WorldGeo } from '@/features/travel/utils/projection';
@@ -98,6 +99,7 @@ export const WorldMap = ({
     if (!svg) return;
 
     const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
       e.preventDefault();
       e.stopPropagation();
       const rect = svg.getBoundingClientRect();
@@ -105,6 +107,7 @@ export const WorldMap = ({
         const ax = v.x + ((e.clientX - rect.left) / rect.width) * v.w;
         const ay = v.y + ((e.clientY - rect.top) / rect.height) * v.h;
         const nextW = clamp(v.w * (e.deltaY > 0 ? 1.2 : 1 / 1.2), MIN_W, VIEW_W);
+        if (nextW === VIEW_W) return { x: 0, y: 0, w: VIEW_W, h: viewH };
         const k = nextW / v.w;
         const nextH = v.h * k;
         return {
@@ -193,7 +196,7 @@ export const WorldMap = ({
     }
 
     const drag = dragRef.current;
-    if (!drag) return;
+    if (!drag || (e.pointerType === 'touch' && !zoomed)) return;
     if (Math.hypot(e.clientX - drag.px, e.clientY - drag.py) > 4) movedRef.current = true;
     const rect = svg.getBoundingClientRect();
     const dx = ((e.clientX - drag.px) / rect.width) * view.w;
@@ -231,8 +234,8 @@ export const WorldMap = ({
       <svg
         ref={svgRef}
         viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
-        className="w-full h-auto touch-none select-none cursor-grab active:cursor-grabbing"
-        style={{ aspectRatio: `${VIEW_W} / ${viewH}` }}
+        className="w-full h-auto select-none cursor-grab active:cursor-grabbing"
+        style={{ touchAction: zoomed ? 'none' : 'pan-y', aspectRatio: `${VIEW_W} / ${viewH}` }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={endPointer}
@@ -255,13 +258,13 @@ export const WorldMap = ({
               <path
                 key={country.n}
                 d={d}
-                className={`${meta ? meta.fill : NEUTRAL_FILL} stroke-slate-300/70 dark:stroke-slate-700/70 hover:brightness-95 dark:hover:brightness-110`}
+                className={`${meta ? meta.fill : NEUTRAL_FILL} stroke-slate-300 dark:stroke-slate-500/80 hover:brightness-95 dark:hover:brightness-110`}
                 strokeWidth={0.5}
                 vectorEffect="non-scaling-stroke"
                 onMouseEnter={() =>
                   setHover({
                     name: country.n,
-                    label: status ? STATUS_LABEL[status] : '未点亮',
+                    label: status ? STATUS_LABEL[status] : uiText.travel.unvisited,
                     x: cx,
                     y: cy,
                     note: pointByCountry.get(country.n)?.firstDate ?? undefined,
@@ -344,16 +347,7 @@ export const WorldMap = ({
         </div>
       )}
 
-      {zoomed && (
-        <button
-          type="button"
-          onClick={() => setView({ x: 0, y: 0, w: VIEW_W, h: viewH })}
-          className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 px-2 py-1 text-xs text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 shadow-sm transition-colors"
-        >
-          <Maximize2 className="h-3 w-3" />
-          重置
-        </button>
-      )}
+      <MapControls view={view} initial={{ x: 0, y: 0, w: VIEW_W, h: viewH }} minWidth={MIN_W} onChange={setView} />
     </div>
   );
 };

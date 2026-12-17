@@ -1,4 +1,5 @@
 /** 档案「科研」Tab：著作成果与课题 */
+import { uiText } from '@/data/uiText';
 import { FlaskConical, BookMarked } from 'lucide-react';
 import { research, works } from '@/data/profile';
 import { SectionHeading } from './primitives';
@@ -41,7 +42,7 @@ export const ResearchTab = () => (
   <div className="space-y-12">
     {/* 著作成果 */}
     <div>
-      <SectionHeading icon={BookMarked} title="著作成果" />
+      <SectionHeading icon={BookMarked} title={uiText.profile.works} />
       <div className="space-y-4">
         {works.map((w) => (
           <div
@@ -56,7 +57,7 @@ export const ResearchTab = () => (
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-1.5 gap-x-4 text-xs">
               <p className="text-slate-500 dark:text-slate-400">
-                <span className="text-slate-700 dark:text-slate-300 font-medium">本人排序：</span>{w.rank}
+                <span className="text-slate-700 dark:text-slate-300 font-medium">{uiText.profile.rank}：</span>{w.rank}
               </p>
               {w.meta.map((m) => (
                 <p key={m.label} className="text-slate-500 dark:text-slate-400">
@@ -72,7 +73,7 @@ export const ResearchTab = () => (
 
     {/* 科研 / 课题 */}
     <div>
-      <SectionHeading icon={FlaskConical} title="科研 / 课题" />
+      <SectionHeading icon={FlaskConical} title={uiText.profile.research} />
       <div className="space-y-5">
         {research.map((r) => (
           <div
@@ -87,14 +88,14 @@ export const ResearchTab = () => (
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-y-1.5 gap-x-4 text-xs">
               <p className="text-slate-500 dark:text-slate-400">
-                <span className="text-slate-700 dark:text-slate-300 font-medium">来源：</span>{r.source}
+                <span className="text-slate-700 dark:text-slate-300 font-medium">{uiText.profile.source}：</span>{r.source}
               </p>
               <p className="text-slate-500 dark:text-slate-400">
-                <span className="text-slate-700 dark:text-slate-300 font-medium">时间：</span>{r.period}
+                <span className="text-slate-700 dark:text-slate-300 font-medium">{uiText.profile.period}：</span>{r.period}
               </p>
               {r.leader && (
                 <p className="text-slate-500 dark:text-slate-400">
-                  <span className="text-slate-700 dark:text-slate-300 font-medium">主持人：</span>{r.leader}
+                  <span className="text-slate-700 dark:text-slate-300 font-medium">{uiText.profile.leader}：</span>{r.leader}
                 </p>
               )}
             </div>

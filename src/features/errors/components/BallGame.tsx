@@ -1,5 +1,6 @@
 /** 404 页的弹弹球小游戏 */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { uiText } from '@/data/uiText';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 // ── 画布与物理常量 ────────────────────────────────────────
 const CW = 420, CH = 260;
@@ -26,6 +27,7 @@ interface GameState {
  */
 const BallGame = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const playButton = useRef<HTMLButtonElement>(null);
   const stRef = useRef<GameState>({
     phase: 'idle',
     ball: { x: CW / 2, y: CH / 3, vx: 2.4, vy: INIT_SPEED },
@@ -53,31 +55,33 @@ const BallGame = () => {
     s.score = 0;
   };
 
-  // start 用 ref 转发，事件监听器无需随渲染重建
-  const startRef = useRef<() => void>(() => {});
-  const start = useCallback(() => {
+  const start = () => {
     resetBall();
     stRef.current.phase = 'playing';
     setPhase('playing');
     setScore(0);
-  }, []);
-  startRef.current = start;
+  };
+
+  const moveWithKey = (event: KeyboardEvent<HTMLCanvasElement>, pressed: boolean) => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (!['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(key)) return;
+    event.preventDefault();
+    if (pressed) stRef.current.keysDown.add(key);
+    else stRef.current.keysDown.delete(key);
+  };
+
+  useEffect(() => {
+    if (phase === 'playing') {
+      canvasRef.current?.focus({ preventScroll: true });
+    } else if (phase === 'over' && document.activeElement === canvasRef.current) {
+      playButton.current?.focus({ preventScroll: true });
+    }
+  }, [phase]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d')!;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      stRef.current.keysDown.add(e.key);
-      if ((e.key === ' ' || e.key === 'Enter') && stRef.current.phase !== 'playing') {
-        e.preventDefault();
-        startRef.current();
-      }
-    };
-    const onKeyUp = (e: KeyboardEvent) => stRef.current.keysDown.delete(e.key);
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
 
     const toCanvasX = (clientX: number) => {
       const rect = canvas.getBoundingClientRect();
@@ -143,11 +147,11 @@ const BallGame = () => {
       const s = stRef.current;
 
       if (s.phase === 'playing') {
-        s.paddleX += (s.targetX - s.paddleX) * 0.18;
         const keySpeed = 9;
-        if (s.keysDown.has('ArrowLeft') || s.keysDown.has('a')) s.paddleX -= keySpeed;
-        if (s.keysDown.has('ArrowRight') || s.keysDown.has('d')) s.paddleX += keySpeed;
-        s.paddleX = Math.max(0, Math.min(CW - PW, s.paddleX));
+        if (s.keysDown.has('ArrowLeft') || s.keysDown.has('a')) s.targetX -= keySpeed;
+        if (s.keysDown.has('ArrowRight') || s.keysDown.has('d')) s.targetX += keySpeed;
+        s.targetX = Math.max(0, Math.min(CW - PW, s.targetX));
+        s.paddleX += (s.targetX - s.paddleX) * 0.18;
 
         const mult = 1 + s.score * 0.028;
         s.ball.x += s.ball.vx * mult;
@@ -180,47 +184,50 @@ const BallGame = () => {
       }
 
       draw();
-      s.raf = requestAnimationFrame(tick);
+      if (s.phase === 'playing') s.raf = requestAnimationFrame(tick);
     };
 
     const st = stRef.current;
-    st.raf = requestAnimationFrame(tick);
+    if (phase === 'playing') st.raf = requestAnimationFrame(tick);
+    else draw();
 
     return () => {
       cancelAnimationFrame(st.raf);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
       canvas.removeEventListener('mousemove', onMouseMove);
       canvas.removeEventListener('touchmove', onTouchMove);
     };
-  }, []);
+  }, [phase]);
 
   return (
-    <div
-      className="relative select-none cursor-none"
-      onClick={() => { if (stRef.current.phase !== 'playing') startRef.current(); }}
-    >
+    <div className="relative select-none">
       <canvas
         ref={canvasRef}
         width={CW}
         height={CH}
-        className="rounded-xl border border-indigo-900/40 w-full max-w-[420px]"
+        tabIndex={phase === 'playing' ? 0 : -1}
+        aria-label={uiText.errors.game.controls}
+        onKeyDown={(event) => moveWithKey(event, true)}
+        onKeyUp={(event) => moveWithKey(event, false)}
+        onBlur={() => stRef.current.keysDown.clear()}
+        className={`rounded-xl border border-indigo-900/40 w-full max-w-[420px] ${phase === 'playing' ? 'cursor-none touch-none' : ''}`}
         style={{ imageRendering: 'pixelated' }}
       />
 
-      {phase === 'idle' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-slate-950/55 backdrop-blur-sm gap-2">
-          <p className="text-slate-300 text-xs font-mono">← → 或鼠标移动控制挡板</p>
-          <p className="text-indigo-400 text-base font-mono font-bold animate-pulse">SPACE / 点击 开始游戏</p>
-        </div>
-      )}
-
-      {phase === 'over' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-slate-950/60 backdrop-blur-sm gap-1.5">
-          <p className="text-rose-400 text-2xl font-mono font-extrabold tracking-widest">GAME OVER</p>
-          <p className="text-slate-200 text-sm font-mono">得分 <span className="text-indigo-400 font-bold">{score}</span></p>
-          <p className="text-indigo-400 text-xs font-mono mt-2 animate-pulse">SPACE / 点击 再来一次</p>
-        </div>
+      {phase !== 'playing' && (
+        <button
+          ref={playButton}
+          type="button"
+          onClick={start}
+          className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-slate-950/60 backdrop-blur-sm gap-2"
+        >
+          {phase === 'over' ? (
+            <>
+              <span className="text-rose-400 text-xl font-bold">{uiText.errors.game.over}</span>
+              <span className="text-slate-200 text-sm">{uiText.errors.game.score} <strong>{score}</strong></span>
+            </>
+          ) : <span className="text-slate-300 text-xs">{uiText.errors.game.controls}</span>}
+          <span className="text-indigo-300 text-base font-bold">{phase === 'idle' ? uiText.errors.game.start : uiText.errors.game.again}</span>
+        </button>
       )}
     </div>
   );

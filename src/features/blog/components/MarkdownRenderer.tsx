@@ -1,4 +1,5 @@
 /** Markdown 渲染器：GFM / 数学公式 / 代码高亮 / 自定义容器 */
+import { uiText } from '@/data/uiText';
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -39,7 +40,7 @@ const MermaidBlock = ({ code }: { code: string }) => {
       const id = `mermaid-${Math.random().toString(36).slice(2)}`;
       mermaid.render(id, code)
         .then(({ svg }) => { if (!cancelled && ref.current) ref.current.innerHTML = svg; })
-        .catch((e: Error) => { if (!cancelled && ref.current) ref.current.innerHTML = `<pre class="text-xs text-rose-500 p-2">Mermaid 渲染失败：${e.message}</pre>`; });
+        .catch(() => { if (!cancelled && ref.current) ref.current.innerHTML = `<pre class="text-xs text-rose-500 p-2">${uiText.blog.diagramError}</pre>`; });
     });
     return () => { cancelled = true; };
   }, [code]);
@@ -77,12 +78,12 @@ const HighlightedBlock = ({ lang, children }: { lang?: string; children: ReactNo
         ) : <span />}
         <button
           onClick={handleCopy}
-          aria-label={copied ? '已复制' : '复制代码'}
+          aria-label={copied ? uiText.common.copied : uiText.blog.copyCode}
           className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono text-slate-400 hover:text-slate-200 hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
         >
           {copied
-            ? <><Check className="h-3 w-3 text-emerald-400" /><span className="text-emerald-400">已复制</span></>
-            : <><Copy className="h-3 w-3" /><span>复制</span></>
+            ? <><Check className="h-3 w-3 text-emerald-400" /><span className="text-emerald-400">{uiText.common.copied}</span></>
+            : <><Copy className="h-3 w-3" /><span>{uiText.common.copy}</span></>
           }
         </button>
       </div>

@@ -1,81 +1,32 @@
-/** 首页 Hero：头像、状态徽章、打字机标语与入口按钮 */
+/** 主城首屏：站主介绍与站内传送图。 */
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Mail, ArrowRight, Sparkles } from 'lucide-react';
+import { Github } from 'lucide-react';
 import { uiText } from '@/data/uiText';
 import { profile } from '@/data/profile';
-import { scrollToId } from '@/utils/scroll';
-import { HeroBackground } from '@/shared/components/effects/HeroBackground';
-import Avatar from '@/shared/components/ui/Avatar';
-import { TypeWriter } from '@/features/home/TypeWriter';
+import { TransferMap } from '../components/TransferMap';
 
 export const Hero = () => (
-  <section className="relative overflow-hidden pt-10 pb-20 md:pt-16 md:pb-28 bg-gradient-to-br from-indigo-500 via-violet-600 to-indigo-900 dark:from-indigo-950 dark:via-[#1b1440] dark:to-slate-950 bg-[length:200%_200%] animate-gradient-x">
-    <HeroBackground />
-
-    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="flex flex-col items-center mb-6"
-      >
-        <Avatar src={profile.avatar} name={profile.name} size="md" showRing showStatus />
-
-        <div className="mt-4 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur text-white/95 text-xs border border-white/20">
-          {uiText.home.status}
-        </div>
-      </motion.div>
-
-      <motion.h1
-        initial={{ y: 20 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-        className="text-[clamp(2.25rem,1.6rem+3.2vw,4.25rem)] leading-[1.1] font-extrabold text-white mb-4 tracking-tight"
-      >
-        {profile.name}
-        <span className="block text-lg md:text-2xl font-medium text-white/85 mt-2">
-          {profile.education[0].major} · {profile.education[0].degree}
-        </span>
-      </motion.h1>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        className="text-base md:text-lg text-white/90 mb-8 max-w-2xl mx-auto leading-relaxed min-h-[3.5rem]"
-      >
-        <TypeWriter sequences={uiText.home.taglines} />
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.3 }}
-        className="flex flex-wrap justify-center gap-3"
-      >
-        <button
-          type="button"
-          onClick={() => scrollToId('projects')}
-          className="inline-flex items-center px-6 py-3 rounded-lg font-medium bg-white text-indigo-600 hover:bg-slate-50 transition-colors shadow-lg"
-        >
-          <Sparkles className="h-4 w-4 mr-2" />
-          {uiText.common.viewProjects}
-        </button>
-        <Link
-          to="/profile"
-          className="inline-flex items-center px-6 py-3 rounded-lg font-medium border-2 border-white/70 text-white hover:bg-white hover:text-indigo-600 transition-colors"
-        >
-          {uiText.common.aboutMe} <ArrowRight className="h-4 w-4 ml-2" />
+  <section className="home-district" aria-labelledby="home-title">
+    <div className="site-container home-hero">
+      <div className="hero-copy">
+        <Link to="/profile" className="hero-presence" aria-label={uiText.nav.profile}>
+          <picture>
+            <source srcSet="/static/img/avatar.webp" type="image/webp" />
+            <img src={profile.avatar} alt="" width={40} height={40} />
+          </picture>
+          <span>{profile.location}<span className="hero-presence-separator" aria-hidden="true">·</span>{profile.education[0].major}</span>
         </Link>
-        <button
-          type="button"
-          onClick={() => scrollToId('contact')}
-          className="inline-flex items-center px-6 py-3 rounded-lg font-medium border-2 border-white/70 text-white hover:bg-white hover:text-indigo-600 transition-colors"
-        >
-          <Mail className="h-4 w-4 mr-2" /> {uiText.common.contactMe}
-        </button>
-      </motion.div>
+        <h1 id="home-title" translate="no">{profile.name}</h1>
+        <p className="hero-intro">
+          {uiText.home.intro.split(/(?<=，)/).map((phrase) => <span key={phrase}>{phrase}</span>)}
+        </p>
+        <div className="hero-actions">
+          <Link to="/blog" className="site-button site-button-primary">{uiText.home.readBlog}</Link>
+          <Link to="/?section=projects" className="site-button hero-secondary">{uiText.home.browseProjects}</Link>
+          <a className="hero-social" href={profile.github} aria-label="GitHub"><Github size={19} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <TransferMap />
     </div>
   </section>
 );

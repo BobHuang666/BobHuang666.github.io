@@ -26,7 +26,7 @@ const ReadingProgress = () => {
       aria-hidden="true"
     >
       <div
-        className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-[width] duration-150"
+        className="h-full bg-[var(--accent)] transition-[width] duration-150"
         style={{ width: `${progress}%` }}
       />
     </div>

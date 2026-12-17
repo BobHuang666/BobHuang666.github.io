@@ -1,103 +1,79 @@
-/** 首页项目区：代表性项目卡片网格 */
-import { useNavigate } from 'react-router-dom';
-import { ExternalLink } from 'lucide-react';
+/** 任务中心：访客切换任务，查看项目截图、成果与详情。 */
+import { Link, useSearchParams } from 'react-router-dom';
+import { FolderOpen } from 'lucide-react';
 import { uiText } from '@/data/uiText';
 import { projects } from '@/data/projects';
 import { gradient } from '@/utils/gradients';
-import { SectionReveal } from '@/shared/components/effects/SectionReveal';
 import { SmartImage } from '@/shared/components/ui/SmartImage';
 import { SectionShell } from '@/shared/components/layout/SectionShell';
 
 export const ProjectsSection = () => {
-  const navigate = useNavigate();
-
-  const handleProjectClick = (
-    e: React.MouseEvent,
-    project: (typeof projects)[number],
-    type: 'demo' | 'detail',
-  ) => {
-    e.preventDefault();
-    if (type === 'demo') {
-      if (!project.link) {
-        alert('该项目演示地址待补充');
-        return;
-      }
-      if (project.link.startsWith('http')) {
-        window.open(project.link, '_blank', 'noopener,noreferrer');
-      } else {
-        navigate(project.link);
-      }
-    } else {
-      navigate(`/projects/${project.id}`);
-    }
-  };
+  const [params, setParams] = useSearchParams();
+  const id = params.get('project');
+  const active = projects.find((project) => project.id === id) ?? projects[0];
+  if (!active) return null;
 
   return (
-    <SectionShell
-      id="projects"
-      no="01"
-      eyebrow={uiText.home.projectsEyebrow}
-      title={uiText.home.projectsTitle}
-      subtitle={uiText.home.projectsSub}
-      tint="indigo"
-      texture="dots"
-      textureFade
-    >
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {projects.map((project, index) => (
-          <SectionReveal key={project.id} variant="scale" delay={index * 0.1}>
-            <div className="group card-base overflow-hidden h-full flex flex-col">
-              <div className="relative h-44 overflow-hidden">
-                <SmartImage
-                  src={project.image}
-                  alt={project.title}
-                  fallbackTitle={project.title}
-                  fallbackGradient={gradient(project.imageTone)}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                {project.highlight && (
-                  <span className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-gold-500/95 text-white text-xs font-medium shadow">
-                    {project.highlight}
-                  </span>
-                )}
-              </div>
-              <div className="p-5 flex flex-col flex-1">
-                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-1">
-                  {project.title}
-                </h3>
-                {project.subtitle && (
-                  <p className="text-xs text-indigo-600 dark:text-indigo-400 mb-2">
-                    {project.subtitle}
-                  </p>
-                )}
-                <p className="text-sm text-slate-600 dark:text-slate-400 mb-4 flex-1 line-clamp-3">
-                  {project.description}
-                </p>
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {project.tags.slice(0, 4).map((tag) => (
-                    <span key={tag} className="tag-chip">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex gap-2 mt-auto">
-                  <button
-                    onClick={(e) => handleProjectClick(e, project, 'demo')}
-                    className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg text-sm bg-indigo-600 text-white hover:bg-indigo-500 hover:shadow-md hover:shadow-indigo-500/25 transition-all"
-                  >
-                    {uiText.common.demo} <ExternalLink className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    onClick={(e) => handleProjectClick(e, project, 'detail')}
-                    className="flex-1 px-3 py-2 rounded-lg text-sm border border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors"
-                  >
-                    {uiText.common.detail}
-                  </button>
-                </div>
-              </div>
+    <SectionShell id="projects" title={uiText.home.projectsTitle} subtitle={uiText.home.projectsSub}>
+      <div className="mission-board">
+        <div className="mission-picker" role="group" aria-label={uiText.home.selectProject}>
+          {projects.map((project) => (
+            <button
+              type="button"
+              key={project.id}
+              className="mission-option"
+              aria-pressed={active.id === project.id}
+              aria-controls="mission-preview"
+              onClick={() => {
+                if (active.id === project.id) return;
+                const next = new URLSearchParams(params);
+                next.set('section', 'projects');
+                next.set('project', project.id);
+                setParams(next, { replace: true });
+              }}
+            >
+              <FolderOpen size={19} aria-hidden="true" />
+              <span>
+                <strong>
+                  <span className="mission-full-title">{project.title}</span>
+                  <span className="mission-short-title">{project.shortTitle ?? project.title}</span>
+                </strong>
+                {project.subtitle && <small>{project.subtitle}</small>}
+              </span>
+            </button>
+          ))}
+        </div>
+        <article className="project-preview mission-preview" id="mission-preview">
+          <Link to={`/projects/${active.id}`} className="project-image-link" aria-label={active.title}>
+            <div className="mission-visual" key={active.id} data-transition={id !== null}>
+              <SmartImage
+                src={active.image}
+                alt=""
+                fallbackTitle={active.title}
+                fallbackGradient={gradient(active.imageTone)}
+                className="w-full h-full object-cover"
+                width={800}
+                height={400}
+              />
             </div>
-          </SectionReveal>
-        ))}
+            {active.highlight && <span className="mission-highlight">{active.highlight}</span>}
+          </Link>
+          <div className="project-preview-content">
+            <h3 aria-live="polite">{active.title}</h3>
+            <p>{active.description}</p>
+            <ul className="project-tags">
+              {active.tags.map((tag) => <li key={tag} className="tag-chip">{tag}</li>)}
+            </ul>
+            <div className="mission-actions">
+              <Link to={`/projects/${active.id}`} className="site-button site-button-primary">{uiText.common.detail}</Link>
+              {active.link && (
+                active.link.startsWith('http')
+                  ? <a href={active.link} target="_blank" rel="noopener noreferrer" className="site-button site-button-outline">{uiText.common.demo}</a>
+                  : <Link to={active.link} className="site-button site-button-outline">{uiText.common.demo}</Link>
+              )}
+            </div>
+          </div>
+        </article>
       </div>
     </SectionShell>
   );

@@ -1,3 +1,4 @@
+import { primaryLinks, topicLinks } from '@/shared/navigation/siteLinks';
 /** AI 助手知识库：由 data 层派生检索块，含检索与提示词构建 */
 import { profile, skillGroups, hobbies, experiences, trainingExperiences, practiceExperiences, studentWork, works, research } from '@/data/profile';
 import { projects } from '@/data/projects';
@@ -217,13 +218,13 @@ export function buildKB(): KBChunk[] {
   chunks.push({
     id: 'travel-overview',
     category: '足迹地图',
-    title: '旅行足迹与出行记录',
+    title: '旅行足迹与行程记录',
     content: [
       uiText.travel.subtitle,
       `住过的城市：${lived.map(p => `${p.name.replace(/市|特别行政区$/, '')}（${p.visits[0]?.date.slice(0, 4)} 年起）`).join('、')}`,
       `国内去过的城市（${visited.length} 个）：${visited.map(p => p.name.replace(/市$/, '')).join('、')}`,
       `国外：${countries.join('、')}（济州岛、西归浦）`,
-      `出行记录 ${travelTrips.length} 条：`,
+      `行程记录 ${travelTrips.length} 条：`,
       ...travelTrips.map(t => `  ${t.dateRange[0]}｜${t.title}（${t.legs.length} 段）`),
     ].join('\n'),
     keywords: ['旅行', '旅游', '足迹', '地图', '城市', '去过', '住过', '出行', '行程', '长江行', '西安', '重庆', '济州', '韩国', '北京', '深圳', '珠海', '潮州', '汕头', '马拉松', '音乐节'],
@@ -239,7 +240,7 @@ export function buildKB(): KBChunk[] {
       '友情链接：',
       ...friends.map(f => `  ${f.name}｜${f.url}｜${f.description}`),
       `Bob 的站点：${myLinkCard.url}（${myLinkCard.description}）`,
-      '友链申请方式：先把对方的卡片信息放到自己网站的友链页，再发邮件或提 GitHub Issue 告知；也可在友人帐页面用「生成我的名片」功能输入口令生成加密名片并导出图片。',
+      '交换友链前，请先把 Bob 的小站加入你的友链，再通过邮件或 GitHub Issue 发来站名、网址和简介。持有口令的访客还可以在友人帐页面打开个人名片，选择要展示的信息并保存为图片。',
     ].join('\n'),
     keywords: ['友链', '友情链接', '朋友', '友人帐', '申请', '名片', 'dragon', 'xiaoyi', '交换链接'],
     link: '#/friends',
@@ -252,15 +253,10 @@ export function buildKB(): KBChunk[] {
     title: '网站结构与功能',
     weight: 0.55, // 内容覆盖所有板块话题词，降权防止被捎带进具体问题的回答
     content: [
-      '这是 Bob Huang 的个人网站（https://blog.bobhuang.cn），主要页面：',
-      '  主城 /（首页）：项目副本、博客、荣誉、技能点、联系方式',
-      '  角色档案 /profile：教育背景、技术栈、证书、奖项、实习、培训、学生工作、实践、著作、科研',
-      '  任务中心（首页项目区）：四个代表性项目详情',
-      '  游戏攻略 /blog：博客文章（算法题解、项目复盘、学习笔记、游记）',
-      '  足迹地图 /travel：中国&世界地图的旅行足迹、出行路径与里程',
-      '  追星日记 /fandom：偶像墙、演唱会记录、线下打卡、周边收藏',
-      '  友人帐 /friends：友情链接、友链申请与加密名片生成',
-      '全站功能：搜索、AI 助手（小bot，就是我）、文章评论（基于 GitHub Discussions 的 giscus）、PWA 离线安装。',
+      ...[...primaryLinks, ...topicLinks].map(({ label, to, description }) =>
+        `[${label}](#${to}) · ${description}`
+      ),
+      '你可以用全站搜索查找内容，在文章下方留言，也可以把小站安装到设备上。',
       `联系 Bob：邮箱 ${profile.email}，GitHub ${profile.github}`,
     ].join('\n'),
     keywords: ['网站', '导航', '页面', '功能', '搜索', '评论', 'giscus', 'pwa', '怎么', '哪里', '联系', '邮箱', 'github', '博客', '助手'],
@@ -349,11 +345,11 @@ export function retrieve(query: string, chunks: KBChunk[], topK = 4): KBChunk[] 
 
 export function buildSystemPrompt(chunks: KBChunk[]): string {
   const context = chunks.map(c => `【${c.category}：${c.title}】\n${c.content}`).join('\n\n---\n\n');
-  return `你是 Bob Huang 个人网站的 AI 助手，名叫「小bot」。Bob 是北京师范大学的本科生（数据科学与大数据技术专业，2023 级），已保研本校人工智能硕士（2027 年入学，目前研0），热爱算法竞赛、全栈开发与 AI 应用。
+  return `你是 Bob Huang 个人网站的 AI 助手，名叫「${uiText.assistant.title}」。Bob 是北京师范大学的本科生（数据科学与大数据技术专业，2023 级），已保研本校人工智能硕士（2027 年入学，目前研0），热爱算法竞赛、全栈开发与 AI 应用。
 
 你只负责回答关于 Bob 和他的网站的问题。对于无关问题，请礼貌地说明你只能介绍 Bob 的信息。
 
-网站有这些板块：首页（主城）、角色档案 /profile、博客 /blog、足迹地图 /travel（旅行）、追星日记 /fandom（追星）、友人帐 /friends（友链）。回答时可以在末尾附上相关页面链接（如 [角色档案](#/profile)）。
+站内导航：${[...primaryLinks, ...topicLinks].map(({ label, to }) => `[${label}](#${to})`).join('、')}。需要引导访客时，使用对应的站内链接。
 
 回答要简洁、友好、有温度，以中文为主，可适当使用 Markdown 格式。资料里没有的信息不要编造。
 
@@ -364,11 +360,11 @@ ${context}`;
 
 export function fallbackReply(chunks: KBChunk[]): string {
   if (chunks.length === 0) {
-    return '抱歉，我没有找到相关信息。你可以访问 [角色档案](#/profile) 页面了解更多，或者换个关键词再问问 😊';
+    return uiText.assistant.noResults;
   }
   const parts = chunks.map(c => {
-    const linkLine = c.link ? `\n\n👉 [查看相关页面](${c.link})` : '';
+    const linkLine = c.link ? `\n\n[${uiText.assistant.sourceLink}](${c.link})` : '';
     return `**${c.category}：${c.title}**\n\n${c.content.split('\n').map(l => l.trimStart()).join('\n')}${linkLine}`;
   });
-  return `根据站内资料，以下是相关信息：\n\n${parts.join('\n\n---\n\n')}\n\n> 💡 配置 API Key 后可获得更自然的对话体验`;
+  return `${uiText.assistant.found}\n\n${parts.join('\n\n---\n\n')}`;
 }

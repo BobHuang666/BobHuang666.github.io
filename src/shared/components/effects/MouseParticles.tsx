@@ -1,5 +1,5 @@
 /** 全局鼠标跟随粒子尾迹画布 */
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface Particle {
   x: number;
@@ -21,63 +21,25 @@ const HUES_DARK  = [190, 210, 260, 170, 220];  // cyan / blue / purple / teal
 
 /**
  * pointer-events:none 不拦截交互；
- * prefers-reduced-motion 时直接跳过渲染。
+ * 仅在鼠标移动产生尾迹后更新画布，并响应系统的减少动态效果设置。
  */
 const MouseParticles = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const particlesRef = useRef<Particle[]>([]);
-  const rafRef = useRef<number>(0);
-  const darkRef = useRef(false);
-
-  const spawnParticles = useCallback((x: number, y: number) => {
-    const hues = darkRef.current ? HUES_DARK : HUES_LIGHT;
-    for (let i = 0; i < SPAWN_COUNT; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 1.6 + 0.4;
-      particlesRef.current.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 0.8, // 微微上浮
-        r: Math.random() * BASE_RADIUS + 1.5,
-        alpha: Math.random() * 0.25 + 0.2,  // 初始透明度降至 0.2~0.45
-        decay: Math.random() * 0.022 + 0.028, // 衰减更快，寿命更短
-        hue: hues[Math.floor(Math.random() * hues.length)],
-        sat: darkRef.current ? 90 : 75,
-        lit: darkRef.current ? 70 : 58,
-      });
-    }
-  }, []);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    const observer = new MutationObserver(() => {
-      darkRef.current = document.documentElement.classList.contains('dark');
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    darkRef.current = document.documentElement.classList.contains('dark');
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-
-    const onMove = (e: MouseEvent) => spawnParticles(e.clientX, e.clientY);
-    window.addEventListener('mousemove', onMove, { passive: true });
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let particles: Particle[] = [];
+    let frame = 0;
 
     const tick = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const alive: Particle[] = [];
-      for (const p of particlesRef.current) {
+      for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
         p.vy += 0.04; // 轻微重力
@@ -91,23 +53,63 @@ const MouseParticles = () => {
           alive.push(p);
         }
       }
-      particlesRef.current = alive;
-      rafRef.current = requestAnimationFrame(tick);
+      particles = alive;
+      frame = alive.length > 0 ? requestAnimationFrame(tick) : 0;
     };
-    rafRef.current = requestAnimationFrame(tick);
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+
+      if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const hues = isDark ? HUES_DARK : HUES_LIGHT;
+      for (let i = 0; i < SPAWN_COUNT; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 1.6 + 0.4;
+        particles.push({
+          x: event.clientX,
+          y: event.clientY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          r: Math.random() * BASE_RADIUS + 1.5,
+          alpha: Math.random() * 0.25 + 0.2,
+          decay: Math.random() * 0.022 + 0.028,
+          hue: hues[Math.floor(Math.random() * hues.length)],
+          sat: isDark ? 90 : 75,
+          lit: isDark ? 70 : 58,
+        });
+      }
+
+      if (frame === 0) frame = requestAnimationFrame(tick);
+    };
+
+    const clearTrail = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      particles = [];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    reducedMotion.addEventListener('change', clearTrail);
 
     return () => {
-      cancelAnimationFrame(rafRef.current);
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('resize', resize);
-      observer.disconnect();
+      clearTrail();
+      window.removeEventListener('pointermove', onMove);
+      reducedMotion.removeEventListener('change', clearTrail);
     };
-  }, [spawnParticles]);
+  }, []);
 
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 z-[50] pointer-events-none"
+      className="mouse-particles fixed inset-0 z-[50] pointer-events-none"
+      width={0}
+      height={0}
       aria-hidden="true"
     />
   );

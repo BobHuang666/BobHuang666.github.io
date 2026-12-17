@@ -3,8 +3,9 @@ import { blogData } from './blog';
 import { projects } from './projects';
 import { awards } from './awards';
 import { skillGroups, hobbies } from './profile';
-import { uiText } from './uiText';
+import type { LucideIcon } from 'lucide-react';
 import { formatAwardDate } from '@/utils/awardDate';
+import { primaryLinks, topicLinks } from '@/shared/navigation/siteLinks';
 
 export type SearchResultKind = 'blog' | 'project' | 'award' | 'skill' | 'page';
 
@@ -14,20 +15,20 @@ export interface SearchItem {
   title: string;
   description: string;
   tags?: string[];
+  icon?: LucideIcon;
   /** 跳转地址（Hash router 格式） */
   href: string;
 }
 
-const { pages } = uiText.search;
-
-const staticPages: SearchItem[] = [
-  { id: 'page-home', kind: 'page', title: pages.home, description: pages.homeDesc, href: '#/' },
-  { id: 'page-profile', kind: 'page', title: pages.profile, description: pages.profileDesc, href: '#/profile' },
-  { id: 'page-blog', kind: 'page', title: pages.blog, description: pages.blogDesc, href: '#/blog' },
-  { id: 'page-travel', kind: 'page', title: pages.travel, description: pages.travelDesc, href: '#/travel' },
-  { id: 'page-fandom', kind: 'page', title: pages.fandom, description: pages.fandomDesc, href: '#/fandom' },
-  { id: 'page-friends', kind: 'page', title: pages.friends, description: pages.friendsDesc, href: '#/friends' },
-];
+export const searchPages: SearchItem[] = [...primaryLinks, ...topicLinks].map((page) => ({
+  id: `page-${page.id}`,
+  kind: 'page',
+  title: page.label,
+  description: page.description,
+  tags: [...page.keywords],
+  icon: page.icon,
+  href: `#${page.to}`,
+}));
 
 const projectItems: SearchItem[] = projects.map((p) => ({
   id: `project-${p.id}`,
@@ -44,7 +45,7 @@ const awardItems: SearchItem[] = awards.map((a) => ({
   title: a.title,
   description: `${a.organization} · ${formatAwardDate(a.year, a.month, a.day)} · ${a.level}`,
   tags: [a.level, a.year],
-  href: '#/profile',
+  href: '#/profile?tab=awards',
 }));
 
 const skillItems: SearchItem[] = [...skillGroups, ...hobbies].flatMap((cat) =>
@@ -67,7 +68,7 @@ const blogItems: SearchItem[] = blogData.map((b) => ({
 }));
 
 export const searchCorpus: SearchItem[] = [
-  ...staticPages,
+  ...searchPages,
   ...projectItems,
   ...blogItems,
   ...awardItems,

@@ -9,13 +9,13 @@ import { ErrorBoundary } from '@/shared/components/ui/ErrorBoundary';
 import { AppProviders } from './AppProviders';
 import { AppRoutes } from './routes';
 import { SearchProvider, SearchButton } from '@/features/search';
+import { uiText } from '@/data/uiText';
 
 const AiAssistant = lazy(() => import('@/features/assistant/AiAssistant'));
 const MouseParticles = lazy(() => import('@/shared/components/effects/MouseParticles'));
 
 /**
- * 首屏渲染完成后再挂载全局增强组件，把 AI 助手与粒子效果的
- * 加载和执行让位给首帧渲染。
+ * 首屏渲染完成后再挂载 AI 助手和鼠标尾迹。
  */
 function useIdleMount() {
   const [ready, setReady] = useState(false);
@@ -37,30 +37,33 @@ export default function App() {
     <AppProviders>
       <Router>
         <SearchProvider>
-        <div className="min-h-screen flex flex-col">
-          <Navigation
-            desktopExtra={<SearchButton />}
-            mobileExtra={<SearchButton />}
-          />
-            <main className="flex-1 pt-16">
-            <ErrorBoundary>
-              <AppRoutes />
-            </ErrorBoundary>
-          </main>
-          <Footer />
-        </div>
-        <ScrollRestoration />
-        <ScrollToTopButton />
-        {idleReady && (
-          <>
-            <ErrorBoundary fallback={null}>
-              <Suspense fallback={null}><AiAssistant /></Suspense>
-            </ErrorBoundary>
+          <div className="min-h-screen flex flex-col">
+            <a className="skip-link" href="#main-content" onClick={(event) => {
+              event.preventDefault();
+              document.getElementById('main-content')?.focus();
+            }}>{uiText.nav.skip}</a>
+            <Navigation>
+              <div className="assistant-slot">
+                {idleReady && (
+                  <ErrorBoundary fallback={null}>
+                    <Suspense fallback={null}><AiAssistant /></Suspense>
+                  </ErrorBoundary>
+                )}
+              </div>
+              <SearchButton />
+            </Navigation>
+            <main id="main-content" tabIndex={-1} className="flex-1">
+              <ErrorBoundary><AppRoutes /></ErrorBoundary>
+            </main>
+            <Footer />
+          </div>
+          <ScrollRestoration />
+          <ScrollToTopButton />
+          {idleReady && (
             <ErrorBoundary fallback={null}>
               <Suspense fallback={null}><MouseParticles /></Suspense>
             </ErrorBoundary>
-          </>
-        )}
+          )}
         </SearchProvider>
       </Router>
     </AppProviders>

@@ -12,12 +12,12 @@ import { BusinessCardModal } from './components/BusinessCardModal';
 const FriendsPage = () => {
   const [copied, setCopied] = useState(false);
   const [showCard, setShowCard] = useState(false);
-  usePageMeta(uiText.friends.heading);
+  usePageMeta(uiText.friends.heading, uiText.friends.desc);
 
-  const myCardText = `Name: ${myLinkCard.name}
-URL: ${myLinkCard.url}
-Description: ${myLinkCard.description}
-Avatar: ${new URL(myLinkCard.avatar, myLinkCard.url).toString()}`;
+  const myCardText = `站名：${myLinkCard.name}
+网址：${myLinkCard.url}
+简介：${myLinkCard.description}
+头像链接：${new URL(myLinkCard.avatar, myLinkCard.url).toString()}`;
 
   const copyCard = async () => {
     try {
@@ -28,25 +28,23 @@ Avatar: ${new URL(myLinkCard.avatar, myLinkCard.url).toString()}`;
   };
 
   const mailto = profile.email
-    ? `mailto:${profile.email}?subject=${encodeURIComponent('友链申请 · Friend Link Request')}&body=${encodeURIComponent(
-      '你好 Bob：\n\n我想申请友链：\n名字：\n网址：\n简介：\n头像 URL：\n\n我已经把你的链接放在了我的网站上：\n',
-    )}`
+    ? `mailto:${profile.email}?subject=${encodeURIComponent(uiText.friends.requestSubject)}&body=${encodeURIComponent(uiText.friends.requestBody)}`
     : undefined;
 
   return (
-    <div className="min-h-screen bg-canvas tint-violet">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen site-topic-friends">
+      <div className="site-container site-page">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mb-10"
+          className="site-page-intro"
         >
-          <div className="flex items-center gap-2 mb-3 text-sm text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2 mb-3 text-sm site-topic-label">
             <Link2 className="h-4 w-4" />
             {uiText.friends.subtitle}
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-slate-100 mb-3">
+          <h1 className="page-title mb-3">
             {uiText.friends.heading}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
@@ -65,11 +63,11 @@ Avatar: ${new URL(myLinkCard.avatar, myLinkCard.url).toString()}`;
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: i * 0.04 }}
-              className="group flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg hover:border-indigo-300 dark:hover:border-indigo-700 hover:-translate-y-0.5 transition-all"
+              className="group flex items-center gap-3 p-4 card-base transition-colors"
             >
               <div className="w-11 h-11 shrink-0 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white font-bold text-base shadow">
                 {f.avatar ? (
-                  <img src={f.avatar} alt={f.name} className="w-full h-full rounded-full object-cover" />
+                  <img src={f.avatar} alt="" width={44} height={44} loading="lazy" className="w-full h-full rounded-full object-cover" />
                 ) : (
                   f.name.charAt(0)
                 )}
@@ -95,10 +93,10 @@ Avatar: ${new URL(myLinkCard.avatar, myLinkCard.url).toString()}`;
         >
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">
-              🎴 我的专属名片
+              {uiText.friends.card.entryTitle}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
-              生成一张可分享的个人名片图片，信息已加密，需输入口令才能进入。
+              {uiText.friends.card.entryDesc}
             </p>
           </div>
           <button onClick={() => setShowCard(true)} className="btn-primary shrink-0">
@@ -158,7 +156,7 @@ Avatar: ${new URL(myLinkCard.avatar, myLinkCard.url).toString()}`;
                 )}
                 {profile.github && (
                   <a
-                    href={`${profile.github}/BobHuang666.github.io/issues/new?title=${encodeURIComponent('友链申请')}`}
+                    href={`${profile.github}/BobHuang666.github.io/issues/new?title=${encodeURIComponent(uiText.friends.requestSubject)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"

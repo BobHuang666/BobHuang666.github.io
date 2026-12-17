@@ -5,7 +5,6 @@ import { MapPinned } from 'lucide-react';
 import { travelPlaces, travelTrips, worldPlaces } from '@/data/travel';
 import { uiText } from '@/data/uiText';
 import { RelatedLink } from '@/shared/components/ui/RelatedLink';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { scrollToId } from '@/utils/scroll';
 import { useChinaGeo, useWorldGeo } from './hooks/useGeoData';
@@ -46,6 +45,7 @@ const TravelPage = () => {
   const active = isChina ? china : world;
 
   const switchMode = (next: MapMode) => {
+    if (next === mode) return;
     setMode(next);
     setSelectedTripId(null);
     setHighlightTripId(null);
@@ -57,25 +57,27 @@ const TravelPage = () => {
     const trip = id ? travelTrips.find((t) => t.id === id) : null;
     if (!trip) return;
     setMode(trip.scope);
-    // 等 Tab 切换后的 DOM 更新完成再滚，否则目标节点还没渲染
-    requestAnimationFrame(() => scrollToId('travel-map'));
+    requestAnimationFrame(() => {
+      document.getElementById('travel-map')?.focus({ preventScroll: true });
+      scrollToId('travel-map');
+    });
   };
 
   return (
-    <div className="min-h-screen bg-canvas tint-emerald">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen site-topic-travel">
+      <div className="site-container site-page">
         {/* ===== Hero ===== */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mb-6"
+          className="site-page-intro"
         >
-          <div className="flex items-center gap-2 text-sm text-emerald-500 mb-3">
+          <div className="flex items-center gap-2 site-topic-label text-sm mb-3">
             <MapPinned className="h-4 w-4" />
-            Travel · {uiText.nav.travel}
+            {uiText.nav.travel}
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-slate-100 mb-3">
+          <h1 className="page-title mb-3">
             {uiText.travel.title}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
@@ -83,41 +85,32 @@ const TravelPage = () => {
           </p>
         </motion.div>
 
-        {active.error && (
-          <EmptyState
-            icon={MapPinned}
-            title={uiText.travel.errorTitle}
-            description={uiText.travel.errorDesc}
-            className="py-20"
+        <div className="space-y-6">
+          <MapSection
+            mode={mode}
+            chinaGeo={china.geo}
+            worldGeo={world.geo}
+            mapError={active.error}
+            onRetry={active.retry}
+            points={isChina ? chinaData.points : worldData.points}
+            segments={segments}
+            stats={stats}
+            trips={trips}
+            selectedTripId={selectedTripId}
+            onSelectTrip={handleSelectTrip}
+            highlightTripId={highlightTripId}
+            onModeChange={switchMode}
           />
-        )}
-
-        {active.geo && (
-          <div className="space-y-6">
-            <StatsSection stats={stats} />
-            <MapSection
-              mode={mode}
-              chinaGeo={china.geo}
-              worldGeo={world.geo}
-              points={isChina ? chinaData.points : worldData.points}
-              segments={segments}
-              stats={stats}
-              trips={trips}
-              selectedTripId={selectedTripId}
-              onSelectTrip={handleSelectTrip}
-              highlightTripId={highlightTripId}
-              onModeChange={switchMode}
-            />
-            <TimelineSection
-              trips={trips}
-              segments={segments}
-              highlightTripId={highlightTripId}
-              onHighlight={setHighlightTripId}
-              selectedTripId={selectedTripId}
-              onSelectTrip={handleSelectTrip}
-            />
-          </div>
-        )}
+          {china.geo && <StatsSection stats={stats} />}
+          <TimelineSection
+            trips={trips}
+            segments={segments}
+            highlightTripId={highlightTripId}
+            onHighlight={setHighlightTripId}
+            selectedTripId={selectedTripId}
+            onSelectTrip={handleSelectTrip}
+          />
+        </div>
 
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <RelatedLink to="/blog" emoji="📝" title={uiText.related.blog.title} desc={uiText.related.blog.desc} />

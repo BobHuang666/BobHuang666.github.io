@@ -1,11 +1,13 @@
 /** AI 助手浮层：聊天面板、设置与消息渲染 */
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles, X, Send, Settings, ChevronLeft,
   RotateCcw, Loader2, Bot, User, Copy, Check,
 } from 'lucide-react';
 import { streamAssistantReply } from './api';
+import { uiText } from '@/data/uiText';
 import { DEFAULT_ASSISTANT_CONFIG, ASSISTANT_STORAGE_KEY } from './config';
 import { buildKB, retrieve, buildSystemPrompt, fallbackReply } from './knowledgeBase';
 import type { AssistantApiConfig as ApiCfg, AssistantMessage as Msg } from './types';
@@ -13,21 +15,13 @@ import type { AssistantApiConfig as ApiCfg, AssistantMessage as Msg } from './ty
 // ── 类型 ──────────────────────────────────────────────────
 const STORAGE_KEY = ASSISTANT_STORAGE_KEY;
 const DEFAULT_CFG = DEFAULT_ASSISTANT_CONFIG;
-const SUGGESTIONS = [
-  'Bob 是谁？有什么背景？',
-  '介绍一下他的项目经历',
-  '他去过哪些城市旅行？',
-  '他追哪些明星？',
-];
-const WELCOME = `你好！我是**小bot**，Bob Huang 个人网站的 AI 助手 ✨
-
-我能回答关于 Bob 的任何问题——学习经历、项目成果、技术技能、竞赛荣誉，还有旅行足迹、追星日常和友链互换。你也可以点击下方快捷提问，或者直接输入你的问题。`;
+const { assistant: copy } = uiText;
 
 // ── Markdown 轻量渲染（加粗 / 斜体 / 链接 / 换行）────────
 function renderMd(text: string) {
   const lines = text.split('\n');
   return lines.map((line, li) => {
-      const parts: (string | JSX.Element)[] = [];
+    const parts: (string | JSX.Element)[] = [];
     let rem = line;
     let ki = 0;
     const push = (str: string) => str && parts.push(str);
@@ -38,7 +32,13 @@ function renderMd(text: string) {
       const code = rem.match(/^`(.+?)`/);
       if (bold) { parts.push(<strong key={ki++}>{bold[1]}</strong>); rem = rem.slice(bold[0].length); }
       else if (italic) { parts.push(<em key={ki++}>{italic[1]}</em>); rem = rem.slice(italic[0].length); }
-      else if (link) { parts.push(<a key={ki++} href={link[2]} className="underline text-indigo-400">{link[1]}</a>); rem = rem.slice(link[0].length); }
+      else if (link) {
+        const [, label, href] = link;
+        if (/^(?:https?:\/\/|#\/|mailto:)/i.test(href)) {
+          parts.push(<a key={ki++} href={href} className="underline underline-offset-2">{label}</a>);
+        } else push(label);
+        rem = rem.slice(link[0].length);
+      }
       else if (code) { parts.push(<code key={ki++} className="bg-black/20 rounded px-1 text-xs">{code[1]}</code>); rem = rem.slice(code[0].length); }
       else { push(rem[0]); rem = rem.slice(1); }
     }
@@ -59,18 +59,18 @@ function Bubble({ msg, onCopy }: { msg: Msg; onCopy: (t: string) => void }) {
   return (
     <div className={`flex gap-2 ${isUser ? 'flex-row-reverse' : 'flex-row'} items-end`}>
       <div className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-white text-xs ${
-        isUser ? 'bg-indigo-500' : 'bg-gradient-to-br from-indigo-500 to-violet-600'
+        isUser ? 'bg-indigo-500' : 'bg-indigo-600'
       }`}>
         {isUser ? <User size={14} /> : <Bot size={14} />}
       </div>
 
-      <div className={`relative group max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+      <div className={`relative group min-w-0 [overflow-wrap:anywhere] max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
         isUser
           ? 'bg-indigo-500 text-white rounded-br-md'
           : 'bg-white/90 dark:bg-slate-800/90 text-slate-800 dark:text-slate-100 rounded-bl-md shadow-sm'
       }`}>
         {msg.pending
-          ? <span className="flex gap-1 items-center h-4">
+          ? <span className="flex gap-1 items-center h-4" role="status" aria-label={copy.thinking}>
               {[0, 0.2, 0.4].map(d => (
                 <span key={d} className="w-1.5 h-1.5 bg-current rounded-full animate-bounce" style={{ animationDelay: `${d}s` }} />
               ))}
@@ -80,9 +80,10 @@ function Bubble({ msg, onCopy }: { msg: Msg; onCopy: (t: string) => void }) {
         {!isUser && !msg.pending && (
           <button
             onClick={() => onCopy(msg.content)}
-            className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+            aria-label={copy.copyReply}
+            className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity flex items-center justify-center"
           >
-            <Copy size={10} />
+            <Copy size={14} />
           </button>
         )}
       </div>
@@ -100,20 +101,19 @@ function SettingsPanel({ cfg, onSave, onBack }: {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2 p-3 border-b border-black/10 dark:border-white/10">
-        <button onClick={onBack} className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
+        <button onClick={onBack} aria-label={uiText.common.back} className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
           <ChevronLeft size={18} />
         </button>
-        <span className="font-semibold text-sm">API 配置</span>
+        <span className="font-semibold text-sm">{copy.settings}</span>
       </div>
       <div className="flex-1 p-4 space-y-4 overflow-y-auto text-sm">
         <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed">
-          配置 OpenAI 兼容的 API（支持 OpenAI / Groq / Cloudflare 等）。
-          API Key 仅存储在本地，不会上传至任何服务器。
+          {copy.settingsIntro}
         </p>
         {[
-          { label: 'API Base URL', key: 'base', placeholder: 'https://api.openai.com/v1' },
-          { label: 'Model', key: 'model', placeholder: 'gpt-4o-mini' },
-          { label: 'API Key', key: 'key', placeholder: 'sk-...' },
+          { label: copy.address, key: 'base', placeholder: 'https://api.openai.com/v1' },
+          { label: copy.model, key: 'model', placeholder: 'gpt-4o-mini' },
+          { label: copy.apiKey, key: 'key', placeholder: 'sk-…' },
         ].map(({ label, key, placeholder }) => (
           <label key={key} className="block space-y-1">
             <span className="text-slate-600 dark:text-slate-300 text-xs font-medium">{label}</span>
@@ -127,7 +127,10 @@ function SettingsPanel({ cfg, onSave, onBack }: {
           </label>
         ))}
         <p className="text-slate-400 dark:text-slate-500 text-xs">
-          不填写 API Key 时，助手将直接展示站内检索结果，同样可用。
+          {copy.settingsData}
+        </p>
+        <p className="text-slate-400 dark:text-slate-500 text-xs">
+          {copy.settingsOptional}
         </p>
       </div>
       <div className="p-3 border-t border-black/10 dark:border-white/10">
@@ -135,7 +138,7 @@ function SettingsPanel({ cfg, onSave, onBack }: {
           onClick={() => { onSave(draft); onBack(); }}
           className="w-full py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium transition-colors"
         >
-          保存
+          {copy.save}
         </button>
       </div>
     </div>
@@ -148,13 +151,16 @@ const AiAssistant = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [cfg, setCfg] = useState<ApiCfg>(DEFAULT_CFG);
   const [msgs, setMsgs] = useState<Msg[]>([
-    { id: 'welcome', role: 'assistant', content: WELCOME },
+    { id: 'welcome', role: 'assistant', content: copy.welcome },
   ]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'ok' | 'error'>();
+  const copyTimer = useRef<number>();
   const [unread, setUnread] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const kb = useMemo(() => buildKB(), []);
@@ -167,29 +173,83 @@ const AiAssistant = () => {
     } catch { /* ignore */ }
   }, []);
 
-  // 滚动到底部
+  // 长回答从开头读，流式追加内容时不抢用户的滚动位置。
+  const lastMessage = msgs[msgs.length - 1];
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [msgs]);
+    const messages = messagesRef.current;
+    if (!messages || !open || showSettings) return;
+    const reply = messages.lastElementChild;
+    messages.scrollTop = reply
+      ? messages.scrollTop + reply.getBoundingClientRect().top - messages.getBoundingClientRect().top - 14
+      : 0;
+  }, [lastMessage.id, lastMessage.pending, open, showSettings]);
 
   // 打开时自动聚焦
   useEffect(() => {
     if (open) {
-      setTimeout(() => inputRef.current?.focus(), 200);
       setUnread(false);
     }
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const target = showSettings ? panelRef.current?.querySelector('button') : inputRef.current;
+    target?.focus({ preventScroll: true });
+  }, [open, showSettings]);
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: Event) => {
+      const target = event.target;
+      if (target instanceof Node && !launcherRef.current?.contains(target) && !panelRef.current?.contains(target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const panel = panelRef.current;
+    if (!open || !viewport || !panel) return;
+    const fit = () => {
+      panel.style.setProperty('--visible-height', viewport.height + 'px');
+      panel.style.setProperty('--visible-top', viewport.offsetTop + 'px');
+    };
+    fit();
+    viewport.addEventListener('resize', fit);
+    viewport.addEventListener('scroll', fit);
+    return () => {
+      viewport.removeEventListener('resize', fit);
+      viewport.removeEventListener('scroll', fit);
+    };
+  }, [open]);
+
   const saveCfg = useCallback((c: ApiCfg) => {
     setCfg(c);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+    } catch {
+      // 禁用存储时仅保留当前会话的配置。
+    }
   }, []);
 
-  const handleCopy = useCallback((text: string) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    });
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+
+  const handleCopy = useCallback(async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus('ok');
+    } catch {
+      setCopyStatus('error');
+    }
+    window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopyStatus(undefined), 2200);
   }, []);
 
   const sendMessage = useCallback(async (text: string) => {
@@ -204,7 +264,7 @@ const AiAssistant = () => {
     setBusy(true);
 
     try {
-          const chunks = retrieve(text, kb);
+      const chunks = retrieve(text, kb);
 
       if (cfg.key.trim()) {
         const systemPrompt = buildSystemPrompt(chunks);
@@ -238,28 +298,33 @@ const AiAssistant = () => {
       const errMsg = err instanceof Error ? err.message : String(err);
       setMsgs(prev =>
         prev.map(m => m.id === pendingId
-          ? { ...m, content: `❌ 请求失败：${errMsg}\n\n请检查 API 配置是否正确。`, pending: false }
+          ? { ...m, content: copy.requestFailed(errMsg), pending: false }
           : m
         )
       );
     } finally {
       setBusy(false);
-      if (!open) setUnread(true);
+      if (launcherRef.current?.getAttribute('aria-expanded') === 'false') setUnread(true);
     }
-  }, [busy, cfg, kb, msgs, open]);
+  }, [busy, cfg, kb, msgs]);
 
   const clearChat = useCallback(() => {
-    setMsgs([{ id: 'welcome', role: 'assistant', content: WELCOME }]);
+    setMsgs([{ id: 'welcome', role: 'assistant', content: copy.welcome }]);
   }, []);
 
   return (
     <>
       <motion.button
+        ref={launcherRef}
+        title={open ? copy.close : copy.open}
+        type="button"
         onClick={() => setOpen(o => !o)}
-        aria-label="打开 AI 助手"
-        className="fixed bottom-6 left-6 z-50 w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:scale-110 active:scale-95 transition-transform duration-150 flex items-center justify-center"
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
+        aria-label={open ? copy.close : copy.open}
+        aria-expanded={open}
+        aria-controls={open ? 'site-assistant-panel' : undefined}
+        className="assistant-launcher relative flex h-11 w-11 items-center justify-center rounded-full"
+        whileHover={{ scale: 1.045 }}
+        whileTap={{ scale: 0.96 }}
       >
         <AnimatePresence mode="wait" initial={false}>
           {open
@@ -276,9 +341,25 @@ const AiAssistant = () => {
         )}
       </motion.button>
 
-      <AnimatePresence>
+      {createPortal(<AnimatePresence>
         {open && (
           <motion.div
+            ref={panelRef}
+            id="site-assistant-panel"
+            role="region"
+            onClick={(event) => {
+              if (event.target instanceof Element && event.target.closest('a[href^="#/"]')) setOpen(false);
+            }}
+            aria-label={copy.title}
+            onKeyDown={(event) => {
+              if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              if (showSettings) setShowSettings(false);
+              else {
+                setOpen(false);
+                launcherRef.current?.focus({ preventScroll: true });
+              }
+            }}
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -287,50 +368,65 @@ const AiAssistant = () => {
               bg-white/80 dark:bg-slate-900/85 backdrop-blur-2xl
               border border-white/50 dark:border-slate-700/60
               shadow-2xl shadow-indigo-500/10"
-            style={{ bottom: '5.5rem' }}
           >
             {showSettings
               ? <SettingsPanel cfg={cfg} onSave={saveCfg} onBack={() => setShowSettings(false)} />
               : <>
-                  <div className="flex items-center gap-2 px-3.5 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shrink-0">
+                  <div className="flex items-center gap-2 px-3.5 py-3 bg-indigo-600 text-white shrink-0">
                     <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
                       <Bot size={16} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold leading-tight">小bot · AI 助手</p>
+                      <p className="text-sm font-semibold leading-tight">{copy.title}</p>
                       <p className="text-xs text-white/70 leading-tight truncate">
-                        {cfg.key ? `${cfg.model}` : '知识库检索模式'}
+                        {cfg.key ? cfg.model : copy.localSearch}
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
                       <button
+                        aria-label={copy.clear}
                         onClick={clearChat}
                         className="p-1.5 rounded-lg hover:bg-white/20 transition-colors"
-                        title="清空对话"
+                        title={copy.clear}
                       >
                         <RotateCcw size={14} />
                       </button>
                       <button
                         onClick={() => setShowSettings(true)}
                         className="p-1.5 rounded-lg hover:bg-white/20 transition-colors"
-                        title="设置 API Key"
+                        aria-label={copy.settings}
+                        title={copy.settings}
                       >
-                        <Settings size={14} />
+                        <Settings size={16} />
+                      </button>
+                      <button
+                        aria-label={copy.close}
+                        title={copy.close}
+                        className="p-1.5 rounded-lg hover:bg-white/20"
+                        onClick={() => {
+                          setOpen(false);
+                          launcherRef.current?.focus({ preventScroll: true });
+                        }}
+                      >
+                        <X size={18} />
                       </button>
                     </div>
                   </div>
 
-                  <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3">
+                  <div ref={messagesRef} role="log" aria-label={copy.title} className="flex-1 overflow-y-auto overscroll-contain px-3.5 py-3 space-y-3">
                     {msgs.map(msg => (
                       <Bubble key={msg.id} msg={msg} onCopy={handleCopy} />
                     ))}
 
                     {msgs.length === 1 && (
                       <div className="flex flex-wrap gap-2 pt-1">
-                        {SUGGESTIONS.map(s => (
+                        {copy.suggestions.map(s => (
                           <button
                             key={s}
-                            onClick={() => sendMessage(s)}
+                            onClick={() => {
+                              inputRef.current?.focus({ preventScroll: true });
+                              void sendMessage(s);
+                            }}
                             className="text-xs px-3 py-1.5 rounded-full border border-indigo-300 dark:border-indigo-700
                               text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/40
                               transition-colors"
@@ -340,18 +436,18 @@ const AiAssistant = () => {
                         ))}
                       </div>
                     )}
-                    <div ref={bottomRef} />
                   </div>
 
                   <AnimatePresence>
-                    {copied && (
+                    {copyStatus && (
                       <motion.div
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
-                        className="absolute top-16 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-slate-800 text-white text-xs flex items-center gap-1.5 shadow-lg"
+                        role="status"
+                        className="absolute top-16 inset-x-0 mx-auto w-fit px-3 py-1.5 rounded-full bg-slate-800 text-white text-xs flex items-center gap-1.5 shadow-lg"
                       >
-                        <Check size={11} /> 已复制
+                        {copyStatus === 'ok' ? <><Check size={12} /> {uiText.common.copied}</> : copy.copyFailed}
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -362,15 +458,21 @@ const AiAssistant = () => {
                         ref={inputRef}
                         value={input}
                         onChange={e => setInput(e.target.value)}
-                        onKeyDown={e => e.key === 'Enter' && !e.shiftKey && !busy && sendMessage(input)}
-                        placeholder="问点什么吧…"
-                        disabled={busy}
-                        className="flex-1 px-3.5 py-2.5 rounded-xl text-sm bg-black/5 dark:bg-white/10
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' && !event.nativeEvent.isComposing && !event.shiftKey && !busy) {
+                            void sendMessage(input);
+                          }
+                        }}
+                        aria-label={copy.input}
+                        placeholder={copy.input}
+                        readOnly={busy}
+                        className="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl text-sm bg-black/5 dark:bg-white/10
                           border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500
-                          placeholder:text-slate-400 disabled:opacity-50 transition-shadow"
+                          placeholder:text-slate-400 read-only:opacity-60 transition-shadow"
                       />
                       <button
                         onClick={() => sendMessage(input)}
+                        aria-label={copy.send}
                         disabled={busy || !input.trim()}
                         className="w-10 h-10 rounded-xl bg-indigo-500 hover:bg-indigo-600 disabled:opacity-40
                           text-white flex items-center justify-center transition-colors shrink-0"
@@ -378,15 +480,15 @@ const AiAssistant = () => {
                         {busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
                       </button>
                     </div>
-                    <p className="text-center text-[10px] text-slate-400 dark:text-slate-600 mt-2 [@media(max-height:500px)]:hidden">
-                      {cfg.key ? 'RAG 增强 · 对话历史保留' : '当前为知识库检索模式 · 点击⚙️配置 API Key 启用 LLM'}
+                    <p className="text-center text-xs text-slate-600 dark:text-slate-300 mt-2 [@media(max-height:500px)]:hidden">
+                      {cfg.key ? copy.modelHint : copy.localHint}
                     </p>
                   </div>
                 </>
             }
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </>
   );
 };

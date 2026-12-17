@@ -1,8 +1,9 @@
 /** 地图区块：年份筛选、播放控制、底图与详情侧栏 */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Play, Pause, CalendarRange, Map as MapIcon, Globe2, Trash2 } from 'lucide-react';
+import { Play, Pause, CalendarRange, Map as MapIcon, Globe2, X } from 'lucide-react';
 import { Chip } from '@/shared/components/ui/Chip';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import type { PlaceStatus, TravelTrip } from '@/types';
 import { useInView } from '@/hooks/useInView';
 import { useReducedMotion } from '@/features/travel/hooks/useReducedMotion';
@@ -22,6 +23,8 @@ interface Props {
   mode: MapMode;
   chinaGeo: ChinaGeo | null;
   worldGeo: WorldGeo | null;
+  mapError: boolean;
+  onRetry: () => void;
   /** 当前模式下的点位（国内城市 / 世界国家） */
   points: FootprintPoint[];
   /** 路径段，仅中国地图有 */
@@ -45,6 +48,8 @@ export const MapSection = ({
   mode,
   chinaGeo,
   worldGeo,
+  mapError,
+  onRetry,
   points,
   segments,
   stats,
@@ -55,10 +60,11 @@ export const MapSection = ({
   onModeChange,
 }: Props) => {
   const { ref, inView } = useInView();
+  const placeControlId = useId();
   const reducedMotion = useReducedMotion();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  /** 选中的年份集合，初始为全部年份 */
-  const [activeYears, setActiveYears] = useState<Set<number>>(() => new Set(stats.years));
+  const [yearFilter, setYearFilter] = useState<Set<number> | null>(null);
+  const activeYears = useMemo(() => yearFilter ?? new Set(stats.years), [yearFilter, stats.years]);
   const [playing, setPlaying] = useState(false);
   const [playIndex, setPlayIndex] = useState(0);
   /** 是否显示出行路线（关闭则只显示城市，不画路径） */
@@ -67,7 +73,11 @@ export const MapSection = ({
   // 切换地图后原选中项不在新数据里，一并清空
   useEffect(() => {
     setSelectedId(null);
-  }, [mode]);
+  }, [mode, selectedTripId]);
+
+  useEffect(() => {
+    if (reducedMotion || selectedTripId) setPlaying(false);
+  }, [reducedMotion, selectedTripId]);
 
   useEffect(() => {
     if (!playing) return;
@@ -76,13 +86,13 @@ export const MapSection = ({
       return;
     }
     const timer = setTimeout(() => {
-      setActiveYears(new Set(stats.years.slice(0, playIndex + 1)));
+      setYearFilter(playIndex + 1 === stats.years.length ? null : new Set(stats.years.slice(0, playIndex + 1)));
       setPlayIndex((i) => i + 1);
     }, PLAY_INTERVAL);
     return () => clearTimeout(timer);
   }, [playing, playIndex, stats.years]);
 
-  // 选中行程时与年份筛选互斥：只亮该行程的端点城市；住过/想去不受筛选影响，始终点亮
+  // 行程与年份筛选互斥，默认展示全部地点，按年份筛选时包含重游记录。
   const selectedTripPlaceIds = useMemo(() => {
     if (!selectedTripId) return null;
     const ids = new Set<string>();
@@ -95,18 +105,10 @@ export const MapSection = ({
     return ids;
   }, [selectedTripId, segments]);
 
-  const visiblePoints = useMemo(
-    () =>
-      points.filter(
-        (p) =>
-                  p.place.status === 'wishlist' ||
-          p.place.status === 'lived' ||
-                  (selectedTripPlaceIds
-            ? selectedTripPlaceIds.has(p.place.id)
-            : p.firstDate !== null && activeYears.has(Number(p.firstDate.slice(0, 4)))),
-      ),
-    [points, activeYears, selectedTripPlaceIds],
-  );
+  const visiblePoints = useMemo(() => points.filter((point) => {
+    if (selectedTripPlaceIds) return selectedTripPlaceIds.has(point.place.id);
+    return !yearFilter || point.visitYears.some((year) => yearFilter.has(year));
+  }), [points, yearFilter, selectedTripPlaceIds]);
 
   const statusByName = useMemo(() => {
     const map = new Map<string, PlaceStatus>();
@@ -137,18 +139,20 @@ export const MapSection = ({
 
   const toggleYear = (year: number) => {
     setPlaying(false);
-    setActiveYears((prev) => {
-      const next = new Set(prev);
+    setPlayIndex(0);
+    setSelectedId(null);
+    setYearFilter((filter) => {
+      const next = new Set(filter);
       if (next.has(year)) next.delete(year);
       else next.add(year);
-      return next;
+      return !next.size || next.size === stats.years.length ? null : next;
     });
   };
 
   const toggleAll = () => {
     setPlaying(false);
-    // 已全选时再点一次 → 全部取消
-    setActiveYears(allActive ? new Set() : new Set(stats.years));
+    setPlayIndex(0);
+    setYearFilter(null);
   };
 
   const togglePlay = () => {
@@ -156,12 +160,15 @@ export const MapSection = ({
       setPlaying(false);
       return;
     }
-    // 从头开始播：先清空，再逐年前进
-    setActiveYears(new Set());
-    setPlayIndex(0);
+    if (!playIndex || playIndex >= stats.years.length) {
+      setSelectedId(null);
+      setYearFilter(new Set(stats.years.slice(0, 1)));
+      setPlayIndex(1);
+    }
     setPlaying(true);
   };
 
+  const paused = playIndex > 0 && playIndex < stats.years.length;
   const isChina = mode === 'china';
   const geo = isChina ? chinaGeo : worldGeo;
 
@@ -169,6 +176,8 @@ export const MapSection = ({
     <motion.section
       id="travel-map"
       ref={ref}
+      tabIndex={-1}
+      aria-labelledby="travel-map-heading"
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -178,35 +187,35 @@ export const MapSection = ({
     >
       {/* 地图模式切换：紧贴地图上方，不放在页面顶部 */}
       <div className="flex gap-2 mb-4">
-        <Chip active={isChina} onClick={() => onModeChange('china')} className="px-4 py-2">
+        <Chip active={isChina} onClick={() => onModeChange('china')} className="min-h-11 px-4">
           {uiText.travel.tabChina}
         </Chip>
-        <Chip active={!isChina} onClick={() => onModeChange('world')} className="px-4 py-2">
+        <Chip active={!isChina} onClick={() => onModeChange('world')} className="min-h-11 px-4">
           {uiText.travel.tabWorld}
         </Chip>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
+        <h2 id="travel-map-heading" className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
           {isChina ? (
             <MapIcon className="h-4 w-4 text-emerald-500" />
           ) : (
             <Globe2 className="h-4 w-4 text-sky-500" />
           )}
-          {isChina ? '中国足迹地图' : '世界足迹地图'}
+          {isChina ? uiText.travel.mapChina : uiText.travel.mapWorld}
         </h2>
 
-        <div className="flex flex-wrap items-center gap-2">
+        {geo && <div className="flex flex-wrap items-center gap-2">
           {stats.years.length > 0 && (
             <button
               type="button"
               onClick={togglePlay}
-              disabled={reducedMotion}
+              disabled={reducedMotion || Boolean(selectedTripId)}
               className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors disabled:opacity-40 disabled:hover:border-slate-200 dark:disabled:hover:border-slate-700"
-              title={reducedMotion ? '已跟随系统设置关闭动效' : '按年份播放足迹'}
+              title={reducedMotion ? uiText.travel.replayDisabled : uiText.travel.replay}
             >
               {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              {playing ? '暂停' : '播放'}
+              {playing ? uiText.travel.pause : paused ? uiText.travel.resume : uiText.travel.play}
             </button>
           )}
           <button
@@ -215,9 +224,9 @@ export const MapSection = ({
             aria-checked={showRoutes}
             onClick={() => setShowRoutes((v) => !v)}
             className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 select-none"
-            title="关闭则只显示城市，不画路径"
+            title={uiText.travel.routeHint}
           >
-            <span>路线</span>
+            <span>{uiText.travel.routes}</span>
             <span
               className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
                 showRoutes ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
@@ -230,27 +239,29 @@ export const MapSection = ({
               />
             </span>
           </button>
-        </div>
+        </div>}
       </div>
 
-      {/* 年份多选：只点亮选中年份的足迹；「全部」可反选。
+      {/* 年份多选：只点亮选中年份的足迹；「全部」重置筛选。
           选中行程时与年份筛选互斥，年份控件禁用，仅显示该行程 */}
-      {stats.years.length > 0 && (
-        <div className={`flex flex-wrap items-center gap-2 mb-3 ${selectedTripId ? 'opacity-40 pointer-events-none' : ''}`}>
+      {geo && stats.years.length > 0 && (
+        <div role="group" aria-label={uiText.travel.yearFilter} className="travel-year-filter flex flex-wrap items-center gap-2 mb-3">
           <CalendarRange className="h-3.5 w-3.5 text-slate-400" />
           <Chip
             active={allActive}
-            onClick={selectedTripId ? undefined : toggleAll}
-            className="px-3 py-1.5"
+            disabled={Boolean(selectedTripId)}
+            onClick={toggleAll}
+            className="min-h-9 px-3"
           >
-            全部
+            {uiText.common.all}
           </Chip>
           {stats.years.map((year) => (
             <Chip
               key={year}
-              active={activeYears.has(year)}
-              onClick={selectedTripId ? undefined : () => toggleYear(year)}
-              className="px-3 py-1.5"
+              active={!allActive && activeYears.has(year)}
+              disabled={Boolean(selectedTripId)}
+              onClick={() => toggleYear(year)}
+              className="min-h-9 px-3"
             >
               {year}
             </Chip>
@@ -258,16 +269,47 @@ export const MapSection = ({
         </div>
       )}
 
-      {!geo ? (
-        // 底图数据加载中：按地图真实宽高比预留空间，避免加载后整页位移（CLS）
+      {mapError ? (
+        <div role="status">
+          <EmptyState
+            icon={isChina ? MapIcon : Globe2}
+            title={uiText.travel.errorTitle}
+            description={uiText.travel.errorDesc}
+            className="rounded-xl border border-slate-200 py-10 dark:border-slate-800"
+            hint={<button type="button" onClick={() => {
+              document.getElementById('travel-map')?.focus({ preventScroll: true });
+              onRetry();
+            }} className="site-button site-button-outline">{uiText.travel.retry}</button>}
+          />
+        </div>
+      ) : !geo ? (
         <div
-          aria-hidden="true"
+          role="status"
           className="w-full rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-slate-100/60 dark:bg-slate-900/40 animate-pulse"
           style={{ aspectRatio: isChina ? '1000 / 820' : '1000 / 391' }}
-        />
+        >
+          <span className="sr-only">{uiText.travel.loading}</span>
+        </div>
       ) : (
         <div className={selected || selectedTrip ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]' : ''}>
           <div className="min-w-0">
+            {!visiblePoints.length && !playing && <p role="status" className="mb-3 text-sm">{uiText.travel.noPlaces}</p>}
+            {visiblePoints.length > 0 && (
+              <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <label htmlFor={placeControlId} className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  {uiText.travel.findPlace}
+                </label>
+                <select
+                  id={placeControlId}
+                  value={selected?.place.id ?? ''}
+                  onChange={(event) => setSelectedId(event.target.value || null)}
+                  className="min-h-11 max-w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                >
+                  <option value="">{uiText.travel.pickPlace}</option>
+                  {visiblePoints.map(({ place }) => <option key={place.id} value={place.id}>{place.name}</option>)}
+                </select>
+              </div>
+            )}
             {isChina ? (
               <ChinaMap
                 geo={chinaGeo as ChinaGeo}
@@ -306,7 +348,7 @@ export const MapSection = ({
 
           {(selectedTrip || selected) && (
             <aside className="min-w-0 space-y-3">
-              <button
+              {selectedTrip && selected && <button
                 type="button"
                 onClick={() => {
                   onSelectTrip(null);
@@ -314,9 +356,9 @@ export const MapSection = ({
                 }}
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 dark:border-rose-700 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white dark:hover:bg-rose-500 dark:hover:border-rose-500 transition-colors"
               >
-                <Trash2 className="h-3.5 w-3.5" />
-                清空
-              </button>
+                <X className="h-3.5 w-3.5" />
+                {uiText.travel.clearSelection}
+              </button>}
               {selectedTrip && (
                 <TripDetail
                   trip={selectedTrip}

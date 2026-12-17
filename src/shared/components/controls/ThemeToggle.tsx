@@ -1,4 +1,5 @@
 /** 明暗主题切换按钮 */
+import { uiText } from '@/data/uiText';
 import { useRef } from 'react';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '@/contexts/theme';
@@ -56,8 +57,8 @@ export const ThemeToggle = ({ className = '' }: { className?: string }) => {
       ref={btnRef}
       type="button"
       onClick={handleClick}
-      aria-label={isDark ? '切换到日间模式' : '切换到夜间模式'}
-      className={`relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 ${className}`}
+      aria-label={isDark ? uiText.common.lightMode : uiText.common.darkMode}
+      className={`relative inline-flex h-9 w-9 items-center justify-center ${className}`}
     >
       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>

@@ -16,6 +16,7 @@ export type GradientTone =
 export type IconName = string;
 
 export interface Project {
+  shortTitle?: string;
   id: string;
   title: string;
   subtitle?: string;

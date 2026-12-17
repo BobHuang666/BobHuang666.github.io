@@ -1,4 +1,5 @@
 /** 单条行程的分段详情 */
+import { uiText } from '@/data/uiText';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Luggage, X } from 'lucide-react';
@@ -31,14 +32,14 @@ export const TripDetail = ({ trip, segments, onClose }: Props) => {
             <span className="truncate">{trip.title}</span>
           </h3>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {trip.dateRange[0]} ~ {trip.dateRange[1]} · {km.toLocaleString()} km · {legs.length} 段
+            {trip.dateRange[0]} 至 {trip.dateRange[1]} · {km.toLocaleString()} 公里 · {legs.length} 段
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
           className="shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-          aria-label="关闭行程详情"
+          aria-label={uiText.travel.closeTrip}
         >
           <X className="h-4 w-4" />
         </button>
@@ -75,7 +76,7 @@ export const TripDetail = ({ trip, segments, onClose }: Props) => {
           className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 transition-colors"
         >
           <BookOpen className="h-3.5 w-3.5" />
-          读这篇游记
+          {uiText.travel.readTrip}
         </Link>
       )}
     </motion.div>

@@ -104,11 +104,11 @@ export default defineConfig({
       // 新 SW 安装后立即接管，无需等待用户刷新
       includeAssets: ['static/img/red-logo.ico', 'static/img/avatar.jpg'],
       manifest: {
-        name: 'BobHuang 个人主页',
-        short_name: 'BobHuang',
-        description: '北师大数据科学与大数据技术 · 算法竞赛 · 全栈开发',
-        theme_color: '#6366f1',
-        background_color: '#ffffff',
+        name: 'Bob 的小站 · Bob Huang',
+        short_name: 'Bob 的小站',
+        description: 'Bob Huang 的个人小站，分享算法竞赛、全栈开发和人工智能项目，也记录旅行和日常生活。',
+        theme_color: '#171222',
+        background_color: '#f8f6fb',
         display: 'standalone',
         start_url: '/',
         icons: [

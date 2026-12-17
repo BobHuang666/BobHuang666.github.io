@@ -1,4 +1,5 @@
 /** 「偶像墙」Tab */
+import { uiText } from '@/data/uiText';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { idols, type Idol } from '@/data/fandom';
@@ -51,7 +52,7 @@ export const IdolsTab = () => (
           {(i.date || i.since) && (
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
               {i.date && <span>🎂 {i.date}</span>}
-              {i.since && <span>💫 入坑 {i.since}</span>}
+              {i.since && <span>{uiText.fandom.since(i.since)}</span>}
             </div>
           )}
         </div>

@@ -1,5 +1,6 @@
 /** travel 区块共用的展示原子 */
-import type { LucideIcon } from 'lucide-react';
+import { uiText } from '@/data/uiText';
+import { Maximize2, Minus, Plus, type LucideIcon } from 'lucide-react';
 import { PLACE_STATUS_META, TRANSPORT_META } from '../meta';
 import { PLACE_STATUSES, TRANSPORT_MODES } from '@/types';
 import { StatPill as SharedStatPill } from '@/shared/components/ui/StatPill';
@@ -48,7 +49,7 @@ export const MapLegend = () => (
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
           <rect width="12" height="12" rx="2" className="fill-slate-100 dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1" />
         </svg>
-        未点亮
+        {uiText.travel.unvisited}
       </span>
     </div>
 
@@ -68,3 +69,35 @@ export const MapLegend = () => (
     </div>
   </div>
 );
+
+interface MapView { x: number; y: number; w: number; h: number }
+
+export function MapControls({ view, initial, minWidth, onChange }: {
+  view: MapView;
+  initial: MapView;
+  minWidth: number;
+  onChange: (view: MapView) => void;
+}) {
+  const zoom = (factor: number) => {
+    const w = Math.min(initial.w, Math.max(minWidth, view.w * factor));
+    if (w === initial.w) return onChange(initial);
+    const h = w * initial.h / initial.w;
+    onChange({
+      x: Math.max(0, Math.min(initial.w - w, view.x + (view.w - w) / 2)),
+      y: Math.max(0, Math.min(initial.h - h, view.y + (view.h - h) / 2)),
+      w, h,
+    });
+  };
+  return (
+    <div className="map-controls">
+      <span>{uiText.travel.zoomHint}</span>
+      <span>{uiText.travel.zoomTouch}</span>
+      <button type="button" aria-label={uiText.travel.zoomOut} title={uiText.travel.zoomOut}
+        disabled={view.w >= initial.w} onClick={() => zoom(1.5)}><Minus size={17} /></button>
+      <button type="button" aria-label={uiText.travel.zoomIn} title={uiText.travel.zoomIn}
+        disabled={view.w <= minWidth} onClick={() => zoom(1 / 1.5)}><Plus size={17} /></button>
+      <button type="button" aria-label={uiText.travel.resetMap} title={uiText.travel.resetMap}
+        disabled={view.w === initial.w && !view.x && !view.y} onClick={() => onChange(initial)}><Maximize2 size={16} /></button>
+    </div>
+  );
+}

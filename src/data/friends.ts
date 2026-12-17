@@ -22,8 +22,8 @@ export const friends: FriendLink[] = [
 ];
 
 export const myLinkCard = {
-  name: 'BobHuang',
+  name: 'Bob 的小站',
   url: 'https://blog.bobhuang.cn/',
-  description: '北师大数据科学与大数据技术 · 人工智能 · 全栈开发',
+  description: 'Bob Huang 的技术笔记、项目复盘和生活随笔。',
   avatar: '/static/img/avatar.jpg',
 };

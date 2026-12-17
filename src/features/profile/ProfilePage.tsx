@@ -1,5 +1,5 @@
 /** 角色档案页：Tab 编排，五个 Tab 展示全部个人数据 */
-import { useRef, useState, type ComponentType } from 'react';
+import type { ComponentType } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSyncedScroll } from '@/hooks/useSyncedScroll';
 import {
@@ -12,6 +12,8 @@ import { uiText } from '@/data/uiText';
 import { profile } from '@/data/profile';
 import { RelatedLink } from '@/shared/components/ui/RelatedLink';
 import Avatar from '@/shared/components/ui/Avatar';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { scrollToId } from '@/utils/scroll';
 import { BasicInfoTab } from './tabs/BasicInfoTab';
 import { AwardsTab } from './tabs/AwardsTab';
 import { InternshipTab } from './tabs/InternshipTab';
@@ -27,11 +29,11 @@ interface TabDef {
 }
 
 const TABS: TabDef[] = [
-  { id: 'basic', name: '基本信息', icon: CreditCard },
-  { id: 'awards', name: '获奖经历', icon: Award },
-  { id: 'internship', name: '实习经历', icon: Briefcase },
-  { id: 'experience', name: '在校经历', icon: Compass },
-  { id: 'research', name: '科研课题', icon: FlaskConical },
+  { id: 'basic', name: uiText.profile.tabs.basic, icon: CreditCard },
+  { id: 'awards', name: uiText.profile.tabs.awards, icon: Award },
+  { id: 'internship', name: uiText.profile.tabs.internship, icon: Briefcase },
+  { id: 'experience', name: uiText.profile.tabs.experience, icon: Compass },
+  { id: 'research', name: uiText.profile.tabs.research, icon: FlaskConical },
 ];
 
 const TAB_CONTENT: Record<TabId, ComponentType> = {
@@ -54,15 +56,17 @@ const TabNav = ({
   scrollRef?: React.Ref<HTMLDivElement>;
   onScroll?: () => void;
 }) => (
-  <div className="bg-white dark:bg-slate-900 rounded-xl shadow-md mb-6 border border-slate-200 dark:border-slate-800">
+  <div className="site-surface mb-6">
     <div
       ref={scrollRef}
       onScroll={onScroll}
-      className="flex overflow-x-auto scrollbar-none"
+      className="topic-tab-strip flex overflow-x-auto scrollbar-none"
     >
       {TABS.map((tab) => (
         <button
           key={tab.id}
+          type="button"
+          aria-pressed={activeTab === tab.id}
           onClick={() => onSelect(tab.id)}
           className={`flex items-center gap-2 px-5 py-3.5 whitespace-nowrap transition-colors text-sm font-medium ${activeTab === tab.id
             ? 'text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600 dark:border-indigo-400 bg-indigo-50/60 dark:bg-indigo-950/30'
@@ -78,43 +82,39 @@ const TabNav = ({
 );
 
 function ProfilePage() {
-  const [searchParams] = useSearchParams();
-  const tabParam = searchParams.get('tab');
-  const initialTab: TabId =
-    tabParam && TABS.some((t) => t.id === tabParam) ? (tabParam as TabId) : 'basic';
-  const [activeTab, setActiveTab] = useState<TabId>(initialTab);
-  const topTabsRef = useRef<HTMLDivElement>(null);
+  const [params, setParams] = useSearchParams();
+  const activeTab = TABS.find((tab) => tab.id === params.get('tab'))?.id ?? 'basic';
+  const setActiveTab = (tab: TabId) => setParams(tab === 'basic' ? {} : { tab }, { replace: true });
+  usePageMeta(uiText.nav.profile, uiText.search.pageDetails.profile);
   const { topRef, bottomRef, onTopScroll, onBottomScroll } = useSyncedScroll<HTMLDivElement>();
   const ActiveContent = TAB_CONTENT[activeTab];
 
   // 切换底部 Tab 时滚动回到主体内容（顶部 Tab）位置
   const scrollToTop = () => {
-    topTabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToId('profile-tabs');
   };
 
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <motion.div
+      <div className="site-container site-page">
+        <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="tint-indigo bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-6 md:p-8 mb-6 border border-slate-200/80 dark:border-white/10"
+          className="site-page-intro"
         >
-          <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-8">
-            <Avatar src={profile.avatar} name={profile.name} size="lg" showStatus />
-            <div className="flex-1 text-center md:text-left">
-              <h1 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-slate-100 mb-1">
-                {profile.name}
-              </h1>
-              <p className="text-base md:text-lg text-indigo-600 dark:text-indigo-400 mb-3">
-                {profile.title}
-              </p>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                {profile.tagline}
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                <InfoItem icon={Mail} text={profile.email || '邮箱待补充'} />
+          <div className="profile-heading">
+            <Avatar src={profile.avatar} name={profile.name} size="lg" />
+            <div className="min-w-0 flex-1 max-[512px]:contents">
+              <div>
+                <p className="profile-zone">{uiText.nav.profile}</p>
+                <h1 className="page-title mb-2">{profile.name}</h1>
+                <p className="text-base md:text-lg text-indigo-600 dark:text-indigo-400 min-[513px]:mb-3">
+                  {profile.title}
+                </p>
+              </div>
+              <div className="profile-contact grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <InfoItem icon={Mail} text={profile.email || uiText.profile.emailUnavailable} href={profile.email ? `mailto:${profile.email}` : undefined} />
                 <InfoItem icon={MapPin} text={profile.location} />
                 <InfoItem icon={Shield} text={profile.politicalStatus} />
               </div>
@@ -122,16 +122,16 @@ function ProfilePage() {
           </div>
         </motion.div>
 
-          <div ref={topTabsRef}>
+        <div id="profile-tabs" className="scroll-mt-24">
           <TabNav activeTab={activeTab} onSelect={setActiveTab} scrollRef={topRef} onScroll={onTopScroll} />
         </div>
 
-          <motion.div
+        <motion.div
           key={activeTab}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="bg-white dark:bg-slate-900 rounded-xl shadow-md p-6 md:p-8 border border-slate-200 dark:border-slate-800"
+          className="site-surface p-4 sm:p-6 md:p-8"
         >
           <ActiveContent />
         </motion.div>
@@ -149,7 +149,7 @@ function ProfilePage() {
           />
         </div>
 
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <RelatedLink to="/" emoji="🏰" title={uiText.related.home.title} desc={uiText.related.home.desc} />
           <RelatedLink to="/blog" emoji="📝" title={uiText.related.blog.title} desc={uiText.related.blog.desc} />
           <RelatedLink to="/friends" emoji="🤝" title={uiText.related.friends.title} desc={uiText.related.friends.desc} />
@@ -159,10 +159,10 @@ function ProfilePage() {
   );
 }
 
-const InfoItem = ({ icon: Icon, text }: { icon: LucideIcon; text: string }) => (
+const InfoItem = ({ icon: Icon, text, href }: { icon: LucideIcon; text: string; href?: string }) => (
   <div className="flex items-center text-slate-600 dark:text-slate-400">
     <Icon className="h-4 w-4 mr-2 text-indigo-500 dark:text-indigo-400 shrink-0" />
-    <span className="truncate">{text}</span>
+    {href ? <a href={href} className="break-all hover:underline">{text}</a> : <span className="truncate">{text}</span>}
   </div>
 );
 

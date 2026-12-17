@@ -8,11 +8,8 @@ import { SectionShell } from '@/shared/components/layout/SectionShell';
 export const SkillsSection = () => (
   <SectionShell
     id="skills"
-    no="04"
-    eyebrow={uiText.home.skillsEyebrow}
     title={uiText.home.skillsTitle}
     subtitle={uiText.home.skillsSub}
-    tint="sky"
   >
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       {skillGroups.map((category, index) => {
