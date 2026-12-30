@@ -1,5 +1,5 @@
 /** 文章目录：使用已渲染的 Markdown 标题，供桌面和移动端跳读。 */
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { uiText } from '@/data/uiText';
 import { jumpToHeading } from '@/utils/scroll';
@@ -8,7 +8,8 @@ const TableOfContents = ({ articleId }: { articleId: string }) => {
   const [headings, setHeadings] = useState<HTMLElement[]>([]);
   const [activeId, setActiveId] = useState('');
 
-  useEffect(() => {
+  // 在浏览器首次绘制前确定是否需要目录列，避免正文从居中布局跳到左侧。
+  useLayoutEffect(() => {
     const article = document.getElementById(articleId);
     if (!article) return;
     const elements = Array.from(article.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id]'));

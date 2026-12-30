@@ -112,6 +112,13 @@
 .atlas-info .site-text-link { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; }
 .map-actions button { min-height: 44px; }
 .map-actions select { color: var(--ink); border-color: var(--line); background: var(--surface); }
+@keyframes show-map-detail {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trip-detail, .place-card { animation: show-map-detail .22s ease-out; }
+}
 .trip-detail, .place-card { padding-block: 1rem; border-block: 1px solid var(--line); }
 .place-stamp { display: inline-grid; gap: .24rem; padding: .38rem .85rem; text-align: center; color: var(--topic-detail); border: 3px double currentColor; border-radius: .65rem; transform: rotate(-3deg); }
 .place-stamp h3 { display: flex; align-items: center; justify-content: center; gap: .32rem; font-weight: 700; }

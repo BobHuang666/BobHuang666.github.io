@@ -242,10 +242,10 @@ export const MapSection = ({
         <Chip active={!isChina} onClick={() => onModeChange('world')}>
           {uiText.travel.tabWorld}
         </Chip>
-        {geo && !selectedTrip && (
+        {!selectedTrip && (
           <details
             ref={picker}
-            className="year-picker"
+            className={geo ? 'year-picker' : 'year-picker invisible'}
             onKeyDown={(event) => {
               if (event.key === 'Escape' && event.currentTarget.open) {
                 event.currentTarget.open = false;
@@ -315,23 +315,20 @@ export const MapSection = ({
             }
           />
         </div>
-      ) : !geo ? (
-        <div
-          role="status"
-          className="w-full rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-slate-100/60 dark:bg-slate-900/40 animate-pulse"
-          style={{ aspectRatio: isChina ? '1000 / 820' : '1000 / 391' }}
-        >
-          <span className="sr-only">{uiText.travel.loading}</span>
-        </div>
       ) : (
-        <div className="atlas-layout">
+        <div className="atlas-layout" aria-busy={!geo}>
           <div className="min-w-0">
-            {!visiblePoints.length && !playing && (
+            {geo && !visiblePoints.length && !playing && (
               <p role="status" className="mb-3 text-sm">
                 {uiText.travel.noPlaces}
               </p>
             )}
-            {isChina ? (
+            {!geo ? (
+              <div role="status" className="mb-[3.25rem] rounded-2xl bg-[var(--wash)] animate-pulse"
+                style={{ aspectRatio: isChina ? '1000 / 820' : '1000 / 391' }}>
+                <span className="sr-only">{uiText.travel.loading}</span>
+              </div>
+            ) : isChina ? (
               <ChinaMap
                 geo={chinaGeo as ChinaGeo}
                 points={visiblePoints}
@@ -364,115 +361,123 @@ export const MapSection = ({
             )}
           </div>
           <aside className="atlas-info">
-            <div className="map-actions">
-              {visiblePoints.length > 0 && (
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <label htmlFor={placeControlId} className="sr-only">
-                    {uiText.travel.findPlace}
-                  </label>
-                  <select
-                    id={placeControlId}
-                    value={selected?.place.id ?? ''}
-                    onChange={(event) => setSelectedId(event.target.value || null)}
-                    className="min-h-11 max-w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                  >
-                    <option value="">{uiText.travel.pickPlace}</option>
-                    {visiblePoints.map(({ place }) => (
-                      <option key={place.id} value={place.id}>
-                        {place.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+            {!geo ? (
+              <div key="map-placeholder" className="space-y-5 animate-pulse" aria-hidden="true">
+                <div className="h-10 w-1/2 bg-[var(--wash)] rounded-lg" />
+                <div className="h-60 bg-[var(--wash)] rounded-lg" />
+                <div className="h-6 w-3/4 bg-[var(--wash)] rounded-lg" />
+              </div>
+            ) : <>
+              <div className="map-actions">
+                {visiblePoints.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <label htmlFor={placeControlId} className="sr-only">
+                      {uiText.travel.findPlace}
+                    </label>
+                    <select
+                      id={placeControlId}
+                      value={selected?.place.id ?? ''}
+                      onChange={(event) => setSelectedId(event.target.value || null)}
+                      className="min-h-11 max-w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                    >
+                      <option value="">{uiText.travel.pickPlace}</option>
+                      {visiblePoints.map(({ place }) => (
+                        <option key={place.id} value={place.id}>
+                          {place.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
-              {geo && (
-                <div className="flex flex-wrap items-center gap-2">
-                  {stats.years.length > 0 && !selectedTrip && !reducedMotion && (
+                {geo && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {stats.years.length > 0 && !selectedTrip && !reducedMotion && (
+                      <button
+                        type="button"
+                        onClick={togglePlay}
+                        className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors disabled:opacity-40 disabled:hover:border-slate-200 dark:disabled:hover:border-slate-700"
+                        title={uiText.travel.replay}
+                      >
+                        {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                        {playing ? uiText.travel.pause : paused ? uiText.travel.resume : uiText.travel.play}
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={togglePlay}
-                      className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors disabled:opacity-40 disabled:hover:border-slate-200 dark:disabled:hover:border-slate-700"
-                      title={uiText.travel.replay}
+                      role="switch"
+                      aria-checked={showRoutes}
+                      onClick={toggleRoutes}
+                      className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 select-none"
+                      title={uiText.travel.routeHint}
                     >
-                      {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                      {playing ? uiText.travel.pause : paused ? uiText.travel.resume : uiText.travel.play}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={showRoutes}
-                    onClick={toggleRoutes}
-                    className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 select-none"
-                    title={uiText.travel.routeHint}
-                  >
-                    <span>{uiText.travel.routes}</span>
-                    <span
-                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                        showRoutes ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
-                      }`}
-                    >
+                      <span>{uiText.travel.routes}</span>
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-                          showRoutes ? 'translate-x-[18px]' : 'translate-x-0.5'
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                          showRoutes ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
                         }`}
-                      />
-                    </span>
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                            showRoutes ? 'translate-x-[18px]' : 'translate-x-0.5'
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {selectedTrip && (
+                <TripDetail trip={selectedTrip} segments={segments} onClose={() => onSelectTrip(null)} />
+              )}
+              {selected && (
+                <PlaceCard
+                  point={selected}
+                  onClose={() => {
+                    setSelectedId(null);
+                    document.getElementById(placeControlId)?.focus({ preventScroll: true });
+                  }}
+                />
+              )}
+              {award && (
+                <Link state={{ travelSearch: query.toString() }} to={awardPath(award.id)} className="site-text-link">
+                  南京站获奖记录 →
+                </Link>
+              )}
+              {selectedTrip && (
+                <button
+                  className="site-text-link"
+                  onClick={() => {
+                    const row = document.getElementById('trip-row-' + selectedTrip.id);
+                    row?.focus({ preventScroll: true });
+                    row?.scrollIntoView({ block: 'center' });
+                  }}
+                >
+                  在列表中查看 ↓
+                </button>
+              )}
+              {!selected && !selectedTrip && featured && (
+                <div className="featured-trip">
+                  <span>
+                    <MapPin size={16} />
+                    最近的行程
+                  </span>
+                  <h3>{featured.title}</h3>
+                  <p>
+                    {featured.dateRange.join(' — ')}
+                    {legs.length === featured.legs.length &&
+                      ' · ' + legs.reduce((sum, leg) => sum + leg.km, 0).toLocaleString() + ' km'}
+                  </p>
+                  <p>{route.join(' → ')}</p>
+                  <button className="site-button site-button-primary" onClick={() => onSelectTrip(featured.id)}>
+                    只看这条路线
                   </button>
                 </div>
               )}
-            </div>
-
-            {selectedTrip && (
-              <TripDetail trip={selectedTrip} segments={segments} onClose={() => onSelectTrip(null)} />
-            )}
-            {selected && (
-              <PlaceCard
-                point={selected}
-                onClose={() => {
-                  setSelectedId(null);
-                  document.getElementById(placeControlId)?.focus({ preventScroll: true });
-                }}
-              />
-            )}
-            {award && (
-              <Link state={{ travelSearch: query.toString() }} to={awardPath(award.id)} className="site-text-link">
-                南京站获奖记录 →
-              </Link>
-            )}
-            {selectedTrip && (
-              <button
-                className="site-text-link"
-                onClick={() => {
-                  const row = document.getElementById('trip-row-' + selectedTrip.id);
-                  row?.focus({ preventScroll: true });
-                  row?.scrollIntoView({ block: 'center' });
-                }}
-              >
-                在列表中查看 ↓
-              </button>
-            )}
-            {!selected && !selectedTrip && featured && (
-              <div className="featured-trip">
-                <span>
-                  <MapPin size={16} />
-                  最近的行程
-                </span>
-                <h3>{featured.title}</h3>
-                <p>
-                  {featured.dateRange.join(' — ')}
-                  {legs.length === featured.legs.length &&
-                    ' · ' + legs.reduce((sum, leg) => sum + leg.km, 0).toLocaleString() + ' km'}
-                </p>
-                <p>{route.join(' → ')}</p>
-                <button className="site-button site-button-primary" onClick={() => onSelectTrip(featured.id)}>
-                  只看这条路线
-                </button>
-              </div>
-            )}
-            {!selected && !selectedTrip && !featured && <p role="status">没有匹配的行程，试试其他年份或地图。</p>}
-            <MapLegend />
+              {!selected && !selectedTrip && !featured && <p role="status">没有匹配的行程，试试其他年份或地图。</p>}
+              <MapLegend />
+            </>}
           </aside>
         </div>
       )}

@@ -1,7 +1,7 @@
 /** AI 助手浮层：聊天面板、设置与消息渲染 */
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, MotionConfig, AnimatePresence } from 'framer-motion';
 import {
   Sparkles, X, Send, Settings, ChevronLeft,
   RotateCcw, Loader2, Bot, User, Copy, Check,
@@ -147,7 +147,7 @@ function SettingsPanel({ cfg, onSave, onBack }: {
 
 // ── 主组件 ───────────────────────────────────────────────
 const AiAssistant = () => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [cfg, setCfg] = useState<ApiCfg>(DEFAULT_CFG);
   const [msgs, setMsgs] = useState<Msg[]>([
@@ -313,7 +313,7 @@ const AiAssistant = () => {
   }, []);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <motion.button
         ref={launcherRef}
         title={open ? copy.close : copy.open}
@@ -489,7 +489,7 @@ const AiAssistant = () => {
           </motion.div>
         )}
       </AnimatePresence>, document.body)}
-    </>
+    </MotionConfig>
   );
 };
 

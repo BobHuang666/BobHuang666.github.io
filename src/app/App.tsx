@@ -1,6 +1,7 @@
 /** 应用根组件：Provider、路由、全局壳层与懒加载浮层的装配 */
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { HashRouter as Router, useLocation } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
 import Navigation from '@/shared/components/layout/Navigation';
 import Footer from '@/shared/components/layout/Footer';
 import ScrollToTopButton from '@/shared/components/effects/ScrollToTopButton';
@@ -14,9 +15,22 @@ import { uiText } from '@/data/uiText';
 const AiAssistant = lazy(() => import('@/features/assistant/AiAssistant'));
 const MouseParticles = lazy(() => import('@/shared/components/effects/MouseParticles'));
 
-/**
- * 首屏渲染完成后再挂载 AI 助手和鼠标尾迹。
- */
+// 只在首次打开时加载助手、知识库与动画库，之后保留对话状态。
+function AssistantEntry() {
+  const [requested, setRequested] = useState(false);
+  const trigger = (
+    <button type="button" className="assistant-launcher flex h-11 w-11 items-center justify-center rounded-full"
+      aria-expanded={false} aria-busy={requested} aria-label={uiText.assistant.open} title={uiText.assistant.open}
+      onClick={() => setRequested(true)}>
+      <Sparkles size={20} aria-hidden="true" />
+    </button>
+  );
+  if (!requested) return trigger;
+  return <ErrorBoundary fallback={null}>
+    <Suspense fallback={trigger}><AiAssistant /></Suspense>
+  </ErrorBoundary>;
+}
+
 function useIdleMount() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -33,11 +47,12 @@ function useIdleMount() {
 
 function CityEffects() {
   const { pathname } = useLocation();
-  return pathname === '/' ? <MouseParticles /> : null;
+  const ready = useIdleMount();
+  return ready && pathname === '/' && matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches
+    ? <MouseParticles /> : null;
 }
 
 export default function App() {
-  const idleReady = useIdleMount();
   return (
     <AppProviders>
       <Router>
@@ -48,13 +63,7 @@ export default function App() {
               document.getElementById('main-content')?.focus();
             }}>{uiText.nav.skip}</a>
             <Navigation>
-              <div className="assistant-slot">
-                {idleReady && (
-                  <ErrorBoundary fallback={null}>
-                    <Suspense fallback={null}><AiAssistant /></Suspense>
-                  </ErrorBoundary>
-                )}
-              </div>
+              <div className="assistant-slot"><AssistantEntry /></div>
               <SearchButton />
             </Navigation>
             <main id="main-content" tabIndex={-1} className="flex-1">
@@ -64,11 +73,9 @@ export default function App() {
           </div>
           <ScrollRestoration />
           <ScrollToTopButton />
-          {idleReady && (
-            <ErrorBoundary fallback={null}>
-              <Suspense fallback={null}><CityEffects /></Suspense>
-            </ErrorBoundary>
-          )}
+          <ErrorBoundary fallback={null}>
+            <Suspense fallback={null}><CityEffects /></Suspense>
+          </ErrorBoundary>
         </SearchProvider>
       </Router>
     </AppProviders>

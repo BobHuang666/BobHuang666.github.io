@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageIntro } from '@/shared/components/layout/PageIntro';
+import { MotionConfig } from 'framer-motion';
 import { SectionTabs } from '@/shared/components/ui/SectionTabs';
 import {
   Heart, Sparkles, Calendar, Ticket, Gift, CheckCircle2,
@@ -53,13 +54,15 @@ const FandomPage = () => {
             <StatPill icon={Gift} value={stats.items} label={uiText.fandom.stats.collections} tone="indigo" />
           </div>
         </PageIntro>
-        <SectionTabs id="fandom-tabs" label="追星栏目" tabs={TABS} value={tab} onChange={setTab}>
+        <MotionConfig reducedMotion="user">
+          <SectionTabs id="fandom-tabs" label="追星栏目" tabs={TABS} value={tab} onChange={setTab}>
             <h2 className="sr-only">{TABS.find((t) => t.id === tab)?.label}</h2>
             {tab === 'idols' && <IdolsTab />}
             {tab === 'concerts' && <ConcertsTab />}
             {tab === 'checkin' && <CheckInTab />}
             {tab === 'collection' && <CollectionTab />}
-        </SectionTabs>
+          </SectionTabs>
+        </MotionConfig>
         <p className="fan-intro">{fandomConfig.intro}</p>
 
         {publishedLessons.length > 0 && (

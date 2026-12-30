@@ -1,6 +1,5 @@
 /** 单条行程的分段详情 */
 import { uiText } from '@/data/uiText';
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Luggage, X } from 'lucide-react';
 import { TRANSPORT_META } from '@/features/travel/meta';
@@ -20,11 +19,7 @@ export const TripDetail = ({ trip, segments, onClose }: Props) => {
   const km = legs.reduce((sum, s) => sum + s.km, 0);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="trip-detail"
-    >
+    <div className="trip-detail">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
@@ -79,6 +74,6 @@ export const TripDetail = ({ trip, segments, onClose }: Props) => {
           {uiText.travel.readTrip}
         </Link>
       )}
-    </motion.div>
+    </div>
   );
 };

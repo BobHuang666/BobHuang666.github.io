@@ -151,8 +151,8 @@ const ProjectDetail = () => {
             fallbackGradient={gradient(projectData.imageTone)}
             zoomable
             loading="eager"
-            width={1120}
-            height={560}
+            width={1280}
+            height={projectData.id === 'aicv-resume' ? 1280 : 613}
             className="project-cover-image"
           />
         </div>

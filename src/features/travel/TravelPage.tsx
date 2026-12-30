@@ -102,7 +102,12 @@ const TravelPage = () => {
             highlightTripId={highlightTripId}
             onModeChange={switchMode}
           />
-          {china.geo && <section className="travel-total"><h2>全部行程统计</h2><StatsSection stats={stats} /></section>}
+          {!china.error && (
+            <section className="travel-total" aria-busy={!china.geo}>
+              <h2>全部行程统计</h2>
+              <StatsSection stats={stats} pending={!china.geo} />
+            </section>
+          )}
           <TimelineSection
             trips={trips}
             segments={segments}

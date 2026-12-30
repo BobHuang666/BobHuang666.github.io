@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { blogMeta } from '@/data/blog';
 import { projects } from '@/data/projects';
 import { AnnouncementBar } from './AnnouncementBar';
+import { SmartImage } from '@/shared/components/ui/SmartImage';
 import { ResumeReading } from '@/shared/components/ui/ResumeReading';
 
 const latest = blogMeta.filter(post => !post.tags.includes('公告')).slice(0, 3);
@@ -28,7 +29,7 @@ export function BlogSection() {
         <Link to="/?section=projects" className="site-text-link">全部项目 →</Link>
       </div>
       <Link className="featured-project" to={'/projects/' + featured.id}>
-        <img src="/img/projects/inkruler.webp" alt="" width={320} height={160} />
+        <SmartImage src={featured.image} alt="" width={1280} height={613} fallbackTitle={featured.title} />
         <span><strong>{featured.title}</strong><small>{featured.role}</small><small>{featured.highlight}</small></span>
         <ArrowUpRight size={20} />
       </Link>

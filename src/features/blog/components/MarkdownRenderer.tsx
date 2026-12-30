@@ -1,6 +1,7 @@
 /** Markdown 渲染器：GFM / 数学公式 / 代码高亮 / 自定义容器 */
 import { uiText } from '@/data/uiText';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { useInView } from '@/hooks/useInView';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -31,8 +32,9 @@ function extractText(node: ReactNode): string {
 
 // ── Mermaid 代码块 ────────────────────────────────────────
 const MermaidBlock = ({ code }: { code: string }) => {
-  const ref = useRef<HTMLDivElement>(null);
+  const { ref, inView } = useInView({ rootMargin: '480px', threshold: 0 });
   useEffect(() => {
+    if (!inView) return;
     let cancelled = false;
     import('mermaid').then(({ default: mermaid }) => {
       if (cancelled || !ref.current) return;
@@ -44,8 +46,8 @@ const MermaidBlock = ({ code }: { code: string }) => {
         .catch(() => { if (!cancelled && ref.current) ref.current.innerHTML = `<pre class="text-xs text-rose-500 p-2">${uiText.blog.diagramError}</pre>`; });
     });
     return () => { cancelled = true; };
-  }, [code]);
-  return <div className="not-prose my-4 flex justify-center bg-slate-50 dark:bg-slate-900 rounded-lg p-4 overflow-auto" ref={ref} />;
+  }, [code, inView, ref]);
+  return <div data-mermaid className="not-prose my-4 min-h-36 flex justify-center bg-slate-50 dark:bg-slate-900 rounded-lg p-4 overflow-auto" ref={ref} />;
 };
 
 // ── 带语言徽章 + 复制按钮的高亮代码块 ───────────────────

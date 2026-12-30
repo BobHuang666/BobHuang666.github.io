@@ -6,40 +6,59 @@ import { sitemap } from './scripts/sitemap-plugin'
 
 const SITE_URL = 'https://blog.bobhuang.cn/'
 
-/**
- * 为轻量路由 chunk 注入 modulepreload。
- *
- * 路由页面全走动态 import，首访要经历入口 chunk 执行后才请求路由
- * chunk 及其共享小 chunk 的串行瀑布，这段 render delay 是 LCP 的大头。
- * 把 BlogDetailPage 之外的路由 chunk 及其静态依赖提前声明：
- * 首屏并行取回，路由切换零等待。
- */
-function routeModulePreload(include: string[], exclude: string[] = []): Plugin {
+// HashRouter 共用一个 HTML。首访只预取当前路由的静态依赖，其余交给 Vite 动态导入。
+function routeModulePreload(): Plugin {
   return {
     name: 'route-module-preload',
     transformIndexHtml: {
       order: 'post',
       handler(html, ctx) {
-        if (!ctx.bundle) return html // dev 模式无 bundle
-        const chunks = Object.values(ctx.bundle).filter((c) => c.type === 'chunk')
-        const byFile = new Map(chunks.map((c) => [c.fileName, c]))
-        const isRoute = (fileName: string) => {
-          const name = fileName.split('/').pop() ?? ''
-          return include.some((p) => name.startsWith(p)) && !exclude.some((p) => name.includes(p))
+        if (!ctx.bundle) return html
+        const chunks = Object.values(ctx.bundle).filter(c => c.type === 'chunk')
+        const byFile = new Map(chunks.map(c => [c.fileName, c]))
+        const routes: Record<string, string[]> = {}
+        for (const chunk of chunks) {
+          if (!chunk.isDynamicEntry || !chunk.facadeModuleId?.includes('/src/features/')) continue
+          const name = chunk.facadeModuleId.split('/').pop()?.replace(/\.tsx$/, '')
+          if (!name || !/Page$|^Year\d+$/.test(name)) continue
+          const files = new Set<string>()
+          function visit(file: string) {
+            if (files.has(file) || html.includes('"/' + file + '"')) return
+            files.add(file)
+            byFile.get(file)?.imports.forEach(visit)
+          }
+          visit(chunk.fileName)
+          routes[name] = [...files]
         }
-        // 路由 chunk + 它们的静态依赖闭包都要 preload
-        const queue = chunks.filter((c) => isRoute(c.fileName)).map((c) => c.fileName)
-        const seen = new Set<string>()
-        while (queue.length) {
-          const file = queue.pop()!
-          if (seen.has(file)) continue
-          seen.add(file)
-          for (const dep of byFile.get(file)?.imports ?? []) queue.push(dep)
-        }
-        const links = [...seen]
-          .map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`)
-          .join('\n    ')
-        return html.replace('</head>', `    ${links}\n  </head>`)
+
+        const hints = `<script>
+          (() => {
+            const path = location.hash.slice(1).split('?')[0] || '/';
+            function hint(url, as) {
+              const link = document.createElement('link');
+              link.rel = as ? 'preload' : 'modulepreload';
+              if (as) link.as = as;
+              if (as !== 'image') link.crossOrigin = 'anonymous';
+              link.href = url;
+              document.head.appendChild(link);
+            }
+            if (path === '/') {
+              hint('/static/img/transfer-station.webp', 'image');
+              return;
+            }
+            const routes = ${JSON.stringify(routes)};
+            const names = {
+              '/profile':'ProfilePage', '/friends':'FriendsPage', '/fandom':'FandomPage',
+              '/travel':'TravelPage', '/blog':'BlogPage', '/year/2026':'Year2026',
+              '/research/multi-uav-isac':'UavPaperPage', '/500':'ServerErrorPage',
+            };
+            const name = path.startsWith('/blog/') ? 'BlogDetailPage' :
+              path.startsWith('/projects/') ? 'ProjectDetailPage' : names[path];
+            for (const file of routes[name] || []) hint('/' + file);
+            if (path === '/travel') hint('/static/geo/china-cities.json', 'fetch');
+          })();
+        </script>`
+        return html.replace('</head>', hints + '\n  </head>')
       },
     },
   }
@@ -82,10 +101,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    routeModulePreload(
-      ['ProfilePage', 'BlogPage', 'FriendsPage', 'FandomPage', 'TravelPage', 'ProjectDetailPage', 'NotFoundPage', 'ServerErrorPage'],
-      ['BlogDetailPage'],
-    ),
+    routeModulePreload(),
     inlineEntryCss(),
     sitemap({
       siteUrl: SITE_URL,
@@ -138,8 +154,9 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        // 仅预缓存静态图片与图标
+        // 项目封面按浏览器支持的格式缓存，避免安装时同时下载三套图片。
         globPatterns: ['**/*.{ico,png,svg,jpg,jpeg,webp,avif}'],
+        globIgnores: ['img/projects/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           // ① 导航请求（HTML）：NetworkFirst，离线时返回缓存
@@ -196,6 +213,15 @@ export default defineConfig({
               cacheableResponse: { statuses: [0, 200] },
             },
           },
+          // 项目图片没有版本号；命中时在后台刷新，兼顾再次访问与更新。
+          {
+            urlPattern: /\/img\/projects\/.*/i,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'project-images',
+              expiration: { maxEntries: 24, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
           // ⑥ 本站静态图片（/static/img/）：CacheFirst，30 天
           {
             urlPattern: /\/static\/img\/.*/i,
@@ -226,19 +252,14 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'motion': ['framer-motion'],
-          'markdown': [
-            'react-markdown',
-            'remark-gfm',
-            'remark-math',
-            'rehype-slug',
-            'rehype-raw',
-            'rehype-highlight',
-            'rehype-katex',
-          ],
-          'katex': ['katex'],
+        manualChunks(id) {
+          // 按真实模块路径分组，涵盖 JSX runtime、CommonJS 代理和辅助代码。
+          // 否则共享运行时可能被并入文章或动画分包，导致首页被动加载这些依赖。
+          if (/\/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)
+              || id.includes('commonjsHelpers.js')) return 'react-vendor'
+          if (id.includes('/node_modules/framer-motion/')) return 'motion'
+          if (/\/node_modules\/(react-markdown|remark-[^/]+|rehype-[^/]+)\//.test(id)) return 'markdown'
+          if (id.includes('/node_modules/katex/')) return 'katex'
         },
       },
     },

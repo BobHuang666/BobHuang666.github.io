@@ -38,7 +38,7 @@ export function PageSkeleton() {
   const { pathname } = useLocation();
   const article = pathname.startsWith('/blog/');
   const media = pathname === '/travel' || pathname.startsWith('/projects/');
-  return <div className={'site-container site-page space-y-6 ' + (article ? 'max-w-3xl' : '')} role="status">
+  return <div className={'site-container site-page min-h-screen space-y-6 ' + (article ? 'max-w-3xl' : '')} role="status">
     <span className="sr-only">正在加载页面</span>
     <SkeletonLine className="w-36 h-9" />
     <SkeletonLine className="w-1/2 h-5" />

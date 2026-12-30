@@ -26,6 +26,8 @@ const STATIC_ROUTES = [
   ['友链', '/friends'],
   ['同好', '/fandom'],
   ['旅行', '/travel'],
+  ['年度报告', '/year/2026'],
+  ['科研详情', '/research/multi-uav-isac'],
   ['错误页', '/500'],
   ['404', '/404'],
 ]

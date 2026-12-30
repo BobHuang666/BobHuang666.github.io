@@ -60,6 +60,16 @@ def check(page, base):
         expect(link).to_be_in_viewport()
 
     visit("")
+    expect(find(".portal-link")).to_be_visible()
+    initial = page.evaluate("performance.getEntriesByType('resource').map(r => r.name)")
+    for chunk in ("markdown-", "motion-", "AiAssistant-", "TravelPage-", "BlogDetailPage-"):
+        assert not any("/assets/" + chunk in url for url in initial), chunk
+    launcher = find(".assistant-launcher")
+    launcher.click()
+    expect(find("#site-assistant-panel input").first).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(launcher).to_be_focused()
+    expect(find("#site-assistant-panel")).to_have_count(0)
     menu = find('button[aria-controls="site-navigation"]')
     menu.click()
     expect(menu).to_have_attribute("aria-expanded", "true")
@@ -245,6 +255,12 @@ def check(page, base):
     expect(find("dialog[open] textarea")).to_be_visible()
     page.keyboard.press("Escape")
     expect(find(".reader-content .copy-action").first).to_be_focused()
+
+    diagram = find("[data-mermaid]").first
+    diagram.scroll_into_view_if_needed()
+    expect(diagram.locator("svg")).to_be_visible()
+    find(".reader-content > section").last.scroll_into_view_if_needed()
+    expect(find("giscus-widget")).to_have_count(1)
 
     visit("fandom")
     find(".section-pager button").last.click()

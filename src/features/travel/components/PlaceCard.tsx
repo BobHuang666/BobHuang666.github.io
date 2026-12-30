@@ -1,6 +1,5 @@
 /** 地图上的城市详情浮层 */
 import { uiText } from '@/data/uiText';
-import { motion } from 'framer-motion';
 import { MapPin, X, CalendarDays } from 'lucide-react';
 import { PLACE_STATUS_META } from '@/features/travel/meta';
 import { isPlanned, type FootprintPoint } from '@/features/travel/utils/footprint';
@@ -18,7 +17,7 @@ export const PlaceCard = ({ point, onClose }: Props) => {
   const latest = visits.find((visit) => !isPlanned(visit.date));
 
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="place-card">
+    <div className="place-card">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="place-stamp">
@@ -69,6 +68,6 @@ export const PlaceCard = ({ point, onClose }: Props) => {
       ) : (
         <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{uiText.travel.wish}</p>
       )}
-    </motion.div>
+    </div>
   );
 };

@@ -163,8 +163,8 @@ export function buildStats(
 
   const transportMap = new Map<TransportMode, number>();
   let totalKm = 0;
+  const byId = new Map(points.map((p) => [p.place.id, p]));
   for (const trip of trips) {
-    const byId = new Map(points.map((p) => [p.place.id, p]));
     for (const leg of trip.legs) {
       transportMap.set(leg.transport, (transportMap.get(leg.transport) ?? 0) + 1);
       const from = byId.get(leg.from);
