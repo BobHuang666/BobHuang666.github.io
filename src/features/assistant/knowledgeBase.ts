@@ -2,6 +2,7 @@ import { primaryLinks, topicLinks } from '@/shared/navigation/siteLinks';
 /** AI 助手知识库：由 data 层派生检索块，含检索与提示词构建 */
 import { profile, skillGroups, hobbies, experiences, trainingExperiences, practiceExperiences, studentWork, works, research } from '@/data/profile';
 import { projects } from '@/data/projects';
+import { uavPaper } from '@/data/papers';
 import { blogData } from '@/data/blog';
 import { awards } from '@/data/awards';
 import { travelPlaces, worldPlaces, travelTrips } from '@/data/travel';
@@ -79,7 +80,7 @@ export function buildKB(): KBChunk[] {
       .map(a => `${formatAwardDate(a.year, a.month, a.day)} · ${a.level} · ${a.title}（${a.organization}）`)
       .join('\n'),
     keywords: ['奖项', '荣誉', '获奖', '竞赛', 'icpc', 'igem', '蓝桥杯', '算法', '数学建模', 'ccf', 'csp', '奖学金', 'ccpc', '天梯赛', '京师杯'],
-    link: '#/profile',
+    link: '#/profile?tab=awards',
   });
 
   // ── 技能 ──────────────────────────────────────────────────
@@ -91,7 +92,7 @@ export function buildKB(): KBChunk[] {
       `【${cat.name}】\n` + cat.skills.map(s => `  ${s}`).join('\n')
     ).join('\n\n'),
     keywords: ['技能', '技术', '编程', '语言', '前端', '后端', '框架', 'vue', 'react', 'python', 'c++', 'go', 'typescript', '算法', '工具', 'mysql', 'hadoop', 'spark', 'flink', 'java'],
-    link: '#/profile',
+    link: '#/profile?skill=all',
   });
 
   // ── 实习经历 ────────────────────────────────────────────
@@ -103,7 +104,7 @@ export function buildKB(): KBChunk[] {
       `${e.time}｜${e.org}｜${e.role}\n  ${e.description}`
     ).join('\n\n'),
     keywords: ['实习', '经历', '腾讯', 'tencent', 'cdg', '理财通', '前端', '工作', '职场', '就业', '公司', '智悦云创', 'aicv'],
-    link: '#/profile',
+    link: '#/profile?tab=internship',
   });
 
   // ── 培训经历 ────────────────────────────────────────────
@@ -115,7 +116,7 @@ export function buildKB(): KBChunk[] {
       `${e.time}｜${e.org}｜${e.role}\n  ${e.description}`
     ).join('\n\n'),
     keywords: ['培训', '训练营', '百度', '松果', '菁英班', '字节跳动', '字节', 'bytedance'],
-    link: '#/profile',
+    link: '#/profile?tab=internship',
   });
 
   // ── 学生工作 ────────────────────────────────────────────
@@ -127,7 +128,7 @@ export function buildKB(): KBChunk[] {
       `${e.time}｜${e.org}｜${e.role}\n  ${e.description}`
     ).join('\n\n'),
     keywords: ['学生', '社团', '竞赛社', '团委', '社长', '组织', '活动', '干部', '程序设计竞赛社', '科技创新协会', '书院'],
-    link: '#/profile',
+    link: '#/profile?tab=experience',
   });
 
   // ── 社会实践 ──────────────────────────────────────────
@@ -139,7 +140,7 @@ export function buildKB(): KBChunk[] {
       `${e.time}｜${e.org}｜${e.role}\n  ${e.description}`
     ).join('\n\n'),
     keywords: ['社会实践', '实践', '调研', '教育国情', '队长', '组长', '志愿', '助学', '训练营', '返母校'],
-    link: '#/profile',
+    link: '#/profile?tab=experience',
   });
 
   // ── 著作成果 ──────────────────────────────────────────
@@ -151,10 +152,18 @@ export function buildKB(): KBChunk[] {
       `${w.title}（${w.type}，排名第 ${w.rank}）\n  ${w.meta.map(m => `${m.label}：${m.value}`).join('；')}`
     ).join('\n\n'),
     keywords: ['专利', '软著', '软件著作权', '著作', '发明', 'vr', '骑行', '墨尺', '作文'],
-    link: '#/profile',
+    link: '#/profile?tab=research',
   });
 
   // ── 科研 / 课题 ──────────────────────────────────────
+  chunks.push({
+    id: uavPaper.id,
+    category: '学术论文',
+    title: uavPaper.title,
+    content: [uavPaper.englishTitle, uavPaper.month, uavPaper.venue, uavPaper.status, uavPaper.role, uavPaper.summary].join('\n'),
+    keywords: uavPaper.keywords,
+    link: '#' + uavPaper.path,
+  });
   chunks.push({
     id: 'research',
     category: '科研课题',
@@ -163,7 +172,7 @@ export function buildKB(): KBChunk[] {
       `${r.title}（${r.level} · ${r.source} · ${r.period}${r.leader ? ` · 负责人：${r.leader}` : ''}）\n  ${r.result.split('\n')[0]}`
     ).join('\n\n'),
     keywords: ['科研', '课题', '大创', 'research', '京师杯', '朋辈研学', '地摊经济', '公私协创', 'vr', '骑行'],
-    link: '#/profile',
+    link: '#/profile?tab=research',
   });
 
   // ── 追星：总览 + 偶像墙 ──────────────────────────────
@@ -194,7 +203,7 @@ export function buildKB(): KBChunk[] {
       .map(c => `${isUpcomingDate(c.date) ? '★ ' : ''}${c.date}｜${c.idol}｜《${c.tour}》｜${c.city} ${c.venue}${c.highlight ? `\n    ${c.highlight}` : ''}`)
       .join('\n'),
     keywords: ['演唱会', '现场', 'concert', '巡演', '香港', '澳门', '深圳', '广州', '济州', '跨年', '音乐会', '音乐节', '晚会'],
-    link: '#/fandom',
+    link: '#/fandom?tab=concerts',
   });
 
   // ── 追星：打卡与收藏 ────────────────────────────────
@@ -208,7 +217,7 @@ export function buildKB(): KBChunk[] {
       `周边收藏共 ${collections.length} 件，含：${collections.filter(c => c.note).map(c => `${c.name}（${c.idol}）`).join('、')}`,
     ].join('\n'),
     keywords: ['打卡', '应援', '周边', '收藏', '小卡', '专辑', '票根', '应援棒', '小羊蹄', '灯箱'],
-    link: '#/fandom',
+    link: '#/fandom?tab=checkin',
   });
 
   // ── 旅行 ────────────────────────────────────────────

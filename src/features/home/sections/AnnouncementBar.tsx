@@ -9,11 +9,11 @@ export const AnnouncementBar = () => {
   if (posts.length === 0) return null;
 
   return (
-    <aside className="site-announcement" aria-label={uiText.home.announcements}>
-      <h2><Megaphone size={16} aria-hidden="true" /> {uiText.home.announcements}</h2>
+    <details className="site-announcement">
+      <summary><Megaphone size={16} aria-hidden="true" /> {uiText.home.announcements}</summary>
       <ul>
         {posts.map((post) => <li key={post.id}><Link to={`/blog/${post.id}`}>{post.title}</Link></li>)}
       </ul>
-    </aside>
+    </details>
   );
 };

@@ -15,14 +15,6 @@
 ::view-transition-new(root) { z-index: 9999; }
 
 /* ============ Global Base ============ */
-:root {
-  /* 页面底色：浅色模式用带一点冷调的灰，避免纯白的"平" */
-  --canvas: #f6f7f9;
-}
-.dark {
-  --canvas: #020617; /* slate-950 */
-}
-
 html {
   scroll-behavior: smooth;
 }
@@ -34,12 +26,10 @@ body {
   background-color: var(--canvas);
   /* 全站极淡噪点：叠加在底色上，消除大面积同色的"塑料感" */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
-  @apply text-slate-900 transition-colors duration-300;
+  @apply transition-colors duration-300;
 }
 
-.dark body {
-  @apply text-slate-100;
-}
+
 
 /* ============ 纹理与色调（手写类，置于 layer 外避免被 purge） ============ */
 /* 点阵网格：22px 圆点，工程图纸感 */
@@ -133,53 +123,6 @@ body {
   /* 文字渐变 */
   .text-gradient-brand {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500;
-  }
-}
-
-/* ============ Components ============ */
-@layer components {
-  .card-base {
-    @apply bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.04)] hover:shadow-[0_16px_40px_-16px_rgb(79_70_229/0.25)] hover:border-indigo-200 dark:hover:border-indigo-400/30 transition-all duration-300;
-  }
-
-  /* 玻璃面板：用于悬浮面板 / 地图容器 / 联系卡片等"承载层" */
-  .card-glass {
-    @apply bg-white/70 dark:bg-slate-900/50 backdrop-blur-md border border-slate-200/60 dark:border-white/10 rounded-2xl;
-  }
-
-  .btn-primary {
-    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 hover:shadow-lg hover:shadow-indigo-500/25 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950;
-  }
-
-  .btn-outline {
-    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-lg font-medium border-2 border-current transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950;
-  }
-
-  /* mono 编号小标签：section 眉题（如 "01 / 精选项目"） */
-  .eyebrow {
-    @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400;
-  }
-
-  /* 标签徽章：替换散落各处的手写 tag 字符串 */
-  .tag-chip {
-    @apply px-2 py-0.5 text-xs rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300;
-  }
-
-  .section-title {
-    @apply text-3xl md:text-4xl font-bold text-center mb-4 text-slate-900 dark:text-slate-100;
-  }
-
-  .section-subtitle {
-    @apply text-base text-slate-500 dark:text-slate-400 text-center mb-12 max-w-2xl mx-auto;
-  }
-
-  /* SectionShell 标题体系：左对齐 + 流式字号 */
-  .shell-title {
-    @apply font-bold tracking-tight text-slate-900 dark:text-white text-[clamp(1.6rem,1.1rem+2vw,2.5rem)];
-  }
-
-  .shell-subtitle {
-    @apply text-slate-500 dark:text-slate-400 mt-3 max-w-xl;
   }
 }
 

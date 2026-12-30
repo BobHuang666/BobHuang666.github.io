@@ -1,36 +1,10 @@
-/** 顶部细条阅读进度 */
-import { useEffect, useState } from 'react';
+/** 滚动时只更新进度条的变换，避免重复渲染正文。 */
+import type { RefObject } from 'react';
 
-const ReadingProgress = () => {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const h = document.documentElement;
-      const total = h.scrollHeight - h.clientHeight;
-      if (total <= 0) {
-        setProgress(0);
-        return;
-      }
-      const p = Math.min(100, Math.max(0, (h.scrollTop / total) * 100));
-      setProgress(p);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
+export default function ReadingProgress({ bar }: { bar: RefObject<HTMLDivElement> }) {
   return (
-    <div
-      className="fixed top-0 left-0 right-0 h-0.5 z-50 pointer-events-none"
-      aria-hidden="true"
-    >
-      <div
-        className="h-full bg-[var(--accent)] transition-[width] duration-150"
-        style={{ width: `${progress}%` }}
-      />
+    <div className="fixed top-0 left-0 right-0 h-0.5 z-50 pointer-events-none" aria-hidden="true">
+      <div ref={bar} className="h-full origin-left scale-x-0 bg-[var(--accent)] transition-transform duration-150" />
     </div>
   );
-};
-
-export default ReadingProgress;
+}

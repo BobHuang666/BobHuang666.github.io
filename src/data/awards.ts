@@ -14,6 +14,18 @@ export const awardCategoryMeta = (cat: AwardCategory) => AWARD_CATEGORY_META[cat
 
 export const awards: AwardType[] = [
   {
+    id: 'outstanding-student-club-2026',
+    experienceId: 'programming-club-president',
+    title: '优秀学生社团',
+    organization: '北京师范大学珠海校区团委',
+    year: '2026',
+    month: '12',
+    level: '校级',
+    category: '荣誉称号',
+  },
+  {
+    id: 'igem-2024',
+    projectId: 'igem-wiki',
     title: 'iGEM 国际基因工程机器大赛 金奖 & TOP10',
     organization: '麻省理工学院',
     year: '2024',
@@ -22,6 +34,7 @@ export const awards: AwardType[] = [
     category: '学科竞赛',
   },
   {
+    id: 'icpc-shenzhen-2026',
     title: 'ICPC 国际大学生程序设计竞赛全国邀请赛（深圳） 铜奖',
     organization: 'ICPC 基金会',
     year: '2026',
@@ -31,6 +44,8 @@ export const awards: AwardType[] = [
     category: '程序设计',
   },
   {
+    id: 'icpc-nanjing-2026',
+    tripId: 'trip-nanjing-2026',
     title: 'ICPC 国际大学生程序设计竞赛亚洲区域赛（南京） 铜奖',
     organization: 'ICPC 基金会',
     year: '2026',
@@ -40,6 +55,7 @@ export const awards: AwardType[] = [
     category: '程序设计',
   },
   {
+    id: 'cccc-2026',
     title: 'CCCC 团体程序设计天梯赛 三等奖',
     organization: '全国高等学校计算机教育研究会',
     year: '2026',
@@ -49,6 +65,7 @@ export const awards: AwardType[] = [
     category: '程序设计',
   },
   {
+    id: 'lanqiao-final-2025',
     title: '蓝桥杯全国总决赛 三等奖',
     organization: '工业和信息化部人才交流中心',
     year: '2025',
@@ -58,6 +75,7 @@ export const awards: AwardType[] = [
     category: '程序设计',
   },
   {
+    id: 'lanqiao-gd-2025',
     title: '蓝桥杯广东赛区 一等奖',
     organization: '工业和信息化部人才交流中心',
     year: '2025',
@@ -67,6 +85,7 @@ export const awards: AwardType[] = [
     category: '程序设计',
   },
   {
+    id: 'gdcpc-2026',
     title: 'GDCPC 广东省大学生程序设计竞赛 铜奖',
     organization: '广东省计算机学会',
     year: '2026',
@@ -76,6 +95,7 @@ export const awards: AwardType[] = [
     category: '程序设计',
   },
   {
+    id: 'ccf-2024',
     title: 'CCF算法能力大赛区域赛 二等奖',
     organization: '中国计算机学会',
     year: '2024',
@@ -85,6 +105,7 @@ export const awards: AwardType[] = [
     category: '程序设计',
   },
   {
+    id: 'beijing-model-2024',
     title: '北京高校数学建模校际联赛 一等奖',
     organization: '北京师范大学',
     year: '2024',
@@ -95,6 +116,7 @@ export const awards: AwardType[] = [
     category: '学科竞赛',
   },
   {
+    id: 'cumcm-2024',
     title: '全国大学生数学建模竞赛 广东省二等奖',
     organization: '广东省教育厅',
     year: '2024',
@@ -104,6 +126,7 @@ export const awards: AwardType[] = [
     category: '学科竞赛',
   },
   {
+    id: 'cumcm-2025',
     title: '全国大学生数学建模竞赛 广东省三等奖',
     organization: '广东省教育厅',
     year: '2025',
@@ -113,6 +136,7 @@ export const awards: AwardType[] = [
     category: '学科竞赛',
   },
   {
+    id: 'mcm-2025',
     title: '美国大学生数学建模竞赛 S奖',
     organization: '美国数学及其应用联合会',
     year: '2025',
@@ -122,6 +146,7 @@ export const awards: AwardType[] = [
     category: '学科竞赛',
   },
   {
+    id: 'cmc-2023',
     title: '全国大学生数学竞赛 广东省三等奖',
     organization: '中国数学会',
     year: '2023',
@@ -130,6 +155,7 @@ export const awards: AwardType[] = [
     category: '学科竞赛',
   },
   {
+    id: 'bnupc-2025',
     title: 'BNUPC北京师范大学程序设计竞赛 一等奖',
     organization: '北京师范大学珠海校区教务部',
     year: '2025',
@@ -138,6 +164,7 @@ export const awards: AwardType[] = [
     category: '程序设计',
   },
   {
+    id: 'jingshi-cup-2025',
     title: '“京师杯”课外学术科技作品竞赛 一等奖',
     organization: '北京师范大学珠海校区团委',
     year: '2025',
@@ -148,6 +175,7 @@ export const awards: AwardType[] = [
     category: '学科竞赛',
   },
   {
+    id: 'jingshi-cup-2026',
     title: '“京师杯”课外学术科技作品竞赛 一等奖',
     organization: '北京师范大学珠海校区团委',
     year: '2026',
@@ -157,6 +185,7 @@ export const awards: AwardType[] = [
     category: '学科竞赛',
   },
   {
+    id: 'jingshi-2026',
     title: '北京师范大学京师二等奖学金',
     organization: '北京师范大学',
     year: '2026',
@@ -165,6 +194,7 @@ export const awards: AwardType[] = [
     category: '奖学金',
   },
   {
+    id: 'jingshi-2024',
     title: '北京师范大学京师三等奖学金',
     organization: '北京师范大学',
     year: '2024',
@@ -173,6 +203,7 @@ export const awards: AwardType[] = [
     category: '奖学金',
   },
   {
+    id: 'contest-2025',
     title: '北京师范大学竞赛一等奖学金',
     organization: '北京师范大学',
     year: '2025',
@@ -182,6 +213,7 @@ export const awards: AwardType[] = [
     category: '奖学金',
   },
   {
+    id: 'contest-2024',
     title: '北京师范大学竞赛二等奖学金',
     organization: '北京师范大学',
     year: '2024',
@@ -190,6 +222,7 @@ export const awards: AwardType[] = [
     category: '奖学金',
   },
   {
+    id: 'social-2025',
     title: '北京师范大学 社会工作奖',
     organization: '北京师范大学',
     year: '2025',
@@ -198,6 +231,7 @@ export const awards: AwardType[] = [
     category: '奖学金',
   },
   {
+    id: 'grant-2025',
     title: '北京师范大学本科生二等奖励性助学金',
     organization: '北京师范大学',
     year: '2025',
@@ -207,6 +241,7 @@ export const awards: AwardType[] = [
     category: '奖学金',
   },
   {
+    id: 'grant-2023',
     title: '北京师范大学本科生三等奖励性助学金',
     organization: '北京师范大学',
     year: '2023',
@@ -216,6 +251,7 @@ export const awards: AwardType[] = [
     category: '奖学金',
   },
   {
+    id: 'huitong-2025',
     title: '北京师范大学会同书院 优秀学生干部',
     organization: '会同书院',
     year: '2025',
@@ -224,6 +260,7 @@ export const awards: AwardType[] = [
     category: '荣誉称号',
   },
   {
+    id: 'practice-2024',
     title: '会同书院 社会实践先进个人',
     organization: '会同书院',
     year: '2024',
@@ -232,6 +269,7 @@ export const awards: AwardType[] = [
     category: '荣誉称号',
   },
   {
+    id: 'career-2025',
     title: '全国大学生职业规划大赛北京师范大学珠海校区校赛 优秀奖',
     organization: '北京师范大学珠海校区学生发展与就业指导中心',
     year: '2025',
@@ -241,6 +279,7 @@ export const awards: AwardType[] = [
     category: '其他',
   },
   {
+    id: 'innovation-2023',
     title: '青年科技创新协会 优秀干事',
     organization: '共青团北京师范大学珠海校区委员会青年科技创新协会',
     year: '2023',
@@ -251,6 +290,7 @@ export const awards: AwardType[] = [
     category: '荣誉称号',
   },
   {
+    id: 'survey-2024',
     title: '大学生教育国情调查 优秀调查员',
     organization: '北京师范大学党委学生工作部',
     year: '2024',
@@ -260,6 +300,7 @@ export const awards: AwardType[] = [
     category: '其他',
   },
   {
+    id: 'jinshan-2023',
     title: '汕头市金山中学 三好学生',
     organization: '汕头市金山中学学生处',
     year: '2023',
@@ -269,6 +310,7 @@ export const awards: AwardType[] = [
     category: '荣誉称号',
   },
   {
+    id: 'biology-2022',
     title: '全国中学生生物学联赛 三等奖',
     organization: '全国中学生生物学竞赛委员会、中国植物学会、中国动物学会',
     year: '2022',
@@ -277,6 +319,7 @@ export const awards: AwardType[] = [
     category: '学科竞赛',
   },
   {
+    id: 'youth-2018',
     title: '广东“新时代好少年”',
     organization: '广东省文明办、广东省教育厅、共青团广东省委、广东省妇联、广东省关工委',
     year: '2018',
@@ -285,6 +328,7 @@ export const awards: AwardType[] = [
     category: '荣誉称号',
   },
   {
+    id: 'xinghe-2018',
     title: '潮汕星河奖品德奖 二等奖',
     organization: '潮汕星河奖基金会理事会',
     year: '2018',
@@ -294,6 +338,7 @@ export const awards: AwardType[] = [
     category: '奖学金',
   },
   {
+    id: 'nanyue-2017',
     title: '南粤最美少年 活力好少年',
     organization: '共青团广东省委员会、广东省教育厅、广东省精神文明建设委员会办公室、广东省学生联合会、少先队广东省工作委员会',
     year: '2017',
@@ -302,6 +347,7 @@ export const awards: AwardType[] = [
     category: '荣誉称号',
   },
   {
+    id: 'pioneer-2017',
     title: '广东省优秀少先队员',
     organization: '共青团广东省委员会、广东省教育厅、少先队广东省工作委员会',
     year: '2017',
@@ -310,6 +356,7 @@ export const awards: AwardType[] = [
     category: '荣誉称号',
   },
   {
+    id: 'dance-2016',
     title: '全国全民健身操舞大赛总决赛 特等奖',
     organization: '国家体育总局体操运动管理中心、中国健美操协会',
     year: '2016',
@@ -319,6 +366,7 @@ export const awards: AwardType[] = [
     category: '其他',
   },
   {
+    id: 'sports-2023',
     title: '北师大珠海园区2023年穿越火线·趣味运动会 第四名',
     organization: 'BNUZ学生安全委员会',
     year: '2023',
@@ -328,6 +376,7 @@ export const awards: AwardType[] = [
     category: '其他',
   },
   {
+    id: 'alumni-2025',
     title: '2025年寒假优秀学子回母校宣传活动 返乡宣传优秀团队',
     organization: '北京师范大学招生办公室',
     year: '2025',
@@ -336,3 +385,5 @@ export const awards: AwardType[] = [
     category: '其他',
   },
 ];
+
+export const awardPath = (id: string) => '/profile?tab=awards&award=' + encodeURIComponent(id);

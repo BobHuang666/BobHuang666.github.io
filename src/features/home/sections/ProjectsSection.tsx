@@ -1,6 +1,6 @@
 /** 任务中心：访客切换任务，查看项目截图、成果与详情。 */
 import { Link, useSearchParams } from 'react-router-dom';
-import { FolderOpen } from 'lucide-react';
+import { ProjectMark } from '@/shared/components/ui/ProjectMark';
 import { uiText } from '@/data/uiText';
 import { projects } from '@/data/projects';
 import { gradient } from '@/utils/gradients';
@@ -22,6 +22,7 @@ export const ProjectsSection = () => {
               type="button"
               key={project.id}
               className="mission-option"
+              data-project={project.id}
               aria-pressed={active.id === project.id}
               aria-controls="mission-preview"
               onClick={() => {
@@ -32,26 +33,26 @@ export const ProjectsSection = () => {
                 setParams(next, { replace: true });
               }}
             >
-              <FolderOpen size={19} aria-hidden="true" />
+              <ProjectMark id={project.id} />
               <span>
                 <strong>
                   <span className="mission-full-title">{project.title}</span>
                   <span className="mission-short-title">{project.shortTitle ?? project.title}</span>
                 </strong>
-                {project.subtitle && <small>{project.subtitle}</small>}
+                <small>{project.highlight ?? project.subtitle}</small>
               </span>
             </button>
           ))}
         </div>
-        <article className="project-preview mission-preview" id="mission-preview">
-          <Link to={`/projects/${active.id}`} className="project-image-link" aria-label={active.title}>
+        <article className="project-preview mission-preview" data-project={active.id} id="mission-preview">
+          <Link state={{from: 'projects'}} to={`/projects/${active.id}`} className="project-image-link" aria-label={active.title}>
             <div className="mission-visual" key={active.id} data-transition={id !== null}>
               <SmartImage
                 src={active.image}
                 alt=""
                 fallbackTitle={active.title}
                 fallbackGradient={gradient(active.imageTone)}
-                className="w-full h-full object-cover"
+                className={active.id === 'aicv-resume' ? 'w-full h-full object-contain' : 'w-full h-full object-cover'}
                 width={800}
                 height={400}
               />
@@ -60,12 +61,13 @@ export const ProjectsSection = () => {
           </Link>
           <div className="project-preview-content">
             <h3 aria-live="polite">{active.title}</h3>
-            <p>{active.description}</p>
+            <p className="mission-role">{active.role} · {active.timeline}</p>
+            <p>{active.contribution}</p>
             <ul className="project-tags">
               {active.tags.map((tag) => <li key={tag} className="tag-chip">{tag}</li>)}
             </ul>
             <div className="mission-actions">
-              <Link to={`/projects/${active.id}`} className="site-button site-button-primary">{uiText.common.detail}</Link>
+              <Link state={{from: 'projects'}} to={`/projects/${active.id}`} className="site-button site-button-primary">{uiText.common.detail}</Link>
               {active.link && (
                 active.link.startsWith('http')
                   ? <a href={active.link} target="_blank" rel="noopener noreferrer" className="site-button site-button-outline">{uiText.common.demo}</a>

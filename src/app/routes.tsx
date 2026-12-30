@@ -11,6 +11,8 @@ const BlogDetailPage = lazy(() => import('@/features/blog/BlogDetailPage'));
 const FriendsPage = lazy(() => import('@/features/friends/FriendsPage'));
 const FandomPage = lazy(() => import('@/features/fandom/FandomPage'));
 const TravelPage = lazy(() => import('@/features/travel/TravelPage'));
+const Year2026 = lazy(() => import('@/features/year/Year2026'));
+const UavPaperPage = lazy(() => import('@/features/research/UavPaperPage'));
 const NotFoundPage = lazy(() => import('@/features/errors/NotFoundPage'));
 const ServerErrorPage = lazy(() => import('@/features/errors/ServerErrorPage'));
 
@@ -26,6 +28,8 @@ export function AppRoutes() {
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/fandom" element={<FandomPage />} />
         <Route path="/travel" element={<TravelPage />} />
+        <Route path="/year/2026" element={<Year2026 />} />
+        <Route path="/research/multi-uav-isac" element={<UavPaperPage />} />
         <Route path="/500" element={<ServerErrorPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

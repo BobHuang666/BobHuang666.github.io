@@ -19,9 +19,9 @@ export const ErrorState = ({ code, title, description, detail, onBack }: Props) 
   const inRouter = useInRouterContext();
   const back = <><Home className="h-4 w-4 mr-2" aria-hidden="true" /> {uiText.common.backHome}</>;
   return (
-    <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 text-center gap-0">
+    <div className="min-h-[70vh] py-12 flex flex-col items-center justify-center px-4 text-center gap-0">
       <div className="relative">
-        <h1 className="text-[100px] md:text-[150px] font-extrabold leading-none text-gradient-brand select-none">
+        <h1 className="error-code">
           {code}
         </h1>
       </div>

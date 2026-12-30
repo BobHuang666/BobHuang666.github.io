@@ -17,6 +17,7 @@ export const projects: Project[] = [
     github: 'https://github.com/BobHuang666/ink-ruler',
     timeline: '2026.01 - 2026.03',
     role: '技术负责人 / 全栈开发',
+    contribution: '我设计了前后端架构，接入团队训练的模型，从逻辑、语言和素材三个维度批改议论文。',
     highlight: '校赛第一 · 软件著作权',
   },
   {
@@ -32,6 +33,7 @@ export const projects: Project[] = [
     link: '', // TODO: 补小程序码或体验地址
     timeline: '2025.07 - 2025.10',
     role: 'AI 应用工程师（前端）实习生',
+    contribution: '我参与开发简历上传、编辑和 AI 优化流程，完成面试题集、会员充值等 40 多个功能点。',
     highlight: '上线运营 · 1000+ 用户',
   },
   {
@@ -47,6 +49,7 @@ export const projects: Project[] = [
     link: 'https://2024.igem.wiki/bnuzh-china/',
     timeline: '2024.03 - 2024.10',
     role: '前端开发 & 编程比赛策划',
+    contribution: '我为团队 Wiki 设计了 10 多个响应式模块，把超过 50 MB 的科研资料做成可交互的图表和页面。',
     highlight: '全球 TOP10 · 最佳 Wiki 提名',
   },
   {
@@ -63,6 +66,7 @@ export const projects: Project[] = [
     github: 'https://github.com/BobHuang666/ledger/',
     timeline: '2025.05',
     role: '全栈独立开发',
+    contribution: '我独立开发了档案检索和统计系统，将汕头存心善堂的历史记录整理成可检索、可视化的档案。',
     highlight: '8005 条记录 · 可视化分析',
   },
 ];

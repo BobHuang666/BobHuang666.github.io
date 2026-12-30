@@ -1,7 +1,8 @@
 /** 多语言代码分组组件（Tab 切换 + 复制） */
 import { uiText } from '@/data/uiText';
 import { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { ReaderScroll } from './ReaderScroll';
+import { CopyButton } from '@/shared/components/ui/CopyButton';
 import { getLangMeta } from '../codeLanguage';
 
 export interface CodeTab {
@@ -21,19 +22,10 @@ interface CodeGroupProps {
  */
 const CodeGroup = ({ tabs }: CodeGroupProps) => {
   const [active, setActive] = useState(0);
-  const [copied, setCopied] = useState(false);
 
   if (!tabs.length) return null;
 
   const cur = tabs[active];
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(cur.code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch { /* ignore */ }
-  };
 
   return (
     <div className="not-prose my-4 rounded-xl overflow-hidden border border-white/5 shadow-sm">
@@ -45,13 +37,13 @@ const CodeGroup = ({ tabs }: CodeGroupProps) => {
           return (
             <button
               key={i}
-              onClick={() => setActive(i)}
+              aria-pressed={isActive} onClick={() => setActive(i)}
               className={`
                 flex items-center gap-1.5 px-4 py-2.5 text-[12px] font-mono font-medium whitespace-nowrap
                 border-b-2 transition-colors shrink-0
                 ${isActive
                   ? 'border-indigo-400 text-slate-100 bg-slate-900/50'
-                  : 'border-transparent text-slate-500 hover:text-slate-300 hover:bg-white/5'}
+                  : 'border-transparent text-slate-300 hover:text-white hover:bg-white/5'}
               `}
             >
               <span
@@ -63,21 +55,12 @@ const CodeGroup = ({ tabs }: CodeGroupProps) => {
           );
         })}
 
-          <button
-          onClick={handleCopy}
-          aria-label={copied ? uiText.common.copied : uiText.blog.copyCode}
-          className="ml-auto mr-2 flex items-center gap-1 px-2 py-1 rounded text-[11px] font-mono text-slate-400 hover:text-slate-200 hover:bg-white/10 transition-colors shrink-0"
-        >
-          {copied
-            ? <><Check className="h-3 w-3 text-emerald-400" /><span className="text-emerald-400">{uiText.common.copied}</span></>
-            : <><Copy className="h-3 w-3" /><span>{uiText.common.copy}</span></>
-          }
-        </button>
+        <CopyButton compact label={uiText.blog.copyCode} key={active} text={cur.code} />
       </div>
 
-      <pre className="bg-slate-900 dark:bg-slate-950 text-slate-100 p-4 overflow-x-auto text-sm leading-relaxed m-0 rounded-none">
+      <ReaderScroll>
         <code>{cur.code}</code>
-      </pre>
+      </ReaderScroll>
     </div>
   );
 };

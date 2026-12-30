@@ -1,7 +1,8 @@
 /** 全站搜索索引：由 data 层各来源派生的扁平条目，供 Fuse.js 检索 */
 import { blogData } from './blog';
 import { projects } from './projects';
-import { awards } from './awards';
+import { uavPaper } from './papers';
+import { awards, awardPath } from './awards';
 import { skillGroups, hobbies } from './profile';
 import type { LucideIcon } from 'lucide-react';
 import { formatAwardDate } from '@/utils/awardDate';
@@ -40,12 +41,12 @@ const projectItems: SearchItem[] = projects.map((p) => ({
 }));
 
 const awardItems: SearchItem[] = awards.map((a) => ({
-  id: `award-${a.title}`,
+  id: `award-${a.id}`,
   kind: 'award',
   title: a.title,
   description: `${a.organization} · ${formatAwardDate(a.year, a.month, a.day)} · ${a.level}`,
   tags: [a.level, a.year],
-  href: '#/profile?tab=awards',
+  href: '#' + awardPath(a.id),
 }));
 
 const skillItems: SearchItem[] = [...skillGroups, ...hobbies].flatMap((cat) =>
@@ -54,7 +55,7 @@ const skillItems: SearchItem[] = [...skillGroups, ...hobbies].flatMap((cat) =>
     kind: 'skill' as const,
     title: s,
     description: cat.name,
-    href: '#/profile',
+    href: '#/profile?skill=' + encodeURIComponent(s),
   })),
 );
 
@@ -69,6 +70,14 @@ const blogItems: SearchItem[] = blogData.map((b) => ({
 
 export const searchCorpus: SearchItem[] = [
   ...searchPages,
+  {
+    id: 'paper-' + uavPaper.id,
+    kind: 'page',
+    title: uavPaper.title,
+    description: uavPaper.venue + ' · ' + uavPaper.status,
+    tags: [...uavPaper.keywords, uavPaper.englishTitle],
+    href: '#' + uavPaper.path,
+  },
   ...projectItems,
   ...blogItems,
   ...awardItems,

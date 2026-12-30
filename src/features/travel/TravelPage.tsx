@@ -1,6 +1,7 @@
+import { useSearchParams } from 'react-router-dom';
+import { PageIntro } from '@/shared/components/layout/PageIntro';
 /** 足迹地图页：地图模式切换、行程选中与区块编排 */
 import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import { MapPinned } from 'lucide-react';
 import { travelPlaces, travelTrips, worldPlaces } from '@/data/travel';
 import { uiText } from '@/data/uiText';
@@ -15,8 +16,10 @@ import { TimelineSection } from './sections/TimelineSection';
 
 const TravelPage = () => {
   usePageMeta(uiText.nav.travel, uiText.travel.subtitle);
-  const [mode, setMode] = useState<MapMode>('china');
-  const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const trip = travelTrips.find(item => item.id === params.get('trip'));
+  const mode: MapMode = trip?.scope ?? (params.get('map') === 'world' ? 'world' : 'china');
+  const selectedTripId = trip?.id ?? null;
   const [highlightTripId, setHighlightTripId] = useState<string | null>(null);
 
   const china = useChinaGeo();
@@ -44,46 +47,44 @@ const TravelPage = () => {
   const isChina = mode === 'china';
   const active = isChina ? china : world;
 
-  const switchMode = (next: MapMode) => {
+  function switchMode(next: MapMode) {
     if (next === mode) return;
-    setMode(next);
-    setSelectedTripId(null);
+    const query = new URLSearchParams(params);
+    query.delete('trip');
+    query.delete('restoreRoutes');
+    query.delete('place');
+    query.set('map', next);
+    setParams(query, { replace: true });
     setHighlightTripId(null);
-  };
+  }
 
-  /** 点击行程：切到它所属的那张地图、选中定位，并把页面滚回地图 */
-  const handleSelectTrip = (id: string | null) => {
-    setSelectedTripId(id);
-    const trip = id ? travelTrips.find((t) => t.id === id) : null;
-    if (!trip) return;
-    setMode(trip.scope);
+  function handleSelectTrip(id: string | null) {
+    const query = new URLSearchParams(params);
+    if (id) {
+      query.set('trip', id);
+      // 选中行程时显示路线，退出后恢复之前的开关。
+      if (query.get('routes') === 'off') query.set('restoreRoutes', 'off');
+      query.delete('routes');
+    } else {
+      query.delete('trip');
+      if (query.get('restoreRoutes') === 'off') query.set('routes', 'off');
+      query.delete('restoreRoutes');
+    }
+    query.delete('place');
+    setParams(query, { replace: true });
+    setHighlightTripId(null);
     requestAnimationFrame(() => {
       document.getElementById('travel-map')?.focus({ preventScroll: true });
       scrollToId('travel-map');
     });
-  };
+  }
 
   return (
     <div className="min-h-screen site-topic-travel">
       <div className="site-container site-page">
-        {/* ===== Hero ===== */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="site-page-intro"
-        >
-          <div className="flex items-center gap-2 site-topic-label text-sm mb-3">
-            <MapPinned className="h-4 w-4" />
-            {uiText.nav.travel}
-          </div>
-          <h1 className="page-title mb-3">
-            {uiText.travel.title}
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
-            {uiText.travel.subtitle}
-          </p>
-        </motion.div>
+        <PageIntro scene="travel" label={<><MapPinned size={16} />{uiText.nav.travel}</>} title={uiText.travel.title}>
+          <p>{china.geo ? `累计到访 ${stats.cityCount} 座城市 · ${stats.provinceCount} 个省级行政区` : china.error ? '暂时无法读取城市统计' : '正在整理足迹…'}</p>
+        </PageIntro>
 
         <div className="space-y-6">
           <MapSection
@@ -101,7 +102,7 @@ const TravelPage = () => {
             highlightTripId={highlightTripId}
             onModeChange={switchMode}
           />
-          {china.geo && <StatsSection stats={stats} />}
+          {china.geo && <section className="travel-total"><h2>全部行程统计</h2><StatsSection stats={stats} /></section>}
           <TimelineSection
             trips={trips}
             segments={segments}
@@ -113,8 +114,8 @@ const TravelPage = () => {
         </div>
 
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <RelatedLink to="/blog" emoji="📝" title={uiText.related.blog.title} desc={uiText.related.blog.desc} />
-          <RelatedLink to="/" emoji="🏠" title={uiText.related.home.title} desc={uiText.related.home.desc} />
+          <RelatedLink to="/blog" title={uiText.related.blog.title} desc={uiText.related.blog.desc} />
+          <RelatedLink to="/" title={uiText.related.home.title} desc={uiText.related.home.desc} />
         </div>
 
         <p className="mt-8 text-center text-xs leading-relaxed text-slate-400 dark:text-slate-500">

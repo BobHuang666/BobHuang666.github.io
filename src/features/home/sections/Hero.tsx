@@ -1,6 +1,6 @@
 /** 主城首屏：站主介绍与站内传送图。 */
 import { Link } from 'react-router-dom';
-import { Github } from 'lucide-react';
+import { ArrowRight, Github } from 'lucide-react';
 import { uiText } from '@/data/uiText';
 import { profile } from '@/data/profile';
 import { TransferMap } from '../components/TransferMap';
@@ -18,11 +18,11 @@ export const Hero = () => (
         </Link>
         <h1 id="home-title" translate="no">{profile.name}</h1>
         <p className="hero-intro">
-          {uiText.home.intro.split(/(?<=，)/).map((phrase) => <span key={phrase}>{phrase}</span>)}
+          {uiText.home.intro}<br />{uiText.home.journalIntro}
         </p>
         <div className="hero-actions">
-          <Link to="/blog" className="site-button site-button-primary">{uiText.home.readBlog}</Link>
-          <Link to="/?section=projects" className="site-button hero-secondary">{uiText.home.browseProjects}</Link>
+          <Link to="/projects/ink-ruler" className="site-button site-button-primary">{uiText.home.featuredProject} <ArrowRight size={17} /></Link>
+          <Link to="/blog" className="site-button hero-secondary">{uiText.home.readBlog}</Link>
           <a className="hero-social" href={profile.github} aria-label="GitHub"><Github size={19} aria-hidden="true" /></a>
         </div>
       </div>

@@ -96,6 +96,8 @@ export default defineConfig({
         '/friends',
         '/fandom',
         '/travel',
+        '/year/2026',
+        '/research/multi-uav-isac',
       ],
     }),
     VitePWA({
@@ -108,7 +110,7 @@ export default defineConfig({
         short_name: 'Bob 的小站',
         description: 'Bob Huang 的个人小站，分享算法竞赛、全栈开发和人工智能项目，也记录旅行和日常生活。',
         theme_color: '#171222',
-        background_color: '#f8f6fb',
+        background_color: '#f5f4fa',
         display: 'standalone',
         start_url: '/',
         icons: [

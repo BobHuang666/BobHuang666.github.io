@@ -257,40 +257,32 @@ export function buildCardSvg(content: CardContent): CardSvgResult {
 }
 
 /** 将 SVG 字符串渲染到 canvas 并导出为 PNG 下载 */
-export function downloadSvgAsPng(
+export async function downloadSvgAsPng(
   svg: string,
   width: number,
   height: number,
   filename: string,
-): void {
-  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const img = new Image();
-  img.onload = () => {
-    const scale = 2;
+): Promise<void> {
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
     const canvas = document.createElement('canvas');
-    canvas.width = width * scale;
-    canvas.height = height * scale;
+    canvas.width = width * 2;
+    canvas.height = height * 2;
     const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      URL.revokeObjectURL(url);
-      return;
-    }
-    ctx.scale(scale, scale);
+    if (!ctx) throw new Error('Canvas unavailable');
+    ctx.scale(2, 2);
     ctx.drawImage(img, 0, 0, width, height);
-    canvas.toBlob((out) => {
-      if (out) {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(out);
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(a.href);
-      }
-      URL.revokeObjectURL(url);
-    }, 'image/png');
-  };
-  img.onerror = () => URL.revokeObjectURL(url);
-  img.src = url;
+    const png = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!png) throw new Error('PNG unavailable');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(png);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } finally { URL.revokeObjectURL(url); }
 }

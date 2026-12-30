@@ -30,6 +30,7 @@ export interface Project {
   github?: string;
   timeline?: string;
   role?: string;
+  contribution: string;
   highlight?: string;
 }
 
@@ -72,6 +73,10 @@ export const AWARD_CATEGORIES = [
 export type AwardCategory = (typeof AWARD_CATEGORIES)[number];
 
 export interface Award {
+  id: string;
+  experienceId?: string;
+  projectId?: string;
+  tripId?: string;
   title: string;
   organization: string;
   year: string;
@@ -99,6 +104,8 @@ export interface BlogPost {
 }
 
 export interface Experience {
+  id?: string;
+  projectId?: string;
   time: string;
   org: string;
   role: string;

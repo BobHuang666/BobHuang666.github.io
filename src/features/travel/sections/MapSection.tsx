@@ -1,7 +1,8 @@
+import { Link, useSearchParams } from 'react-router-dom';
+import { awards, awardPath } from '@/data/awards';
 /** 地图区块：年份筛选、播放控制、底图与详情侧栏 */
-import { useEffect, useId, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Play, Pause, CalendarRange, Map as MapIcon, Globe2, X } from 'lucide-react';
+import { useEffect, useId, useMemo, useState, useCallback, useRef } from 'react';
+import { Play, Pause, CalendarRange, ChevronDown, MapPin, Map as MapIcon, Globe2 } from 'lucide-react';
 import { Chip } from '@/shared/components/ui/Chip';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import type { PlaceStatus, TravelTrip } from '@/types';
@@ -61,19 +62,59 @@ export const MapSection = ({
 }: Props) => {
   const { ref, inView } = useInView();
   const placeControlId = useId();
+  const picker = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const dismiss = (event: Event) => {
+      if (picker.current && event.target instanceof Node && !picker.current.contains(event.target))
+        picker.current.open = false;
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, []);
   const reducedMotion = useReducedMotion();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [yearFilter, setYearFilter] = useState<Set<number> | null>(null);
+  const [query, setQuery] = useSearchParams();
+  const selectedId = query.get('place');
+  const years = query.get('years');
+  const yearFilter = useMemo(() => {
+    const valid = years
+      ?.split(',')
+      .map(Number)
+      .filter((year) => stats.years.includes(year));
+    return valid?.length ? new Set(valid) : null;
+  }, [years, stats.years]);
   const activeYears = useMemo(() => yearFilter ?? new Set(stats.years), [yearFilter, stats.years]);
+  const setYearFilter = useCallback(
+    (filter: Set<number> | null) => {
+      const next = new URLSearchParams(query);
+      next.delete('place');
+      if (filter) next.set('years', [...filter].join(','));
+      else next.delete('years');
+      setQuery(next, { replace: true });
+    },
+    [query, setQuery],
+  );
+  function setSelectedId(id: string | null) {
+    const next = new URLSearchParams(query);
+    if (id) {
+      setPlaying(false);
+      next.set('place', id);
+    } else next.delete('place');
+    setQuery(next, { replace: true });
+  }
   const [playing, setPlaying] = useState(false);
   const [playIndex, setPlayIndex] = useState(0);
   /** 是否显示出行路线（关闭则只显示城市，不画路径） */
-  const [showRoutes, setShowRoutes] = useState(true);
-
-  // 切换地图后原选中项不在新数据里，一并清空
-  useEffect(() => {
-    setSelectedId(null);
-  }, [mode, selectedTripId]);
+  const showRoutes = query.get('routes') !== 'off';
+  function toggleRoutes() {
+    const next = new URLSearchParams(query);
+    if (showRoutes) next.set('routes', 'off');
+    else next.delete('routes');
+    setQuery(next, { replace: true });
+  }
 
   useEffect(() => {
     if (reducedMotion || selectedTripId) setPlaying(false);
@@ -90,7 +131,7 @@ export const MapSection = ({
       setPlayIndex((i) => i + 1);
     }, PLAY_INTERVAL);
     return () => clearTimeout(timer);
-  }, [playing, playIndex, stats.years]);
+  }, [playing, playIndex, stats.years, setYearFilter]);
 
   // 行程与年份筛选互斥，默认展示全部地点，按年份筛选时包含重游记录。
   const selectedTripPlaceIds = useMemo(() => {
@@ -105,10 +146,14 @@ export const MapSection = ({
     return ids;
   }, [selectedTripId, segments]);
 
-  const visiblePoints = useMemo(() => points.filter((point) => {
-    if (selectedTripPlaceIds) return selectedTripPlaceIds.has(point.place.id);
-    return !yearFilter || point.visitYears.some((year) => yearFilter.has(year));
-  }), [points, yearFilter, selectedTripPlaceIds]);
+  const visiblePoints = useMemo(
+    () =>
+      points.filter((point) => {
+        if (selectedTripPlaceIds) return selectedTripPlaceIds.has(point.place.id);
+        return !yearFilter || point.visitYears.some((year) => yearFilter.has(year));
+      }),
+    [points, yearFilter, selectedTripPlaceIds],
+  );
 
   const statusByName = useMemo(() => {
     const map = new Map<string, PlaceStatus>();
@@ -130,23 +175,19 @@ export const MapSection = ({
    * 用该行程的全部路径段（不受当前 Tab 过滤影响），切换 Tab 后也能正确定位。
    */
   const focusBbox = useMemo(
-    () =>
-      selectedTrip ? segmentBounds(segments.filter((s) => s.tripId === selectedTrip.id)) : null,
+    () => (selectedTrip ? segmentBounds(segments.filter((s) => s.tripId === selectedTrip.id)) : null),
     [selectedTrip, segments],
   );
 
-  const allActive = activeYears.size === stats.years.length && stats.years.length > 0;
+  const allActive = activeYears.size === stats.years.length;
 
   const toggleYear = (year: number) => {
     setPlaying(false);
     setPlayIndex(0);
-    setSelectedId(null);
-    setYearFilter((filter) => {
-      const next = new Set(filter);
-      if (next.has(year)) next.delete(year);
-      else next.add(year);
-      return !next.size || next.size === stats.years.length ? null : next;
-    });
+    const next = new Set(yearFilter);
+    if (next.has(year)) next.delete(year);
+    else next.add(year);
+    setYearFilter(!next.size || next.size === stats.years.length ? null : next);
   };
 
   const toggleAll = () => {
@@ -161,7 +202,6 @@ export const MapSection = ({
       return;
     }
     if (!playIndex || playIndex >= stats.years.length) {
-      setSelectedId(null);
       setYearFilter(new Set(stats.years.slice(0, 1)));
       setPlayIndex(1);
     }
@@ -172,102 +212,87 @@ export const MapSection = ({
   const isChina = mode === 'china';
   const geo = isChina ? chinaGeo : worldGeo;
 
+  const featured = trips.find(
+    (item) =>
+      item.scope === mode &&
+      (!yearFilter || item.legs.some((leg) => activeYears.has(Number(leg.date.slice(0, 4))))),
+  );
+  const award = selectedTrip && awards.find((item) => item.tripId === selectedTrip.id);
+  const legs = segments.filter((segment) => segment.tripId === featured?.id);
+  const route = legs.flatMap((leg, i) => [
+    ...(legs[i - 1]?.to.place.id === leg.from.place.id ? [] : [leg.from.place.name]),
+    leg.to.place.name,
+  ]);
   return (
-    <motion.section
+    <section
       id="travel-map"
       ref={ref}
       tabIndex={-1}
       aria-labelledby="travel-map-heading"
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
       // scroll-mt 给固定顶栏留位置，点击出行记录滚动过来时不会被遮住
-      className="scroll-mt-20 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 p-4 sm:p-5"
+      className="travel-panel"
     >
-      {/* 地图模式切换：紧贴地图上方，不放在页面顶部 */}
-      <div className="flex gap-2 mb-4">
-        <Chip active={isChina} onClick={() => onModeChange('china')} className="min-h-11 px-4">
+      <h2 id="travel-map-heading" className="sr-only">
+        {isChina ? uiText.travel.mapChina : uiText.travel.mapWorld}
+      </h2>
+      <div className="map-toolbar">
+        <Chip active={isChina} onClick={() => onModeChange('china')}>
           {uiText.travel.tabChina}
         </Chip>
-        <Chip active={!isChina} onClick={() => onModeChange('world')} className="min-h-11 px-4">
+        <Chip active={!isChina} onClick={() => onModeChange('world')}>
           {uiText.travel.tabWorld}
         </Chip>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <h2 id="travel-map-heading" className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
-          {isChina ? (
-            <MapIcon className="h-4 w-4 text-emerald-500" />
-          ) : (
-            <Globe2 className="h-4 w-4 text-sky-500" />
-          )}
-          {isChina ? uiText.travel.mapChina : uiText.travel.mapWorld}
-        </h2>
-
-        {geo && <div className="flex flex-wrap items-center gap-2">
-          {stats.years.length > 0 && (
-            <button
-              type="button"
-              onClick={togglePlay}
-              disabled={reducedMotion || Boolean(selectedTripId)}
-              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors disabled:opacity-40 disabled:hover:border-slate-200 dark:disabled:hover:border-slate-700"
-              title={reducedMotion ? uiText.travel.replayDisabled : uiText.travel.replay}
-            >
-              {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              {playing ? uiText.travel.pause : paused ? uiText.travel.resume : uiText.travel.play}
-            </button>
-          )}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={showRoutes}
-            onClick={() => setShowRoutes((v) => !v)}
-            className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 select-none"
-            title={uiText.travel.routeHint}
+        {geo && !selectedTrip && (
+          <details
+            ref={picker}
+            className="year-picker"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && event.currentTarget.open) {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector('summary')?.focus();
+              }
+            }}
           >
-            <span>{uiText.travel.routes}</span>
-            <span
-              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                showRoutes ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
-              }`}
-            >
-              <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-                  showRoutes ? 'translate-x-[18px]' : 'translate-x-0.5'
-                }`}
-              />
-            </span>
+            <summary>
+              <CalendarRange size={15} />
+              {allActive
+                ? '全部年份'
+                : [...activeYears].length === 1
+                  ? [...activeYears][0]
+                  : activeYears.size + ' 个年份'}{' '}
+              <ChevronDown size={15} />
+            </summary>
+
+            {stats.years.length > 0 && (
+              <div
+                role="group"
+                aria-label={uiText.travel.yearFilter}
+                className="travel-year-filter flex flex-wrap items-center gap-2 mb-3"
+              >
+                <CalendarRange className="h-3.5 w-3.5 text-slate-400" />
+                <Chip active={allActive} onClick={toggleAll} className="min-h-9 px-3">
+                  {uiText.common.all}
+                </Chip>
+                {stats.years.map((year) => (
+                  <Chip
+                    key={year}
+                    active={!allActive && activeYears.has(year)}
+                    onClick={() => toggleYear(year)}
+                    className="min-h-9 px-3"
+                  >
+                    {year}
+                  </Chip>
+                ))}
+              </div>
+            )}
+          </details>
+        )}
+        {selectedTrip && (
+          <button className="site-text-link" onClick={() => onSelectTrip(null)}>
+            返回总览 ×
           </button>
-        </div>}
+        )}
       </div>
-
-      {/* 年份多选：只点亮选中年份的足迹；「全部」重置筛选。
-          选中行程时与年份筛选互斥，年份控件禁用，仅显示该行程 */}
-      {geo && stats.years.length > 0 && (
-        <div role="group" aria-label={uiText.travel.yearFilter} className="travel-year-filter flex flex-wrap items-center gap-2 mb-3">
-          <CalendarRange className="h-3.5 w-3.5 text-slate-400" />
-          <Chip
-            active={allActive}
-            disabled={Boolean(selectedTripId)}
-            onClick={toggleAll}
-            className="min-h-9 px-3"
-          >
-            {uiText.common.all}
-          </Chip>
-          {stats.years.map((year) => (
-            <Chip
-              key={year}
-              active={!allActive && activeYears.has(year)}
-              disabled={Boolean(selectedTripId)}
-              onClick={() => toggleYear(year)}
-              className="min-h-9 px-3"
-            >
-              {year}
-            </Chip>
-          ))}
-        </div>
-      )}
 
       {mapError ? (
         <div role="status">
@@ -276,10 +301,18 @@ export const MapSection = ({
             title={uiText.travel.errorTitle}
             description={uiText.travel.errorDesc}
             className="rounded-xl border border-slate-200 py-10 dark:border-slate-800"
-            hint={<button type="button" onClick={() => {
-              document.getElementById('travel-map')?.focus({ preventScroll: true });
-              onRetry();
-            }} className="site-button site-button-outline">{uiText.travel.retry}</button>}
+            hint={
+              <button
+                type="button"
+                onClick={() => {
+                  document.getElementById('travel-map')?.focus({ preventScroll: true });
+                  onRetry();
+                }}
+                className="site-button site-button-outline"
+              >
+                {uiText.travel.retry}
+              </button>
+            }
           />
         </div>
       ) : !geo ? (
@@ -291,24 +324,12 @@ export const MapSection = ({
           <span className="sr-only">{uiText.travel.loading}</span>
         </div>
       ) : (
-        <div className={selected || selectedTrip ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]' : ''}>
+        <div className="atlas-layout">
           <div className="min-w-0">
-            {!visiblePoints.length && !playing && <p role="status" className="mb-3 text-sm">{uiText.travel.noPlaces}</p>}
-            {visiblePoints.length > 0 && (
-              <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <label htmlFor={placeControlId} className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  {uiText.travel.findPlace}
-                </label>
-                <select
-                  id={placeControlId}
-                  value={selected?.place.id ?? ''}
-                  onChange={(event) => setSelectedId(event.target.value || null)}
-                  className="min-h-11 max-w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                >
-                  <option value="">{uiText.travel.pickPlace}</option>
-                  {visiblePoints.map(({ place }) => <option key={place.id} value={place.id}>{place.name}</option>)}
-                </select>
-              </div>
+            {!visiblePoints.length && !playing && (
+              <p role="status" className="mb-3 text-sm">
+                {uiText.travel.noPlaces}
+              </p>
             )}
             {isChina ? (
               <ChinaMap
@@ -341,36 +362,120 @@ export const MapSection = ({
                 selectedTripId={selectedTripId}
               />
             )}
-            <div className="mt-3">
-              <MapLegend />
-            </div>
           </div>
-
-          {(selectedTrip || selected) && (
-            <aside className="min-w-0 space-y-3">
-              {selectedTrip && selected && <button
-                type="button"
-                onClick={() => {
-                  onSelectTrip(null);
-                  setSelectedId(null);
-                }}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 dark:border-rose-700 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white dark:hover:bg-rose-500 dark:hover:border-rose-500 transition-colors"
-              >
-                <X className="h-3.5 w-3.5" />
-                {uiText.travel.clearSelection}
-              </button>}
-              {selectedTrip && (
-                <TripDetail
-                  trip={selectedTrip}
-                  segments={segments}
-                  onClose={() => onSelectTrip(null)}
-                />
+          <aside className="atlas-info">
+            <div className="map-actions">
+              {visiblePoints.length > 0 && (
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <label htmlFor={placeControlId} className="sr-only">
+                    {uiText.travel.findPlace}
+                  </label>
+                  <select
+                    id={placeControlId}
+                    value={selected?.place.id ?? ''}
+                    onChange={(event) => setSelectedId(event.target.value || null)}
+                    className="min-h-11 max-w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  >
+                    <option value="">{uiText.travel.pickPlace}</option>
+                    {visiblePoints.map(({ place }) => (
+                      <option key={place.id} value={place.id}>
+                        {place.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               )}
-              {selected && <PlaceCard point={selected} onClose={() => setSelectedId(null)} />}
-            </aside>
-          )}
+
+              {geo && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {stats.years.length > 0 && !selectedTrip && !reducedMotion && (
+                    <button
+                      type="button"
+                      onClick={togglePlay}
+                      className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors disabled:opacity-40 disabled:hover:border-slate-200 dark:disabled:hover:border-slate-700"
+                      title={uiText.travel.replay}
+                    >
+                      {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                      {playing ? uiText.travel.pause : paused ? uiText.travel.resume : uiText.travel.play}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={showRoutes}
+                    onClick={toggleRoutes}
+                    className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 select-none"
+                    title={uiText.travel.routeHint}
+                  >
+                    <span>{uiText.travel.routes}</span>
+                    <span
+                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                        showRoutes ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                          showRoutes ? 'translate-x-[18px]' : 'translate-x-0.5'
+                        }`}
+                      />
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {selectedTrip && (
+              <TripDetail trip={selectedTrip} segments={segments} onClose={() => onSelectTrip(null)} />
+            )}
+            {selected && (
+              <PlaceCard
+                point={selected}
+                onClose={() => {
+                  setSelectedId(null);
+                  document.getElementById(placeControlId)?.focus({ preventScroll: true });
+                }}
+              />
+            )}
+            {award && (
+              <Link state={{ travelSearch: query.toString() }} to={awardPath(award.id)} className="site-text-link">
+                南京站获奖记录 →
+              </Link>
+            )}
+            {selectedTrip && (
+              <button
+                className="site-text-link"
+                onClick={() => {
+                  const row = document.getElementById('trip-row-' + selectedTrip.id);
+                  row?.focus({ preventScroll: true });
+                  row?.scrollIntoView({ block: 'center' });
+                }}
+              >
+                在列表中查看 ↓
+              </button>
+            )}
+            {!selected && !selectedTrip && featured && (
+              <div className="featured-trip">
+                <span>
+                  <MapPin size={16} />
+                  最近的行程
+                </span>
+                <h3>{featured.title}</h3>
+                <p>
+                  {featured.dateRange.join(' — ')}
+                  {legs.length === featured.legs.length &&
+                    ' · ' + legs.reduce((sum, leg) => sum + leg.km, 0).toLocaleString() + ' km'}
+                </p>
+                <p>{route.join(' → ')}</p>
+                <button className="site-button site-button-primary" onClick={() => onSelectTrip(featured.id)}>
+                  只看这条路线
+                </button>
+              </div>
+            )}
+            {!selected && !selectedTrip && !featured && <p role="status">没有匹配的行程，试试其他年份或地图。</p>}
+            <MapLegend />
+          </aside>
         </div>
       )}
-    </motion.section>
+    </section>
   );
 };

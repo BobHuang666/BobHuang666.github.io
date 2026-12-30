@@ -1,6 +1,6 @@
 /** 应用根组件：Provider、路由、全局壳层与懒加载浮层的装配 */
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { HashRouter as Router } from 'react-router-dom';
+import { HashRouter as Router, useLocation } from 'react-router-dom';
 import Navigation from '@/shared/components/layout/Navigation';
 import Footer from '@/shared/components/layout/Footer';
 import ScrollToTopButton from '@/shared/components/effects/ScrollToTopButton';
@@ -29,6 +29,11 @@ function useIdleMount() {
     return () => clearTimeout(timer);
   }, []);
   return ready;
+}
+
+function CityEffects() {
+  const { pathname } = useLocation();
+  return pathname === '/' ? <MouseParticles /> : null;
 }
 
 export default function App() {
@@ -61,7 +66,7 @@ export default function App() {
           <ScrollToTopButton />
           {idleReady && (
             <ErrorBoundary fallback={null}>
-              <Suspense fallback={null}><MouseParticles /></Suspense>
+              <Suspense fallback={null}><CityEffects /></Suspense>
             </ErrorBoundary>
           )}
         </SearchProvider>

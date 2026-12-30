@@ -1,0 +1,231 @@
+/* 共享控件与内容页面。主题变量定义在 site.css。 */
+:disabled { cursor: not-allowed; opacity: .6; }
+.site-footer-content > *, .site-footer-socials { min-width: 0; }
+.site-footer-socials a { overflow-wrap: anywhere; }
+.copy-action { display: inline-flex; justify-content: center; align-items: center; gap: .4rem; color: var(--accent); min-height: 44px; padding: .4rem .55rem; border-radius: var(--control-radius); font-size: .9rem; white-space: nowrap; }
+.copy-action:hover { background: var(--selected); }
+.copy-manual { padding: 1.2rem; background: var(--surface); color: var(--ink); border-radius: 1rem; width: min(25rem, 100vw - 2rem); }
+.copy-manual textarea { display: block; width: 100%; height: 8rem; padding: .65rem; margin-block: .85rem; background: var(--wash); }
+.filter-chip, .selected-filters button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .32rem;
+  padding: .4rem .85rem; background: var(--surface); color: var(--muted); font-weight: 550;
+  border-radius: 2rem; border: 1px solid var(--line); font-size: .9rem; min-height: 44px;
+}
+.filter-chip:hover { background: var(--hover); }
+.filter-chip[aria-pressed=true], .selected-filters button { color: var(--accent); background: var(--selected); border-color: var(--accent); font-weight: 650; }
+.filter-chip[data-tone=rose][aria-pressed=true] { color: var(--topic-detail); border-color: currentColor; background: var(--surface); }
+.topic-tab-strip { display: flex; border-block: 1px solid var(--line); gap: 1.75rem; scroll-margin-top: calc(var(--header-height) + .75rem); }
+.topic-tab-strip button { display: flex; align-items: center; justify-content: center; gap: .45rem; min-height: 52px; border-bottom: 3px solid transparent; color: var(--muted); }
+.topic-tab-strip button[aria-selected=true] { color: var(--topic-detail, var(--accent)); font-weight: 700; border-color: currentColor; }
+.topic-tab-strip button:hover, .section-pager button:hover { color: var(--ink); }
+.topic-tab-strip span:last-child { display: none; }
+.topic-content { padding-block: clamp(1.5rem,3vw,2.5rem); }
+.section-pager { display: flex; justify-content: space-between; border-block: 1px solid var(--line); padding-block: .65rem; color: var(--accent); font-size: .93rem; }
+.section-pager button { min-height: 44px; }
+.section-pager button:nth-child(2) { color: var(--muted); }
+.error-code { color: var(--accent); font: 750 clamp(4rem,8vw,7rem)/1 var(--display); letter-spacing: -.04em; margin: 2.25rem auto 3rem; position: relative; }
+.error-code::after { content: ''; position: absolute; inset: 0 -25%; border: 1px solid var(--accent); border-radius: 50%; opacity: .38; transform: rotate(-18deg); pointer-events: none; }
+@media (max-width: 45rem) {
+  .topic-tab-strip { gap: .25rem; justify-content: space-between; }
+  .topic-tab-strip button { flex: 1; min-height: 48px; font-size: .93rem; }
+  .topic-tab-strip svg, .topic-tab-strip span:first-of-type { display: none; }
+  .topic-tab-strip span:last-child { display: inline; }
+  .section-pager { font-size: .875rem; }
+}
+
+/* 项目复盘 */
+.case-study { max-width: 75rem; }
+.case-header { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); align-items: center; gap: 4%; padding-block: 1rem 1.45rem; }
+.case-header h1 { font-size: clamp(1.9rem,3.2vw,2.88rem); margin-block: .8rem 1rem; }
+.case-kicker { color: var(--accent); font-size: .94rem; font-weight: 600; }
+.case-intro { line-height: 1.85; color: var(--muted); font-size: 1.06rem; }
+.case-result { display: block; border-inline-start: 3px solid var(--accent); padding-left: .7rem; margin-block: 1.35rem; }
+.case-header .project-cover { background: var(--wash); padding: clamp(.6rem,1.6vw,1.5rem); box-shadow: none; }
+.case-header .project-cover-image { height: auto; max-height: 25rem; border-radius: .55rem; }
+.decision-list { display: grid; gap: 1.5rem; grid-template-columns: repeat(2,minmax(0,1fr)); counter-reset: issue; }
+.decision-list li { counter-increment: issue; }
+.decision-list li::before { content: counter(issue, decimal-leading-zero); color: var(--accent); font: 600 .85rem/2 monospace; }
+.decision-list h3 { font-weight: 650; margin-block: .24rem .4rem; font-size: 1.08rem; }
+.decision-list p { line-height: 1.75; }
+@media(max-width: 55rem) {
+  .case-header { grid-template-columns: minmax(0,1fr); gap: 1.25rem; padding-block: .35rem; }
+  .case-header h1 { margin-block: .45rem .7rem; }
+  .case-intro { font-size: 1rem; line-height: 1.72; }
+  .case-result { margin-block: .8rem; }
+  .project-layout { margin-top: 1.4rem; gap: 1.1rem; }
+  .decision-list { grid-template-columns: 1fr; }
+}
+
+/* 档案、荣誉与时间线 */
+.profile-page .site-container { max-width: 65rem; }
+.profile-heading .page-title { font-size: clamp(1.6rem,3.4vw,2.9rem); }
+.profile-heading .profile-contact { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; }
+.profile-page .profile-heading img { box-shadow: none; }
+.profile-page .profile-heading .text-indigo-600 { color: var(--accent); }
+.profile-page .topic-content h2 { color: var(--ink); font-size: 1.4rem; font-weight: 700; }
+.profile-page .topic-content h2 svg { color: var(--accent); }
+.education-row, .timeline-entry { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.education-row { display: flex; gap: .6rem 2rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.education-row h3, .timeline-entry h3, .experience-org > h3 { font-size: 1.1rem; font-weight: 650; }
+.education-row p, .education-row span, .timeline-entry p, .registration { color: var(--muted); line-height: 1.8; }
+.skill-label { background: var(--surface); border: 1px solid var(--line); padding: .45rem .8rem; border-radius: var(--control-radius); }
+.experience-org { padding-left: 1rem; border-inline-start: 2px solid var(--line); }
+.experience-org > h3 { color: var(--accent); }
+.timeline-entry p { margin-block: .5rem; max-width: 52rem; }
+.timeline-entry .timeline-meta { color: var(--accent); font-size: .94rem; }
+.timeline-entry summary,.registration summary { cursor: pointer; color: var(--accent); min-height: 44px; line-height: 44px; font-size: .94rem; }
+.awards-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; color: var(--muted); font-size: .94rem; }
+.awards-tools input { border: 1px solid var(--line); min-width: 0; width: min(21rem,100%); background: var(--surface); color: var(--ink); border-radius: var(--control-radius); padding: .65rem .85rem; min-height: 46px; font-size: 1rem; }
+.awards-tools > div { margin-left: auto; }
+.award-group { margin-top: 1.6rem; }
+.award-line { display: grid; grid-template-columns: 7rem 1fr auto; gap: 1rem; padding: 1.3rem 1rem; border-top: 1px solid var(--line); align-items: baseline; overflow-wrap: anywhere; }
+.award-line h3 { font-size: 1.1rem; font-weight: 650; }
+.award-line p, .award-line time { font-size: .94rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: .32rem; }
+.award-line .site-text-link { display: inline-flex; align-items: center; min-height: 44px; }
+:is(.award-line, .skill-label)[data-highlight=true] { border-inline-start: 4px solid var(--accent); background: var(--selected); }
+@media(max-width: 44rem) {
+  .awards-tools > div { margin: 0; }
+  .awards-tools input { flex: 1; min-width: 12rem; }
+  .award-line { grid-template-columns: 1fr auto; gap: .6rem; padding: 1rem .5rem; }
+  .award-line > div { grid-area: 2/1/3/-1; }
+  .profile-heading .profile-contact { gap: .4rem .9rem; }
+}
+
+/* 地图和行程 */
+.site-topic-travel .site-page-intro { margin-bottom: 1.15rem; }
+.map-toolbar,.map-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.map-toolbar { position: relative; margin-bottom: 1rem; }
+.map-toolbar > :last-child { margin-left: auto; }
+.year-picker summary { min-height: 44px; display: flex; align-items: center; gap: .45rem; cursor: pointer; color: var(--accent); font-size: .92rem; font-weight: 600; list-style: none; }
+.year-picker summary::-webkit-details-marker { display: none; }
+.travel-year-filter { position: absolute; right: 0; top: calc(100% + .32rem); z-index: 20; padding: .88rem; max-width: 23rem; width: 100%; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); box-shadow: var(--surface-shadow); }
+.travel-year-filter > svg { display: none; }
+.atlas-layout { display: grid; grid-template-columns: minmax(0,1.36fr) minmax(18rem,1fr); background: var(--surface); border: 1px solid var(--line); border-radius: var(--surface-radius); }
+.atlas-layout > div { align-self: center; padding: 1rem; }
+@media(min-width: 58.01rem) {
+  .site-topic-travel .site-page { padding-top: 2rem; }
+  .site-topic-travel .site-page-intro { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 1.5rem; margin-bottom: .95rem; }
+  .site-topic-travel .site-topic-label { grid-column: 1 / -1; }
+  .atlas-layout > div { width: 100%; max-width: clamp(31rem, 120svh - 25rem, 45rem); justify-self: center; }
+}
+.atlas-info { display: flex; flex-direction: column; justify-content: center; gap: 1.15rem; min-width: 0; padding: clamp(1rem,2vw,2rem); border-left: 1px solid var(--line); }
+.atlas-info .site-text-link { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; }
+.map-actions button { min-height: 44px; }
+.map-actions select { color: var(--ink); border-color: var(--line); background: var(--surface); }
+.trip-detail, .place-card { padding-block: 1rem; border-block: 1px solid var(--line); }
+.place-stamp { display: inline-grid; gap: .24rem; padding: .38rem .85rem; text-align: center; color: var(--topic-detail); border: 3px double currentColor; border-radius: .65rem; transform: rotate(-3deg); }
+.place-stamp h3 { display: flex; align-items: center; justify-content: center; gap: .32rem; font-weight: 700; }
+.place-stamp span { font: 600 .83rem/1.5 monospace; border-top: 1px dashed currentColor; padding-top: .18rem; }
+.featured-trip { padding-block: 1rem; border-block: 1px solid var(--line); }
+.featured-trip > span { display: inline-flex; gap: .5rem; align-items: center; color: var(--positive); font-weight: 650; font-size: .9rem; }
+.featured-trip h3 { font-size: clamp(1.4rem,2.2vw,1.9rem); font-weight: 700; margin: .6rem 0; }
+.featured-trip p { line-height: 1.7; color: var(--muted); margin-top: .5rem; }
+.featured-trip button { margin-top: 1rem; }
+.travel-total, .trip-history { padding-block: 1.2rem; }
+.travel-total h2, .trip-history > h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 1.2rem; }
+.trip-history > div { display: grid; gap: .8rem; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+.trip-history > div > div { margin: 0; color: var(--ink); background: var(--surface); border-color: var(--line); box-shadow: none; }
+.trip-history > div > div:hover, .trip-history > div > div:has([aria-pressed=true]) { border-color: var(--accent); }
+.trip-history h3 button { font-size: 1.06rem; }
+.trip-history h3 button svg { color: var(--positive); }
+@media(max-width: 58rem) {
+  .atlas-layout,.trip-history > div { grid-template-columns: minmax(0,1fr); }
+  .atlas-layout > div { padding: .65rem; }
+  .atlas-info { border-left: 0; border-top: 1px solid var(--line); gap: .8rem; }
+  .map-toolbar { gap: .32rem; margin-bottom: .75rem; }
+  .map-toolbar .filter-chip { padding-inline: .6rem; font-size: .85rem; }
+  .year-picker summary { font-size: .84rem; gap: .2rem; }
+  .site-topic-travel .site-page-intro { margin-bottom: .8rem; }
+  .featured-trip { padding-top: .85rem; }
+  .map-actions { justify-content: space-between; }
+  .map-actions select { max-width: 8rem; padding-inline: .4rem; }
+}
+@media(max-width: 23rem) {
+  .year-picker summary svg:first-child { display: none; }
+  .map-toolbar .filter-chip { padding-inline: .45rem; }
+  .journal-category-options button span + span { display: none; }
+}
+
+/* 日志筛选和阅读 */
+.journal-page { max-width: 65rem; }
+.journal-layout { display: block; padding-top: 0; }
+.journal-filters { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 1.4rem; padding: 0; background: transparent; box-shadow: none; border: none; }
+.journal-filters > .journal-filter-group:first-child { flex: 1; min-width: min(17rem,100%); }
+.journal-filter-group > :is(label,p) { position: absolute; height: 1px; width: 1px; clip-path: inset(50%); overflow: hidden; }
+.journal-search { background: var(--surface); }
+.journal-filter-options { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.journal-category-options, .selected-filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+.journal-category-options button { padding-inline: .62rem; }
+.journal-category-options button span + span { font-variant-numeric: tabular-nums; font-size: .84rem; }
+.journal-filter-toggle { display: flex; min-height: 44px; align-items: center; gap: .4rem; color: var(--accent); font-size: .92rem; border: none; }
+.journal-filters .journal-filter-options[data-expanded=false] { display: none; }
+.journal-filter-options[data-expanded=true] { width: 100%; justify-content: space-between; padding-block: .65rem; border-block: 1px solid var(--line); }
+.resume-reading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 1rem 0; padding-left: .85rem; background: var(--selected); color: var(--accent); font-size: .92rem; border-radius: .6rem; }
+.resume-reading button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
+.reader-header { margin-bottom: 1.25rem; padding-bottom: 1.25rem; }
+.reader-header h1 { font-size: clamp(1.85rem,4vw,3rem); }
+.reader-content .prose { font-size: clamp(1.0625rem,1.4vw,1.125rem); }
+.reader-content pre code.hljs { display: block; overflow: visible; padding: 0; background: none; }
+.reader-content pre:focus-visible { outline-offset: -3px; outline-color: #dbc4fb; }
+.reader-content .copy-action { color: #f1e9ff; font-size: .86rem; margin-left: auto; flex: none; }
+.reader-content .copy-action:hover { background: #403550; }
+.table-scroll { max-width: 100%; overflow-x: auto; }
+.reader-content .table-scroll table { min-width: max-content; }
+.reader-toc-mobile summary { overflow-wrap: anywhere; }
+@media(max-width: 53rem) {
+  .journal-filters > .journal-filter-group:nth-child(2) { order: 1; width: 100%; }
+  .journal-filter-options, .selected-filters, .journal-filters > .site-text-link { order: 2; }
+  .journal-category-options { gap: .25rem; }
+  .journal-category-options button { padding-inline: .48rem; gap: .35rem; }
+  .journal-filters { gap: .5rem; }
+  .journal-filters > .journal-filter-group:first-child { min-width: min(12rem,100%); }
+}
+@media(max-width: 45rem) {
+  .reader-excerpt { display: none; }
+  .reader-controls { margin-bottom: .75rem; }
+  .reader-meta { gap: .35rem .7rem; margin-top: .8rem; }
+  .reader-toc { margin-bottom: .65rem; }
+  .reader-category { margin-bottom: .4rem; }
+  .reader-page { padding-top: 1rem; }
+}
+
+/* 生活专题 */
+.stat-unit { background: var(--wash); border: none; border-radius: 12px; gap: .65rem; padding: .86rem; }
+.stat-unit > span { background: var(--surface); }
+.stat-unit > span svg { color: var(--topic-detail); }
+.fan-stats { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-top: 1.35rem; }
+.fan-stats .stat-unit { background: transparent; padding: 0; }
+.fan-stats .stat-unit > span { display: none; }
+.fan-stats .stat-unit > div { display: flex; align-items: baseline; gap: .4rem; }
+.fan-stats .stat-unit > div > div:first-child { color: var(--topic-detail); font-variant-numeric: tabular-nums; }
+.fan-intro { margin-block: 1.5rem; color: var(--muted); }
+.idol-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(19rem,100%),1fr)); }
+.idol-list article { display: flex; gap: 1rem; align-items: center; padding: 1.3rem; border: 1px solid var(--line); background: var(--surface); border-radius: var(--surface-radius); }
+.idol-list img { box-shadow: none; border: 0; }
+.idol-list h3 { font-size: 1.08rem; font-weight: 690; }
+.idol-list p { font-size: .9rem; color: var(--muted); margin-top: .22rem; }
+.concert-ticket, .collection-piece { position: relative; overflow: hidden; border-radius: 1rem; background: var(--surface); border: 1px solid var(--line); }
+.concert-ticket { border-left: 4px solid var(--topic-detail); }
+.concert-ticket > div > div:first-child { border-bottom: 1px dashed var(--line); padding-bottom: .9rem; }
+.concert-ticket > div > div:first-child > span:last-child { font-size: .9rem; font-variant-numeric: tabular-nums; color: var(--topic-detail); }
+.collection-art { aspect-ratio: 1.6; display: grid; place-items: center; background: var(--wash); color: var(--topic-detail); position: relative; }
+.collection-art svg { color: var(--topic-detail); }
+.collection-stamp { position: absolute; bottom: .6rem; left: .65rem; font-size: .82rem; border: 1px solid currentColor; padding: .12rem .45rem; border-radius: .35rem; transform: rotate(-5deg); }
+.site-topic-friends .site-page { max-width: 65rem; }
+.friend-exchange { border-top: 1px solid var(--line); padding-block: 2rem; }
+.private-card { display: flex; gap: 1rem; justify-content: space-between; align-items: center; flex-wrap: wrap; border-radius: 1rem; background: var(--wash); padding: 1.4rem; }
+:is(.profile-page,.site-topic-travel,.site-topic-fandom,.site-topic-friends) :is(.text-slate-400,.text-slate-500,.text-slate-600) { color: var(--muted); }
+:is(.profile-page,.site-topic-travel,.site-topic-fandom,.site-topic-friends) :is(.text-slate-900,.text-slate-800,.text-slate-700) { color: var(--ink); }
+:is(.profile-page,.site-topic-travel,.site-topic-fandom,.site-topic-friends) :is(.text-xs,.text-\[11px\],.text-\[10px\]) { font-size: .835rem; line-height: 1.55; }
+:is(.profile-page,.site-topic-travel,.site-topic-fandom,.site-topic-friends) .bg-white { background-color: var(--surface); }
+:is(.profile-page,.site-topic-travel,.site-topic-fandom,.site-topic-friends) .border-slate-200 { border-color: var(--line); }
+@media(max-width: 44rem) {
+  .fan-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .5rem; }
+  .fan-stats .stat-unit > div { display: block; }
+  .fan-stats .stat-unit > div > div:last-child { font-size: .81rem; }
+  .stat-unit > span { display: none; }
+  .stat-unit { padding: .65rem; }
+  .site-topic-fandom .site-page-intro { margin-bottom: 1rem; }
+  .site-back-to-top { right: .6rem; bottom: calc(.75rem + env(safe-area-inset-bottom,0px)); width: 44px; height: 44px; }
+  body:has(.site-topic-travel, #site-assistant-panel, input:focus, textarea:focus) .site-back-to-top { display: none; }
+}

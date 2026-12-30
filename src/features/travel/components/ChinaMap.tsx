@@ -6,6 +6,8 @@ import type { PlaceStatus } from '@/types';
 import { NEUTRAL_FILL, PLACE_STATUS_META } from '@/features/travel/meta';
 import { createMapProjection, type ChinaGeo } from '@/features/travel/utils/projection';
 import type { FootprintPoint, RouteSegment } from '@/features/travel/utils/footprint';
+import { useMapScale } from '../hooks/useMapScale';
+import { MapLabels } from './MapLabels';
 import { RouteLayer } from './RouteLayer';
 
 /** viewBox 尺寸：与容器 aspect 保持一致，避免 letterbox */
@@ -82,7 +84,10 @@ export const ChinaMap = ({
   const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   /** 双指缩放的起始快照：初始视野、两指初始距离、视野锚点坐标 */
   const pinchRef = useRef<{ v0: ViewBox; dist0: number; aX: number; aY: number } | null>(null);
-  const [view, setView] = useState<ViewBox>(INITIAL_VIEW);
+  // 行程内的缩放和拖动与总览独立，退出后恢复此前的视野。
+  const overview = useState<ViewBox>(INITIAL_VIEW);
+  const tripView = useState<ViewBox>(INITIAL_VIEW);
+  const [view, setView] = focusBbox ? tripView : overview;
   const [hover, setHover] = useState<{ name: string; label: string; x: number; y: number; note?: string } | null>(null);
 
   const projection = useMemo(() => createMapProjection(geo, VIEW_W, VIEW_H), [geo]);
@@ -131,7 +136,7 @@ export const ChinaMap = ({
 
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
-  }, []);
+  }, [setView]);
 
   /** 点击行程时把视野移到该行程的经纬度范围 */
   useEffect(() => {
@@ -152,7 +157,7 @@ export const ChinaMap = ({
       x: clamp(cx - w / 2, -EDGE, VIEW_W - w + EDGE),
       y: clamp(cy - h / 2, -EDGE, VIEW_H - h + EDGE),
     });
-  }, [focusBbox, projection]);
+  }, [setView, focusBbox, projection]);
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -239,7 +244,8 @@ export const ChinaMap = ({
 
   const zoomed = view.w < VIEW_W - 1;
   /** 放大后叠加元素要同步放大，才能保持屏幕尺寸恒定 */
-  const scale = view.w / VIEW_W;
+  const pixel = useMapScale(svgRef, view.w);
+  const scale = pixel * (selectedTripId ? 1 : 0.72);
 
   return (
     <div className="relative">
@@ -330,6 +336,7 @@ export const ChinaMap = ({
                 }
               >
                 <g transform={`scale(${scale})`}>
+                  <circle r={11} fill="transparent" />
                   {active && <circle r={radius + 6} className="fill-indigo-500/25" />}
                   {p.place.status === 'wishlist' ? (
                     <circle
@@ -350,14 +357,18 @@ export const ChinaMap = ({
             );
           })}
         </g>
+        {(selectedTripId || selectedId) && <MapLabels
+          points={selectedTripId ? points : points.filter(p => p.place.id === selectedId)}
+          selectedId={selectedId} project={projection.project} view={view} scale={pixel}
+        />}
       </svg>
 
       {/* 悬停提示：坐标换算到当前视图，缩放后依然跟随 */}
-      {hover && (
+      {hover && !selectedTripId && (
         <div
           className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[130%] whitespace-nowrap rounded-lg bg-slate-900/90 dark:bg-slate-800/95 text-white px-2.5 py-1.5 text-xs shadow-lg"
           style={{
-            left: `${((hover.x - view.x) / view.w) * 100}%`,
+            left: `clamp(6.5rem, ${((hover.x - view.x) / view.w) * 100}%, 100% - 6.5rem)`,
             top: `${((hover.y - view.y) / view.h) * 100}%`,
           }}
         >

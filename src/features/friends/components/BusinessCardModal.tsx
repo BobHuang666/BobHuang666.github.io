@@ -161,10 +161,12 @@ export const BusinessCardModal = ({ open, onClose }: { open: boolean; onClose: (
     if (content) setCard(buildCardSvg(content));
   };
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!card) return;
     const name = values.name?.[lang] ?? data?.fields.name?.value ?? '名片';
-    downloadSvgAsPng(card.svg, card.width, card.height, `名片-${name}.png`);
+    setError('');
+    try { await downloadSvgAsPng(card.svg, card.width, card.height, `名片-${name}.png`); }
+    catch { setError('图片生成失败，请截图保存预览，或返回编辑后重试。'); }
   };
 
   const handleReset = () => {
@@ -324,6 +326,7 @@ export const BusinessCardModal = ({ open, onClose }: { open: boolean; onClose: (
                         </label>
                         {multiline ? (
                           <textarea
+                            aria-label={fieldLabel}
                             value={fieldValue}
                             disabled={!on}
                             onChange={(e) => updateValue(key, lang, e.target.value)}
@@ -333,6 +336,7 @@ export const BusinessCardModal = ({ open, onClose }: { open: boolean; onClose: (
                         ) : (
                           <input
                             type="text"
+                            aria-label={fieldLabel}
                             value={fieldValue}
                             disabled={!on}
                             onChange={(e) => updateValue(key, lang, e.target.value)}
@@ -346,7 +350,9 @@ export const BusinessCardModal = ({ open, onClose }: { open: boolean; onClose: (
                 })}
               </div>
             </div>
-            <button onClick={handleGenerate} className="btn-primary w-full">
+            <p className="text-sm" role="status">将显示 {selected.size} 项信息，请在保存前核对预览。</p>
+            <button type="button" onClick={handleReset} className="site-text-link">{t.reset}</button>
+            <button disabled={!selected.size} onClick={handleGenerate} className="btn-primary w-full">
               {t.generate}
             </button>
           </div>
@@ -358,6 +364,7 @@ export const BusinessCardModal = ({ open, onClose }: { open: boolean; onClose: (
               <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{t.previewTitle}</p>
               <LangToggle lang={lang} onChange={switchLang} />
             </div>
+            {error && <p role="alert" className="text-[var(--danger)]">{error}</p>}
             <div className="card-preview mx-auto max-w-xs rounded-2xl overflow-hidden shadow-lg">
               <div dangerouslySetInnerHTML={{ __html: card.svg }} />
             </div>
@@ -367,7 +374,7 @@ export const BusinessCardModal = ({ open, onClose }: { open: boolean; onClose: (
                 {t.download}
               </button>
               <button
-                onClick={() => setStep('select')}
+                onClick={() => { setError(''); setStep('select'); }}
                 className="flex-1 inline-flex items-center justify-center px-5 py-2.5 rounded-lg font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
               >
                 {t.back}

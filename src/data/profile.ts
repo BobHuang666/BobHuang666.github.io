@@ -56,6 +56,7 @@ export const experiences: Experience[] = [
   },
   {
     time: '2025.07 - 2025.10',
+    projectId: 'aicv-resume',
     org: '智悦云创科技有限公司',
     role: 'AI 应用工程师（前端）实习生',
     description:
@@ -128,6 +129,7 @@ export const practiceExperiences: Experience[] = [
 // 学生工作
 export const studentWork: Experience[] = [
   {
+    id: 'programming-club-president',
     time: '2025.09 - 2026.08',
     org: 'BNUZH 程序设计竞赛社',
     role: '社长',

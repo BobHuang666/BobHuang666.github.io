@@ -1,7 +1,9 @@
 /** profile 各 Tab 共用的展示原子 */
+import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Experience } from '@/types';
+import { awards, awardPath } from '@/data/awards';
 
 
 export const SectionHeading = ({ icon: Icon, title }: { icon: LucideIcon; title: string }) => (
@@ -43,37 +45,21 @@ export const TimelineCard = ({
   accent?: 'indigo' | 'green' | 'amber';
   bullets?: boolean;
 }) => {
-  const color =
-    accent === 'green'
-      ? 'border-l-green-500 bg-green-50/50 dark:bg-green-950/20'
-      : accent === 'amber'
-        ? 'border-l-amber-500 bg-amber-50/50 dark:bg-amber-950/20'
-        : 'border-l-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20';
-  return (
-    <div className={`pl-5 pr-4 py-4 border-l-4 ${color} rounded-r-lg`}>
-      <div className="flex flex-wrap items-baseline gap-x-3 mb-1">
-        <h3 className="font-semibold text-slate-900 dark:text-slate-100">{item.role}</h3>
-        <span className="text-xs text-slate-500 dark:text-slate-400">@ {item.org}</span>
-      </div>
-      <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">{item.time}</p>
-      {item.description && (
-        bullets ? (
-          <ul className="space-y-1.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            {item.description.split('\n').filter(Boolean).map((line, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <span className="mt-2 w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" />
-                <span className="flex-1">{line}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
-            {item.description}
-          </p>
-        )
-      )}
-    </div>
-  );
+  const lines = item.description?.split('\n').filter(Boolean) ?? [];
+  const related = item.id ? awards.filter((award) => award.experienceId === item.id) : [];
+  return <article className="timeline-entry" data-accent={accent} id={item.id && 'role-' + item.id} tabIndex={item.id ? -1 : undefined}>
+    <h3>{item.role}</h3>
+    <p className="timeline-meta">{item.org && item.org + ' · '}{item.time}</p>
+    {lines[0] && <p>{lines[0]}</p>}
+    {lines.length > 1 && <details open={!bullets}>
+      <summary>经历详情</summary>
+      {lines.slice(1).map(line => <p key={line}>{line}</p>)}
+    </details>}
+    {item.projectId && <Link className="site-text-link" to={'/projects/' + item.projectId}>AiCV 简历王项目复盘 →</Link>}
+    {related.map((award) => (
+      <Link key={award.id} className="site-text-link" to={awardPath(award.id)}>{award.title}获奖记录 →</Link>
+    ))}
+  </article>;
 };
 
 /** Tab 内的「列表 / 雷达图」「卡片 / 时间线」视图切换器 */

@@ -46,12 +46,12 @@ const Avatar = ({
         />
       )}
       <img
-        src={src}
+        src={src || fallbackSvg(initials)}
         alt={name}
         onError={(e) => {
           (e.target as HTMLImageElement).src = fallbackSvg(initials || name.slice(0, 2));
         }}
-        className={`relative ${s.img} rounded-full object-cover ${showRing ? 'ring-4 ring-white/70 shadow-2xl' : 'border-4 border-white dark:border-slate-800 shadow-lg'} transition-transform duration-300 hover:scale-105`}
+        className={`relative ${s.img} rounded-full object-cover ${showRing ? 'ring-4 ring-white/70 shadow-2xl' : 'border-4 border-white dark:border-slate-800 shadow-lg'}`}
         loading="eager"
         decoding="async"
       />

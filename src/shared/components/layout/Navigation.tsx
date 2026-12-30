@@ -16,6 +16,7 @@ const Navigation = ({ children }: { children: React.ReactNode }) => {
   const mobileButton = useRef<HTMLButtonElement>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
   const atProjects = location.pathname === '/' && new URLSearchParams(location.search).get('section') === 'projects';
+  const [inHero, setInHero] = useState(true);
   const [projectsVisible, setProjectsVisible] = useState(false);
   useEffect(() => {
     if (location.pathname !== '/') return;
@@ -25,7 +26,10 @@ const Navigation = ({ children }: { children: React.ReactNode }) => {
       rootMargin: '-90px 0px -110px 0px',
     });
     observer.observe(projects);
-    return () => observer.disconnect();
+    const hero = document.querySelector('.home-district');
+    const scene = new IntersectionObserver(([entry]) => setInHero(entry.isIntersecting), { rootMargin: '-66px 0px 0px' });
+    if (hero) scene.observe(hero);
+    return () => { observer.disconnect(); scene.disconnect(); };
   }, [location.pathname]);
 
   const projectsActive = (location.pathname === '/' && projectsVisible) || location.pathname.startsWith('/projects/');
@@ -96,7 +100,7 @@ const Navigation = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <header className="site-header" data-scene={location.pathname === '/' ? 'home' : undefined}>
+    <header className="site-header" data-scene={location.pathname === '/' && inHero ? 'home' : undefined}>
       <div className="site-container site-header-inner">
         <Link to="/" className="site-brand" aria-label={profile.name}>
           <span className="brand-mark" aria-hidden="true"><Orbit size={18} /></span>
@@ -113,6 +117,7 @@ const Navigation = ({ children }: { children: React.ReactNode }) => {
                 </Link>
               ) : (
                 <NavLink key={id} to={to} className="site-nav-link" end={id === 'home'} aria-current={id === 'home' && projectsActive ? false : 'page'}
+                  data-active={id === 'profile' && location.pathname.startsWith('/research/')}
                   onClick={handleLink}>
                   {labelContent}
                 </NavLink>

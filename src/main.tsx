@@ -5,6 +5,8 @@ import { registerSW } from 'virtual:pwa-register'
 import App from './app/App.tsx'
 import './index.css'
 import './site.css'
+import './sections.css'
+import './identity.css'
 import { initAnalytics, logWebVitals } from './utils/analytics'
 
 window.addEventListener('vite:preloadError', (event) => {
@@ -44,4 +46,3 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
-

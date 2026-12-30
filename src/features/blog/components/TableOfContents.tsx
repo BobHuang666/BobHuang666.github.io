@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { uiText } from '@/data/uiText';
-import { scrollToId } from '@/utils/scroll';
+import { jumpToHeading } from '@/utils/scroll';
 
 const TableOfContents = ({ articleId }: { articleId: string }) => {
   const [headings, setHeadings] = useState<HTMLElement[]>([]);
@@ -44,12 +44,7 @@ const TableOfContents = ({ articleId }: { articleId: string }) => {
           <button
             type="button"
             aria-current={activeId === heading.id ? 'location' : undefined}
-            onClick={(event) => {
-              event.currentTarget.closest('details')?.removeAttribute('open');
-              heading.tabIndex = -1;
-              heading.focus({ preventScroll: true });
-              scrollToId(heading.id);
-            }}
+            onClick={event => jumpToHeading(event.currentTarget, heading.id)}
           >
             {heading.textContent}
           </button>
@@ -65,7 +60,7 @@ const TableOfContents = ({ articleId }: { articleId: string }) => {
         {links}
       </nav>
       <details className="reader-toc-mobile">
-        <summary>{uiText.common.toc}<ChevronDown size={16} aria-hidden="true" /></summary>
+        <summary>{headings.find(heading => heading.id === activeId)?.textContent || uiText.common.toc}<ChevronDown size={16} aria-hidden="true" /></summary>
         <nav aria-label={uiText.common.toc}>{links}</nav>
       </details>
     </aside>

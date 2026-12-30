@@ -6,3 +6,16 @@ export function scrollToId(id: string) {
     block: 'start',
   });
 }
+
+/** 先收起移动目录，再定位标题，使键盘可以从正文继续浏览。 */
+export function jumpToHeading(trigger: HTMLElement, id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  trigger.closest('details')?.removeAttribute('open');
+  const heading = target.matches('h1,h2,h3,h4') ? target : target.querySelector('h2');
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+  scrollToId(id);
+}

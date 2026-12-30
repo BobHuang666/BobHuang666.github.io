@@ -1,7 +1,10 @@
+import { useReadingPosition } from './useReadingPosition';
 /** 文章阅读页：正文、目录、进度、评论和相关阅读。 */
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { ChevronLeft, ScanLine } from 'lucide-react';
+import { DetailBackLink } from '@/shared/components/ui/DetailBackLink';
+import { useRestoringPosition } from '@/hooks/usePageMemory';
+import { ScanLine } from 'lucide-react';
 import { uiText } from '@/data/uiText';
 import { getPost, getRelatedPosts } from '@/data/blog';
 import MarkdownRenderer from './components/MarkdownRenderer';
@@ -14,6 +17,8 @@ const BlogDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const post = id ? getPost(id) : undefined;
   const { state } = useLocation();
+  const restoring = useRestoringPosition();
+  const progress = useReadingPosition(post?.id, restoring ? undefined : state?.resume);
   const [focused, setFocused] = useState(false);
   const journalSearch = typeof state?.journalSearch === 'string' ? state.journalSearch : '';
   const journal = { pathname: '/blog', search: journalSearch ? `?${journalSearch}` : '' };
@@ -38,20 +43,18 @@ const BlogDetailPage = () => {
 
   return (
     <div className="site-container site-page reader-page" data-focus={focused}>
-      <ReadingProgress />
+      <ReadingProgress bar={progress} />
       <article className="reader">
-        <header className="reader-header">
+        <header className="reader-header" data-category={post.category}>
           <div className="reader-controls">
-            <Link to={journal} className="site-text-link reader-back">
-              <ChevronLeft size={16} aria-hidden="true" />
-              {uiText.common.backToList}
-            </Link>
+            <DetailBackLink to={journal} label={uiText.common.backToList} />
             <button type="button" className="reader-focus" aria-pressed={focused} onClick={() => setFocused(!focused)}>
               <ScanLine size={16} aria-hidden="true" />{focused ? uiText.blog.leaveFocus : uiText.blog.focusReading}
             </button>
           </div>
           <p className="reader-category">{post.category}</p>
           <h1 className="page-title">{post.title}</h1>
+          {post.id === '江南行' && <span className="tag-chip">示例游记</span>}
           {post.excerpt && <p className="reader-excerpt">{post.excerpt}</p>}
           <div className="reader-meta">
             <span>{post.author}</span>
@@ -78,7 +81,7 @@ const BlogDetailPage = () => {
               <h2>{uiText.blog.related}</h2>
               <ul>
                 {related.map((item) => (
-                  <li key={item.id}><Link to={`/blog/${item.id}`} state={state}>{item.title}</Link></li>
+                  <li key={item.id}><Link to={`/blog/${item.id}`} state={{ journalSearch }}>{item.title}</Link></li>
                 ))}
               </ul>
             </section>

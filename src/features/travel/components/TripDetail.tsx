@@ -23,22 +23,22 @@ export const TripDetail = ({ trip, segments, onClose }: Props) => {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm"
+      className="trip-detail"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
             <Luggage className="h-4 w-4 shrink-0 text-indigo-500" />
-            <span className="truncate">{trip.title}</span>
+            <span>{trip.title}</span>
           </h3>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {trip.dateRange[0]} 至 {trip.dateRange[1]} · {km.toLocaleString()} 公里 · {legs.length} 段
+            {trip.dateRange[0]} 至 {trip.dateRange[1]}{legs.length === trip.legs.length && ` · ${km.toLocaleString()} 公里 · ${legs.length} 段`}
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+          className="grid place-items-center h-11 w-11 -mt-2 -mr-2 shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
           aria-label={uiText.travel.closeTrip}
         >
           <X className="h-4 w-4" />

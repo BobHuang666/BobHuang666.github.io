@@ -47,6 +47,7 @@ export interface Collection {
   id: string;
   name: string;
   idol: string;
+  draft?: boolean;
   category: CollectionCategory;
   date?: string;
   rarity: Rarity;
@@ -149,12 +150,12 @@ export const concerts: Concert[] = [
     tone: 'cardAmber',
   },
   {
-    id: 'c-chromosome-hk-2026',
+    id: 'c-chromosome-hk-2025',
     idol: '张艺兴 / EXO-SC / 王子浩LE\'V / R.E.D / NouerA / CHROMOSOME SEEDS',
     tour: 'CHROMOSOME UNIVERSE NEW YEAR COUNTDOWN SHOW 染色體家族跨年夜',
     city: '香港',
     venue: '西九文化区',
-    date: '2026-01-01',
+    date: '2025-12-31',
     tone: 'indigoViolet',
   },
   {
@@ -177,12 +178,12 @@ export const concerts: Concert[] = [
     tone: 'cardAmber',
   },
   {
-    id: 'c-chromosome-mo-2025',
+    id: 'c-chromosome-mo-2024',
     idol: '张艺兴 / 王子浩LE\'V / R.E.D / NouerA / CHROMOSOME SEEDS',
     tour: 'CHROMOSOME UNIVERSE NEW YEAR COUNTDOWN SHOW 染色體家族跨年夜',
     city: '澳门',
     venue: '美狮美高梅',
-    date: '2025-01-01',
+    date: '2024-12-31',
     highlight: 'Keep on going higher!',
     tone: 'indigoViolet',
   },
@@ -357,7 +358,7 @@ export const checkIns: CheckIn[] = [
 ];
 
 // rarity 越高，卡片光效越华丽
-export const collections: Collection[] = [
+const collectionCatalog: Collection[] = [
   {
     id: 'm-1',
     name: '小羊蹄 应援棒',
@@ -370,6 +371,7 @@ export const collections: Collection[] = [
   {
     id: 'm-2',
     name: '官方应援棒',
+    draft: true,
     idol: '主推一号',
     category: 'lightstick',
     date: '2023',
@@ -379,6 +381,7 @@ export const collections: Collection[] = [
   {
     id: 'm-3',
     name: '小卡（限定版）',
+    draft: true,
     idol: '主推二号',
     category: 'photocard',
     date: '2024',
@@ -388,6 +391,7 @@ export const collections: Collection[] = [
   {
     id: 'm-4',
     name: '正规一辑',
+    draft: true,
     idol: '主推一号',
     category: 'album',
     date: '2022',
@@ -397,6 +401,7 @@ export const collections: Collection[] = [
   {
     id: 'm-5',
     name: '巡演纪念票根',
+    draft: true,
     idol: '主推二号',
     category: 'ticket',
     date: '2023',
@@ -406,6 +411,7 @@ export const collections: Collection[] = [
   {
     id: 'm-6',
     name: '官方周边套组',
+    draft: true,
     idol: '主推一号',
     category: 'goods',
     date: '2024',
@@ -420,3 +426,6 @@ export const lessons: string[] = [
   '保持热爱 —— 把热爱具体化成可量化的行动',
   '专业 ≠ 套路 —— 真诚永远是最稀缺的能力',
 ];
+
+// 草稿保留在数据层，统计、助手和公开页面只引用已确认条目。
+export const collections = collectionCatalog.filter(item => !item.draft);

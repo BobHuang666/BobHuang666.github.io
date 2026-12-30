@@ -27,6 +27,8 @@ const MouseParticles = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    const hero = document.querySelector<HTMLElement>('.home-district');
+    if (!hero) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -94,12 +96,12 @@ const MouseParticles = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     };
 
-    window.addEventListener('pointermove', onMove, { passive: true });
+    hero.addEventListener('pointermove', onMove, { passive: true });
     reducedMotion.addEventListener('change', clearTrail);
 
     return () => {
       clearTrail();
-      window.removeEventListener('pointermove', onMove);
+      hero.removeEventListener('pointermove', onMove);
       reducedMotion.removeEventListener('change', clearTrail);
     };
   }, []);

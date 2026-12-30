@@ -13,14 +13,14 @@ interface StatPillProps {
 
 export const StatPill = ({ icon: Icon, value, label, textClass, gradientClass }: StatPillProps) => (
   <div
-    className={`rounded-2xl border border-white/60 dark:border-slate-800 bg-gradient-to-br ${gradientClass} p-3.5 flex items-center gap-3`}
+    className={`stat-unit rounded-2xl border border-white/60 dark:border-slate-800 bg-gradient-to-br ${gradientClass} p-3.5 flex items-center gap-3`}
   >
     <span className="shrink-0 grid place-items-center w-9 h-9 rounded-xl bg-white/70 dark:bg-slate-900/60">
       <Icon className={`h-5 w-5 ${textClass}`} />
     </span>
     <div className="min-w-0">
       <div className="text-xl font-bold text-slate-900 dark:text-slate-100 leading-none">{value}</div>
-      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">{label}</div>
+      <div className="text-sm text-[var(--muted)] mt-1">{label}</div>
     </div>
   </div>
 );

@@ -16,7 +16,10 @@ export const travelPlaces: TravelPlace[] = [
     id: 'chaozhou',
     name: '潮州市',
     status: 'lived',
-    visits: [{ date: '2004.01.01', note: '出生' }],
+    visits: [
+      { date: '2004.01.01', note: '出生' },
+      { date: '2026.12.23', note: '从庐山返程，抵达潮汕站' },
+    ],
   },
   {
     id: 'shantou',
@@ -113,7 +116,28 @@ export const travelPlaces: TravelPlace[] = [
     id: 'ganzhou',
     name: '赣州市',
     status: 'visited',
-    visits: [{ date: '2025.07.06', note: '中央革命根据地历史博物馆、中华苏维埃共和国临时中央政府旧址、长征第一山、长征渡口、吃水不忘挖井人、洪都大拇指奶茶厂' }],
+    visits: [
+      { date: '2025.07.06', note: '中央革命根据地历史博物馆、中华苏维埃共和国临时中央政府旧址、长征第一山、长征渡口、吃水不忘挖井人、洪都大拇指奶茶厂' },
+      { date: '2026.12.23', note: '赣州西站换乘' },
+    ],
+  },
+  {
+    id: 'nanchang',
+    name: '南昌市',
+    status: 'visited',
+    visits: [{
+      date: '2026.12.17',
+      note: 'ICPC 南昌站（江西师范大学瑶湖校区瑶湖体育馆）、八一广场、江西省美术馆、江西省博物馆、滕王阁、万寿宫历史文化街区、瑶湖郊野森林公园',
+    }],
+  },
+  {
+    id: 'jiujiang',
+    name: '九江市',
+    status: 'visited',
+    visits: [{
+      date: '2026.12.21',
+      note: '鄱阳湖吴城候鸟小镇（狮子山、大湖池、常湖池、朱市湖、望湖亭、鄱阳湖国际湿地候鸟馆）、庐山（含鄱口、如琴湖、美庐别墅、花径、仙人洞、锦绣谷、小天池、芦林湖）',
+    }],
   },
   {
     id: 'chongqing',
@@ -287,6 +311,19 @@ export const worldPlaces: TravelPlace[] = [
 /** 出行记录：一次出行 = 若干段路径，每段标注交通方式 */
 export const travelTrips: TravelTrip[] = [
   {
+    id: 'trip-nanchang-2026',
+    title: 'ICPC 南昌站 · 吴城与庐山',
+    dateRange: ['2026.12.17', '2026.12.23'],
+    tone: 'cardIndigo',
+    scope: 'china',
+    legs: [
+      { id: 'nc1', from: 'zhuhai', to: 'nanchang', date: '2026.12.17', transport: 'plane', note: '八一广场、滕王阁、万寿宫，江西师范大学瑶湖校区（ICPC 南昌站）' },
+      { id: 'nc2', from: 'nanchang', to: 'jiujiang', date: '2026.12.21', transport: 'bus', note: '吴城观鸟，随后上庐山。含鄱口、如琴湖、锦绣谷、芦林湖' },
+      { id: 'nc3', from: 'jiujiang', to: 'ganzhou', date: '2026.12.23', transport: 'train', note: '庐山站出发，赣州西站换乘' },
+      { id: 'nc4', from: 'ganzhou', to: 'chaozhou', date: '2026.12.23', transport: 'train', note: '抵达潮汕站' },
+    ],
+  },
+  {
     id: 'trip-changjiang-2024',
     title: '长江行',
     dateRange: ['2024.07.04', '2024.07.19'],
@@ -318,7 +355,7 @@ export const travelTrips: TravelTrip[] = [
   },
   {
     id: 'trip-chongqing-2026',
-    title: '重庆CCPC',
+    title: '重庆 · CCPC 区域赛',
     dateRange: ['2025.11.27', '2025.11.30'],
     tone: 'cardSky',
     scope: 'china',
@@ -329,7 +366,7 @@ export const travelTrips: TravelTrip[] = [
   },
   {
     id: 'trip-nanjing-2026',
-    title: '南京ICPC',
+    title: '南京 · ICPC 区域赛',
     dateRange: ['2026.11.06', '2026.11.11'],
     tone: 'cardSky',
     scope: 'china',

@@ -1,7 +1,8 @@
 /** 友人帐页：友链列表、申请方式与加密名片入口 */
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Heart, Mail, Link2, Copy, Check, Github } from 'lucide-react';
+import { PageIntro } from '@/shared/components/layout/PageIntro';
+import { CopyButton } from '@/shared/components/ui/CopyButton';
+import { Heart, Mail, Link2, ArrowUpRight, Github } from 'lucide-react';
 import { uiText } from '@/data/uiText';
 import { friends, myLinkCard } from '@/data/friends';
 import { profile } from '@/data/profile';
@@ -10,7 +11,6 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { BusinessCardModal } from './components/BusinessCardModal';
 
 const FriendsPage = () => {
-  const [copied, setCopied] = useState(false);
   const [showCard, setShowCard] = useState(false);
   usePageMeta(uiText.friends.heading, uiText.friends.desc);
 
@@ -19,14 +19,6 @@ const FriendsPage = () => {
 简介：${myLinkCard.description}
 头像链接：${new URL(myLinkCard.avatar, myLinkCard.url).toString()}`;
 
-  const copyCard = async () => {
-    try {
-      await navigator.clipboard.writeText(myCardText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch { /* ignore */ }
-  };
-
   const mailto = profile.email
     ? `mailto:${profile.email}?subject=${encodeURIComponent(uiText.friends.requestSubject)}&body=${encodeURIComponent(uiText.friends.requestBody)}`
     : undefined;
@@ -34,38 +26,19 @@ const FriendsPage = () => {
   return (
     <div className="min-h-screen site-topic-friends">
       <div className="site-container site-page">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="site-page-intro"
-        >
-          <div className="flex items-center gap-2 mb-3 text-sm site-topic-label">
-            <Link2 className="h-4 w-4" />
-            {uiText.friends.subtitle}
-          </div>
-          <h1 className="page-title mb-3">
-            {uiText.friends.heading}
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
-            {uiText.friends.desc}
-          </p>
-        </motion.div>
+        <PageIntro scene="friends" label={<><Link2 size={16} />{uiText.friends.subtitle}</>} title={uiText.friends.heading} subtitle={uiText.friends.desc} />
 
         {/* 友链列表 */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
           {friends.map((f, i) => (
-            <motion.a
+            <a
               key={f.url + i}
               href={f.url}
               target="_blank"
               rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: i * 0.04 }}
               className="group flex items-center gap-3 p-4 card-base transition-colors"
             >
-              <div className="w-11 h-11 shrink-0 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white font-bold text-base shadow">
+              <div className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-white font-bold text-base shadow">
                 {f.avatar ? (
                   <img src={f.avatar} alt="" width={44} height={44} loading="lazy" className="w-full h-full rounded-full object-cover" />
                 ) : (
@@ -73,44 +46,21 @@ const FriendsPage = () => {
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                <div className="font-semibold text-slate-900 dark:text-slate-100 break-words group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                   {f.name}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <div className="text-sm text-[var(--muted)]">
                   {f.description}
                 </div>
               </div>
-            </motion.a>
+              <ArrowUpRight size={18} />
+            </a>
           ))}
         </div>
 
-        {/* 生成专属名片 */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-pink-50 to-indigo-50 dark:from-pink-950/30 dark:to-indigo-950/30 p-6"
-        >
-          <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">
-              {uiText.friends.card.entryTitle}
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              {uiText.friends.card.entryDesc}
-            </p>
-          </div>
-          <button onClick={() => setShowCard(true)} className="btn-primary shrink-0">
-            {uiText.friends.card.button}
-          </button>
-        </motion.div>
-
         {/* 申请友链 */}
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/40 dark:to-purple-950/40 p-6 md:p-8"
+        <section
+          className="friend-exchange"
         >
           <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900 dark:text-slate-100 mb-3">
             <Heart className="h-5 w-5 text-rose-500" />
@@ -127,13 +77,7 @@ const FriendsPage = () => {
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {uiText.friends.myCard}
                 </h3>
-                <button
-                  onClick={copyCard}
-                  className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-200 dark:hover:bg-indigo-900/60 transition-colors"
-                >
-                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                  {copied ? uiText.friends.copied : uiText.friends.copy}
-                </button>
+                <CopyButton text={myCardText} label={uiText.friends.copy} />
               </div>
               <pre className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-all font-mono">{myCardText}</pre>
             </div>
@@ -167,10 +111,29 @@ const FriendsPage = () => {
               </div>
             </div>
           </div>
-        </motion.section>
+        </section>
 
-        <div className="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <RelatedLink to="/blog" emoji="📝" title={uiText.related.blog.title} desc={uiText.related.blog.desc} />
+        {/* 生成专属名片 */}
+        <div
+          className="private-card"
+        >
+          <div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">
+              {uiText.friends.card.entryTitle}
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              {uiText.friends.card.entryDesc}
+            </p>
+          </div>
+          <button onClick={() => setShowCard(true)} className="btn-outline shrink-0">
+            {uiText.friends.card.button}
+          </button>
+        </div>
+
+
+
+        <div className="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 gap-3">
+          <RelatedLink to="/blog" title={uiText.related.blog.title} desc={uiText.related.blog.desc} />
         </div>
       </div>
 

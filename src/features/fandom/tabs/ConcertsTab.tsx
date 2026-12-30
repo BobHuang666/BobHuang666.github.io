@@ -1,7 +1,8 @@
+import { GroupHeading } from '@/shared/components/ui/GroupHeading';
 /** 「演唱会」Tab：即将赴约倒计时 + 历史票根 */
 import { uiText } from '@/data/uiText';
 import { motion } from 'framer-motion';
-import { Calendar, Clock, MapPin, Music, Quote, Ticket } from 'lucide-react';
+import { Calendar, MapPin, Music, Quote, Ticket } from 'lucide-react';
 import { concerts, type Concert } from '@/data/fandom';
 import { gradient } from '@/utils/gradients';
 import { fmtDate, daysUntil, isUpcoming, parseLocalDate } from '@/features/fandom/format';
@@ -24,15 +25,8 @@ const groupByYear = (items: { date: string }[]) => {
 };
 
 /** 单张演唱会卡片（已结束） */
-const ConcertCard = ({ c, idx }: { c: Concert; idx: number }) => (
-  <motion.article
-    initial={{ opacity: 0, y: 12 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
-    transition={{ duration: 0.4, delay: idx * 0.05 }}
-    className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-shadow"
-  >
-    <div className={`h-1.5 w-full bg-gradient-to-r ${gradient(c.tone)}`} />
+const ConcertCard = ({ c }: { c: Concert }) => (
+  <article className="concert-ticket">
     <div className="p-5">
       <div className="flex items-center justify-between gap-2 mb-3">
         {/* 艺人：中性浅底胶囊 + 渐变小圆点 */}
@@ -40,7 +34,7 @@ const ConcertCard = ({ c, idx }: { c: Concert; idx: number }) => (
           <Music className="h-3 w-3 text-slate-400" />
           {c.idol}
         </span>
-        <span className="inline-flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
+        <span className="inline-flex items-center gap-1 text-xs text-[var(--muted)]">
           <Calendar className="h-3.5 w-3.5" />{fmtDate(c.date)}
         </span>
       </div>
@@ -61,7 +55,7 @@ const ConcertCard = ({ c, idx }: { c: Concert; idx: number }) => (
         </p>
       )}
     </div>
-  </motion.article>
+  </article>
 );
 
 /** 演唱会日历：待赴约（渐变卡 + 倒计时）置顶 + 按年份分组的「票根」卡片网格 */
@@ -80,11 +74,7 @@ export const ConcertsTab = () => {
       {/* 待赴约：整卡渐变填充 + 大号倒计时，与历史票根的浅色卡片形成对比 */}
       {upcoming.length > 0 && (
         <section>
-          <div className="flex items-end gap-3 mb-5">
-            <Clock className="h-7 w-7 text-rose-500 pb-1" />
-            <span className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">{uiText.fandom.upcoming}</span>
-            <span className="pb-1 text-sm text-slate-400 dark:text-slate-500">{upcoming.length} 场</span>
-          </div>
+          <GroupHeading title={uiText.fandom.upcoming} count={upcoming.length} unit="场" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {upcoming.map((c, idx) => {
               const days = daysUntil(c.date);
@@ -137,13 +127,10 @@ export const ConcertsTab = () => {
       {/* 其余：按年份分组倒序 */}
       {groupByYear(past).map(([year, list]) => (
         <section key={year}>
-          <div className="flex items-end gap-3 mb-5">
-            <span className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">{year}</span>
-            <span className="pb-1 text-sm text-slate-400 dark:text-slate-500">{list.length} 场</span>
-          </div>
+          <GroupHeading title={year} count={list.length} unit="场" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {list.map((c, idx) => (
-              <ConcertCard key={c.id} c={c} idx={idx} />
+            {list.map((c) => (
+              <ConcertCard key={c.id} c={c} />
             ))}
           </div>
         </section>

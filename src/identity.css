@@ -1,0 +1,339 @@
+/* 主城与各栏目共享夜空。正文使用全站明暗主题。 */
+:root {
+  --panel-gap: clamp(.8rem, 1.45vw, 1.25rem);
+  --panel-pad: clamp(1rem, 2vw, 1.65rem);
+  --item-title: clamp(1.075rem, 1.45vw, 1.27rem);
+  --item-meta: .875rem;
+  --warm: #85500b;
+  --warm-bg: #fbf0db;
+}
+.dark { --warm: #ffce8f; --warm-bg: #412f28; }
+:where(a,button,summary) { touch-action: manipulation; }
+:where(a,button,summary,input,select):focus-visible { scroll-margin-block: calc(var(--header-height) + .8rem); }
+dialog, .search-dialog-results { overscroll-behavior: contain; }
+.site-page:has(> .sky-band) { padding-top: 0; }
+.sky-band {
+  position: relative;
+  isolation: isolate;
+  --ink: #faf6ff;
+  --muted: #ded4ef;
+  --accent: #e5d3ff;
+  --topic-detail: #ffdb9d;
+  --focus: #fff2d3;
+  color: var(--ink);
+  padding-block: clamp(2.1rem, 3.2vw, 3rem);
+}
+.sky-band::before {
+  position: absolute; inset: 0; content: ""; z-index: -2;
+  background: radial-gradient(ellipse 37% 114% at 65% 80%, #382457, transparent 91%), #1b1427;
+  box-shadow: 0 0 0 100vmax #1b1427;
+  clip-path: inset(0 -100vmax);
+}
+.orbit-scene {
+  position: absolute; height: 100%; width: min(50%, 38rem); right: 0;
+  top: 0; pointer-events: none; z-index: -1;
+}
+.sky-band .site-topic-label, .sky-band .profile-zone { color: #ffda9d; gap: .5rem; }
+.sky-band .page-title { letter-spacing: -.028em; line-height: 1.22; }
+.sky-band > p { max-width: 55%; }
+.site-topic-travel .sky-band { padding-block: 1.4rem; }
+.site-topic-travel .orbit-scene { width: 36%; }
+.site-topic-travel .sky-band > p { max-width: none; }
+.sky-band .profile-contact > div, .sky-band .profile-contact svg { color: var(--muted); }
+.profile-page .sky-band .profile-heading img { box-shadow: 0 0 0 4px #211635, 0 0 0 5px #d3a570ad; }
+.profile-page .profile-contact { max-width: 38rem; }
+.sky-band .fan-stats .stat-unit > div > div:last-child { color: var(--muted); }
+.sky-band .fan-stats .stat-unit > div > div:first-child { font-size: 1.5rem; }
+.sky-band .fan-stats { margin-top: 1rem; }
+.site-page > .sky-band:has(+ .topic-tab-strip) { margin-bottom: .75rem; }
+.site-page > .sky-band + .topic-tab-strip { border-top: none; }
+.home-district::before {
+  content: ""; pointer-events: none; position: absolute; inset: 0; z-index: -1;
+  background-image: radial-gradient(1.6px 1.6px at 31% 36%, #ffeac5, transparent),
+    radial-gradient(1px 1px at 75% 6%, white, transparent), radial-gradient(1px 1px at 4% 31%, #d2beff, transparent);
+  background-size: 231px 179px, 143px 115px, 87px 111px;
+  mask-image: linear-gradient(112deg,#0005, #0001 30%, #000 68%, #0008);
+}
+.home-district .transfer-map::before {
+  content:""; position:absolute; inset:13% 1% 12%; pointer-events:none;
+  border:1px solid #ecd3ff26; border-radius:50%; transform:rotate(-18deg);
+  box-shadow: 0 0 0 12px #dbbbff05, 0 0 0 13px #dbbbff0c;
+}
+.home-district .hero-copy h1 { letter-spacing: -.058em; }
+@media(max-width:68rem) {
+  .sky-band .orbit-scene { width: 40%; }
+  .site-topic-fandom .fan-stats { gap: 1rem; }
+  .profile-page .orbit-scene { width: 31%; height: 80%; }
+}
+@media(max-width:53rem) {
+  .sky-band { padding-block: 1.6rem; }
+  .sky-band > p { max-width: 65%; }
+  .sky-band .orbit-scene { width: 36%; }
+  .profile-page .orbit-scene { max-height: 8.5rem; opacity: .65; }
+  .site-topic-fandom .orbit-scene { height: 70%; }
+}
+@media(max-width:40rem) {
+  .sky-band { padding-block: 1.4rem; }
+  .sky-band .orbit-scene { width: 46%; height: 6.2rem; top: .2rem; right: -.8rem; }
+  .sky-band > p { max-width: none; font-size: .92rem; }
+  .site-topic-travel .sky-band { padding-block: 1.1rem; }
+  .site-topic-fandom .sky-band .page-title { font-size: clamp(1.4rem,6.6vw,1.86rem); }
+  .site-topic-fandom .orbit-scene, .profile-page .orbit-scene { width: 36%; }
+  .site-topic-fandom .sky-band .fan-stats { gap: .45rem; margin-top: .8rem; }
+  .profile-page .orbit-scene { top: 1rem; opacity: 1; }
+}
+@media(max-width:23rem) {
+  .sky-band .orbit-scene { width: 34%; }
+  .site-topic-fandom .sky-band .orbit-scene, .profile-page .sky-band .orbit-scene { width: 27%; }
+}
+
+/* 主题色标明条目所属的内容类型。 */
+[data-project], [data-category], .award-kind { --pigment: var(--accent); }
+[data-project="ink-ruler"], [data-category="游记"], [data-kind="学科竞赛"] { --pigment: var(--positive); }
+[data-project="aicv-resume"], [data-category="学习笔记"], [data-kind="其他"] { --pigment: #315daa; }
+[data-project="igem-wiki"], [data-kind="荣誉称号"] { --pigment: #a13763; }
+[data-project="ledger"], [data-kind="奖学金"] { --pigment: var(--warm); }
+.dark :is([data-project="aicv-resume"],[data-category="学习笔记"],[data-kind="其他"]) { --pigment: #a9caff; }
+.dark :is([data-project="igem-wiki"],[data-kind="荣誉称号"]) { --pigment: #ffb1d6; }
+
+:is(.mission-option,.case-kicker,.skill-stories) .project-mark {
+  display: inline-grid; width: 2.7rem; aspect-ratio: 1; place-items: center; border-radius: .82rem;
+  color: var(--pigment); background: color-mix(in srgb,var(--pigment) 11%,var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--pigment) 11%,transparent);
+}
+.mission-option .project-mark svg { display: block; color: inherit; }
+.mission-board .mission-picker { border: 0; padding: 0; background: transparent; gap: .8rem; }
+.mission-board .mission-option {
+  border: 1px solid var(--line); background: var(--surface); padding: 1rem;
+  border-radius: var(--surface-radius); box-shadow: var(--surface-shadow); gap: .85rem;
+}
+.mission-board .mission-option:hover { border-color: var(--pigment); }
+.mission-board .mission-option[aria-pressed=true] {
+  background: color-mix(in srgb,var(--pigment) 6%, var(--surface)); border-color: var(--pigment);
+  box-shadow: inset 0 0 0 1px var(--pigment);
+}
+.mission-board .mission-option[aria-pressed=true] strong, .case-header .case-kicker { color: var(--pigment); }
+.mission-board .mission-option[aria-pressed=true] .project-mark { background: var(--pigment); color: var(--surface); }
+.mission-board .mission-option strong { line-height: 1.52; }
+.mission-board .mission-option small { line-height: 1.5; margin-top: .32rem; }
+.mission-preview .mission-role { font-size: var(--item-meta); color: var(--pigment); font-weight: 600; }
+.mission-preview .project-image-link, .case-header .project-cover { background: color-mix(in srgb, var(--pigment) 10%,var(--surface)); }
+.case-header .case-kicker { display: flex; align-items: center; gap: .8rem; }
+.case-header .case-result { border-color: var(--pigment); }
+.case-study .decision-list { gap: var(--panel-gap); }
+.case-study .decision-list li { padding: var(--panel-pad); }
+.case-study .decision-list li::before { display: none; }
+.decision-list li h3 { font-size: 1.14rem; line-height: 1.55; margin: 0 0 .7rem; text-wrap: pretty; }
+.decision-list li p { color: var(--muted); padding-top: .7rem; border-top: 1px solid var(--line); }
+.decision-list li p::before { content: "↳"; margin-right: .4rem; color: var(--pigment); font-weight: bold; }
+.skill-stories a[data-project] { grid-template-columns: auto 1fr; align-items: center; padding: 1.1rem; gap: 1.1rem .8rem; }
+.skill-stories ul { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-self: start; gap: .36rem; }
+.skill-stories li { font-size: .85rem; padding: .16rem .45rem; background: var(--wash); color: var(--muted); border-radius: .35rem; }
+.skill-stories a[data-project]:hover { border-color: var(--pigment); color: var(--pigment); }
+.shell-title { text-wrap: pretty; }
+.home-feed .story-line { grid-template-columns: 3.4rem minmax(0,1fr) auto; }
+.home-feed .story-line strong { font-size: clamp(1rem,1.3vw,1.14rem); }
+.home-feed .featured-project { padding: 1rem; grid-template-columns: 38% 1fr auto; min-height: 11.7rem; }
+.home-feed .featured-project img { width: 100%; height: 100%; object-fit: cover; object-position: 25% top; }
+.featured-project strong { font-size: 1.15rem; }
+.home-feed .featured-project small:last-child { margin-top: .75rem; color: var(--positive); font-weight: 650; }
+#awards .story-line { padding: 1.2rem var(--panel-pad); margin-bottom: .7rem; }
+#awards .story-line h3 { font-size: var(--item-title); line-height: 1.48; }
+#awards .story-line span { color: var(--warm); font-weight: 650; }
+
+:is(.home-feed .featured-project, :where(#awards) .story-line, .skill-stories a[data-project],
+  .case-study .decision-list li, .journal-list .journal-row, .award-group .award-line,
+  .profile-page .education-row,.profile-page .timeline-entry, .profile-page .research-entry,
+  .credentials > div, .skill-catalog section, .idol-list article, .topic-content .concert-ticket,
+  .topic-content .collection-piece, .atlas-layout, .trip-history > div > div,
+  .site-topic-friends .card-base,.friend-exchange .grid > div, .site-related-link) {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--surface-radius);
+  box-shadow: var(--surface-shadow);
+}
+@media (hover:hover) {
+  :is(.site-page .journal-row:has(a:hover), :where(#awards) .story-line:hover, .home-feed .featured-project:hover,
+    .site-topic-friends a.card-base:hover,.trip-history > div > div:hover, a.site-related-link:hover) {
+    border-color: color-mix(in srgb,var(--accent) 56%,var(--line));
+    box-shadow: 0 8px 24px #35235211, 0 2px 4px #35235206;
+  }
+}
+
+/* 文章列表按年编排。日期、内容、类型始终对齐。 */
+.journal-page .journal-list { display: grid; gap: .9rem; }
+.journal-page .journal-row > a { padding: 1.3rem var(--panel-pad); border-radius: inherit; }
+.journal-page .journal-row > a:hover { background: transparent; }
+.journal-page .journal-row > a:is(:hover,:focus-visible) h3 { color: var(--accent); }
+.journal-page .journal-row h3 { font-size: clamp(1.15rem,1.65vw,1.4rem); line-height: 1.45; }
+.journal-row .journal-body p { margin-top: .4rem; line-height: 1.65; }
+.journal-row .journal-body .journal-updated { font-size: .82rem; }
+.journal-aside { display: flex; align-items: center; gap: 1.25rem; color: var(--muted); }
+.journal-date time { font: 680 1.38rem/1.3 var(--display); color: var(--ink); letter-spacing: -.015em; }
+.journal-aside .journal-category, .home-feed .story-line .journal-category {
+  grid-area: auto; justify-self: end;
+  background: color-mix(in srgb, var(--pigment) 9%, var(--surface)); border: none;
+  border-radius: .45rem; font-size: .82rem; color: var(--pigment); padding: .28rem .62rem; font-weight: 620;
+}
+@media(min-width: 45.01rem) {
+  .journal-page .journal-row > a { grid-template-columns: 6.8rem minmax(0,1fr) auto; gap: 1.45rem; }
+  .journal-date { border-right: 1px solid var(--line); gap: .42rem; }
+}
+@media(max-width: 56rem) {
+  .mission-board .mission-picker { gap: .65rem; }
+  .mission-board .mission-option { padding: .72rem; }
+  .home-feed .featured-project { min-height: 8.5rem; }
+}
+@media(max-width: 47rem) {
+  #awards .story-line h3 { grid-area: 2/1/3/-1; }
+  #awards .story-line span { justify-self: end; }
+  .home-feed .story-line { gap: .5rem; grid-template-columns: 3rem minmax(0,1fr) auto; }
+}
+@media(max-width: 45rem) {
+  .journal-page .journal-row > a { padding-block: 1rem; grid-template-columns: minmax(0,1fr) auto; gap: .58rem; }
+  .journal-aside { grid-area: 1/2; gap: .5rem; }
+  .journal-row .journal-body { grid-area: 2/1/3/-1; }
+  .journal-row .journal-date { display: flex; align-items: center; padding: 0; }
+  .journal-date time { font-size: 1rem; }
+  .journal-body p { font-size: .92rem; }
+}
+@media(max-width: 32rem) {
+  .mission-board .mission-option { grid-template-columns: auto minmax(0,1fr); text-align: start; gap: .45rem; padding: .66rem .5rem; }
+  .mission-option .project-mark { width: 2rem; border-radius: .58rem; }
+  .mission-option .project-mark svg { width: 17px; }
+  .mission-option .mission-short-title { font-size: .89rem; }
+  .home-feed .featured-project { grid-template-columns: 30% 1fr; gap: .8rem; }
+  .home-feed .featured-project img { height: auto; }
+  .case-header .case-kicker { font-size: .85rem; }
+  .case-kicker .project-mark { width: 2rem; flex: none; }
+}
+
+/* 档案：先看名称与结果，再看类别、时间和说明。 */
+.education-grid,.skill-catalog { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--panel-gap); }
+.profile-page :is(.education-row, .research-entry, .timeline-entry),.skill-catalog section { padding: var(--panel-pad); }
+.education-grid .education-row { display: grid; gap: .8rem; }
+.education-row p { margin-top: .32rem; }
+.education-row > span { padding-top: .62rem; font-size: var(--item-meta); font-variant-numeric: tabular-nums; border-top: 1px solid var(--line); }
+.profile-page :is(.education-row, .research-entry,.timeline-entry,.award-copy) h3 { font-size: var(--item-title); font-weight: 680; line-height: 1.54; }
+.skill-catalog h3 { color: var(--accent); font-weight: 660; margin-bottom: .9rem; }
+.skill-catalog .skill-label:not([data-highlight=true]) { font-size: .94rem; background: var(--wash); border-color: transparent; padding: .35rem .62rem; }
+.credentials > div > span:first-child { font-weight: 680; margin-right: auto; }
+.profile-page .timeline-entry .timeline-meta { font-size: .9rem; font-weight: 580; }
+.timeline-entry .site-text-link { display: inline-flex; align-items: center; min-height: 44px; }
+.experience-org > h3 { margin-bottom: .8rem; }
+.experience-org .timeline-entry + .timeline-entry { margin-top: .68rem; }
+.profile-page .award-line { margin-bottom: .8rem; align-items: start; gap: .9rem 1.35rem; padding: 1.25rem var(--panel-pad); }
+.award-line .award-kind { display: inline-flex; align-items: center; gap: .45rem; color: var(--pigment); font-size: .89rem; font-weight: 640; padding-block: .32rem; }
+.award-copy p { font-size: var(--item-meta); line-height: 1.75; }
+.award-copy time { padding-right: .75rem; margin-right: .47rem; font-size: inherit; border-right: 1px solid var(--line); }
+.award-copy .site-text-link { margin-block: .25rem -.55rem; font-size: .93rem; }
+.award-line .tag-chip { justify-self: end; font-size: .87rem; font-weight: 640; border-radius: .5rem; }
+.award-line :is([data-level="国际级"],[data-level="国家级"]) { color: var(--warm); background: var(--warm-bg); }
+.award-group .award-line[data-highlight=true] { border-color: var(--accent); background: color-mix(in srgb,var(--selected) 38%,var(--surface)); box-shadow: inset 4px 0 var(--accent); }
+.group-heading { display: flex; gap: .7rem; align-items: baseline; margin-bottom: 1rem; font-size: 1.44rem; line-height: 1.25; font-weight: 700; color: var(--ink); }
+.group-heading small { color: var(--muted); font-size: .9rem; font-weight: 450; }
+.group-heading::after { content: ""; flex: 1; align-self: center; height: 1px; margin-left: .65rem; background: var(--line); }
+@media(max-width:44rem) {
+  .profile-page .award-line { gap: .45rem; padding-block: .88rem; }
+  .award-line .award-kind { grid-area: 1/1; }
+  .award-line .tag-chip { grid-area: 1/2; }
+  .award-copy p { margin-top: .55rem; }
+  .skill-catalog,.education-grid { grid-template-columns: 1fr; }
+  .education-grid .education-row { gap: .5rem; }
+  .education-row > span { border: 0; padding: 0; }
+}
+
+/* 列表内的文字与色彩关系随内容变化。 */
+.site-topic-fandom .idol-list article { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: start; gap: 1.15rem; padding: var(--panel-pad); }
+.idol-list article img { outline: 1px solid var(--line); outline-offset: 3px; }
+.idol-list h3, .site-topic-fandom .concert-ticket h3, .friend-exchange .grid h3, .site-topic-friends .card-base .font-semibold { font-size: var(--item-title); line-height: 1.45; font-weight: 680; }
+.idol-list article p:last-child { margin-top: .85rem; padding-top: .7rem; border-top: 1px solid var(--line); color: var(--topic-detail); font-size: .88rem; font-weight: 550; }
+.site-topic-fandom .topic-content .concert-ticket { border-left: 4px solid var(--topic-detail); }
+.concert-ticket > div > div:first-child > span:first-child { color: var(--accent); background: var(--accent-soft); font-weight: 680; }
+.site-topic-friends a.card-base { padding: var(--panel-pad); gap: 1.1rem; }
+.site-topic-friends .card-base > div:first-child { background: #674892; box-shadow: none; }
+.site-topic-friends .card-base:nth-child(even) > div:first-child { background: #246660; }
+.site-topic-friends a.card-base > div > div:nth-child(2) { margin-top: .34rem; font-size: .94rem; line-height: 1.68; }
+.friend-exchange .grid > div { padding: var(--panel-pad); }
+.friend-exchange .grid ol { font-size: .96rem; line-height: 1.8; }
+.site-topic-travel .trip-history > div > div { padding: var(--panel-pad); }
+.site-topic-travel .trip-history h3 button { font-size: var(--item-title); }
+.trip-history ol { border-top: 1px solid var(--line); padding-top: .9rem; }
+.trip-history ol li > span:first-child, .trip-history ol li > span:nth-child(3) { font-weight: 650; font-size: .97rem; }
+.trip-history ol li > span:nth-child(4) { font-variant-numeric: tabular-nums; }
+.trip-history > div > div:has([aria-pressed=true]) { border-color: var(--accent); background: var(--selected); }
+.reader-header .reader-category { display: inline-block; color: var(--pigment); padding: .27rem .7rem; border-radius: .5rem; background: color-mix(in srgb,var(--pigment) 10%,var(--surface)); font-weight: 650; }
+.reader-page .reader-content .prose h2 { border-top: 1px solid var(--line); padding-top: 1.05em; margin-top: 1.72em; }
+.reader-page .reader-content .prose blockquote { background: var(--wash); padding: .45em 1.2em; border-radius: 0 .8rem .8rem 0; }
+.reader-page .reader-content .prose blockquote p { margin: .5em 0; }
+
+
+.journal-results .group-heading { margin-top: 1.5rem; }
+.journal-results .journal-list { border-top: 0; }
+.site-topic-fandom .checkin-entry { background: var(--surface); border: 1px solid var(--line); border-radius: var(--surface-radius); box-shadow: var(--surface-shadow); padding: var(--panel-pad); }
+.checkin-entry h3, .collectibles h3 { font-size: var(--item-title); line-height: 1.52; }
+.collectibles { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,16rem),1fr)); gap: var(--panel-gap); }
+.collectibles .collection-piece:only-child { grid-column: 1/-1; display: grid; grid-template-columns: minmax(8rem,30%) 1fr; align-items: center; }
+.collectibles .collection-piece:only-child > div:last-child { padding: var(--panel-pad); }
+.collectibles .collection-art { align-self: stretch; width: 100%; }
+.trip-history { scroll-margin-top: var(--header-height); }
+.site-topic-travel .trip-history > div { grid-auto-rows: auto; gap: var(--panel-gap); align-items: stretch; }
+.trip-record { position: relative; display: flex; flex-direction: column; }
+.trip-record header, .trip-record summary { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4rem; }
+.trip-record h3 button { text-align: start; display: inline-flex; align-items: center; gap: .42rem; font-weight: 680; }
+.trip-record h3 svg { flex: none; }
+.trip-record h3 button::after { content: ""; position: absolute; inset: 0; border-radius: var(--surface-radius); }
+.trip-record h3 button:focus-visible::after { outline: 2px solid var(--focus); }
+.trip-record h3 button:hover { color: var(--accent); }
+.trip-record header strong { color: var(--positive); font-variant-numeric: tabular-nums; }
+.trip-period { color: var(--muted); margin-top: .42rem; font-size: var(--item-meta); font-variant-numeric: tabular-nums; }
+.trip-stops { margin-block: .9rem; font-size: 1rem; line-height: 1.75; text-wrap: pretty; }
+.trip-record details { position: relative; margin-top: auto; margin-bottom: -.6rem; color: var(--muted); }
+.trip-record summary { min-height: 44px; align-items: center; font-size: .91rem; font-weight: 600; color: var(--accent); cursor: pointer; border-top: 1px solid var(--line); }
+.trip-record summary::-webkit-details-marker { display: none; }
+.trip-record details[open] summary svg { transform: rotate(180deg); }
+.trip-record details ol { border: 0; padding: .4rem 0 1rem; }
+.trip-history > div:has(details[open]) { align-items: start; }
+@media (max-width: 42rem) {
+  .collectibles .collection-piece:only-child { display: block; }
+  .collectibles .collection-art { aspect-ratio: 2.7; }
+}
+@media (min-width: 32.01rem) and (max-width: 70rem) {
+  .mission-picker .mission-full-title { display: none; }
+  .mission-picker .mission-short-title { display: inline; }
+  .mission-board .mission-option { padding: .8rem; gap: .62rem; }
+}
+@media(max-width:23rem) {
+  .mission-board .mission-option { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .home-feed .story-line .journal-category { padding-inline: .3rem; }
+}
+
+
+/* 案例内页保留长文留白，工具按用途拆栏。 */
+.case-tools { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(10rem,100%),1fr)); gap: 1.2rem; }
+.case-tools > div { padding-left: 1rem; border-left: 2px solid var(--line); }
+.case-tools ul { color: var(--muted); font-size: .96rem; line-height: 1.65; }
+.case-study .project-section h3 svg, .case-study .project-section h2 svg { color: var(--pigment); }
+.case-points { display: grid; gap: .35rem; line-height: 1.8; }
+.case-points li { position: relative; padding: .3rem .35rem .3rem 1.4rem; }
+.case-points li::before { position: absolute; content: ""; left: .2rem; top: 1rem; width: .48rem; height: .48rem; background: var(--pigment); border-radius: 50%; }
+#results .case-points { background: color-mix(in srgb,var(--pigment) 6%, var(--surface)); padding: 1rem var(--panel-pad); border-radius: var(--surface-radius); }
+#results li::before { border-radius: 0; transform: rotate(45deg); }
+.profile-page .orbit-scene { mask-image: linear-gradient(90deg, transparent, black 36% 92%, transparent); }
+.awards-tools input::placeholder { color: var(--muted); }
+@media (max-width: 36rem) {
+  .case-tools { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .case-tools li { overflow-wrap: anywhere; }
+}
+
+
+@media (min-width: 47.01rem) and (max-width: 56rem) {
+  .home-district .home-hero { grid-template-columns: 1fr 1.06fr; gap: 1rem; }
+  .home-district .hero-actions .site-button { padding-inline: .82rem; }
+  .home-district .hero-intro { font-size: 1rem; }
+}
+@media (min-width:32.01rem) and (max-width:38rem), (min-width:47.01rem) and (max-width:56rem) {
+  .mission-option .project-mark { width: 2.12rem; }
+  .mission-option .project-mark svg { width: 18px; }
+  .mission-board .mission-option { padding: .85rem .6rem; gap: .55rem; }
+  .mission-option small { text-wrap: balance; }
+  .mission-option .mission-short-title { font-size: .96rem; }
+}

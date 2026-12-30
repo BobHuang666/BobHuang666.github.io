@@ -6,6 +6,8 @@ import type { PlaceStatus } from '@/types';
 import { NEUTRAL_FILL, PLACE_STATUS_META } from '@/features/travel/meta';
 import { createMapProjection, type WorldGeo } from '@/features/travel/utils/projection';
 import type { FootprintPoint, RouteSegment } from '@/features/travel/utils/footprint';
+import { useMapScale } from '../hooks/useMapScale';
+import { MapLabels } from './MapLabels';
 import { RouteLayer } from './RouteLayer';
 
 const VIEW_W = 1000;
@@ -77,7 +79,10 @@ export const WorldMap = ({
   const pinchRef = useRef<{ v0: ViewBox; dist0: number; aX: number; aY: number } | null>(null);
   /** 画布高度由数据比例决定：改脚本里的 stretch 重跑即可，无需改组件 */
   const viewH = useMemo(() => Math.round(VIEW_W / (geo.aspect || FALLBACK_ASPECT)), [geo.aspect]);
-  const [view, setView] = useState<ViewBox>({ x: 0, y: 0, w: VIEW_W, h: viewH });
+  // 行程内的缩放和拖动与总览独立，退出后恢复此前的视野。
+  const overview = useState<ViewBox>({ x: 0, y: 0, w: VIEW_W, h: viewH });
+  const tripView = useState<ViewBox>({ x: 0, y: 0, w: VIEW_W, h: viewH });
+  const [view, setView] = focusBbox ? tripView : overview;
   const [hover, setHover] = useState<{ name: string; label: string; x: number; y: number; note?: string } | null>(null);
 
   const projection = useMemo(() => createMapProjection(geo, VIEW_W, viewH), [geo, viewH]);
@@ -121,7 +126,7 @@ export const WorldMap = ({
 
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
-  }, [viewH]);
+  }, [viewH, setView]);
 
   /** 点击行程时把视野移到该行程的经纬度范围 */
   useEffect(() => {
@@ -142,7 +147,7 @@ export const WorldMap = ({
       x: clamp(cx - w / 2, -EDGE, VIEW_W - w + EDGE),
       y: clamp(cy - h / 2, -EDGE, viewH - h + EDGE),
     });
-  }, [focusBbox, projection, viewH]);
+  }, [setView, focusBbox, projection, viewH]);
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -227,7 +232,8 @@ export const WorldMap = ({
   };
 
   const zoomed = view.w < VIEW_W - 1;
-  const scale = view.w / VIEW_W;
+  const pixel = useMapScale(svgRef, view.w);
+  const scale = pixel * (selectedTripId ? 1 : 0.72);
 
   return (
     <div className="relative">
@@ -311,6 +317,7 @@ export const WorldMap = ({
                 }
               >
                 <g transform={`scale(${scale})`}>
+                  <circle r={11} fill="transparent" />
                   {active && <circle r={radius + 6} className="fill-indigo-500/25" />}
                   {p.place.status === 'wishlist' ? (
                     <circle
@@ -331,13 +338,17 @@ export const WorldMap = ({
             );
           })}
         </g>
+        {(selectedTripId || selectedId) && <MapLabels
+          points={selectedTripId ? points : points.filter(p => p.place.id === selectedId)}
+          selectedId={selectedId} project={projection.project} view={view} scale={pixel}
+        />}
       </svg>
 
-      {hover && (
+      {hover && !selectedTripId && (
         <div
           className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[130%] whitespace-nowrap rounded-lg bg-slate-900/90 dark:bg-slate-800/95 text-white px-2.5 py-1.5 text-xs shadow-lg"
           style={{
-            left: `${((hover.x - view.x) / view.w) * 100}%`,
+            left: `clamp(6.5rem, ${((hover.x - view.x) / view.w) * 100}%, 100% - 6.5rem)`,
             top: `${((hover.y - view.y) / view.h) * 100}%`,
           }}
         >

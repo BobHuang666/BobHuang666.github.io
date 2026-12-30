@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 /**
  * 骨架屏基础组件 + 常见布局变体
  * 使用纯 Tailwind animate-pulse，无额外依赖
@@ -32,19 +33,17 @@ export const CardSkeleton = () => (
   </div>
 );
 
-/** 页面全屏加载态（路由懒加载时的 Suspense fallback） */
-export const PageSkeleton = () => (
-  <div className="min-h-[60vh] px-4 sm:px-6 lg:px-8 py-12 max-w-7xl mx-auto">
-    {/* 标题骨架 */}
-    <div className="mb-10 space-y-3">
-      <SkeletonLine className="w-40 h-6" />
-      <SkeletonLine className="w-72 h-4" />
-    </div>
-    {/* 卡片网格骨架 */}
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <CardSkeleton key={i} />
-      ))}
-    </div>
-  </div>
-);
+/** 路由加载时预留对应内容轮廓。 */
+export function PageSkeleton() {
+  const { pathname } = useLocation();
+  const article = pathname.startsWith('/blog/');
+  const media = pathname === '/travel' || pathname.startsWith('/projects/');
+  return <div className={'site-container site-page space-y-6 ' + (article ? 'max-w-3xl' : '')} role="status">
+    <span className="sr-only">正在加载页面</span>
+    <SkeletonLine className="w-36 h-9" />
+    <SkeletonLine className="w-1/2 h-5" />
+    {media && <SkeletonRect className="w-full h-72" />}
+    {Array.from({ length: article ? 10 : 5 }, (_, i) =>
+      <SkeletonLine key={i} className={article ? 'h-4' : 'h-14'} />)}
+  </div>;
+}

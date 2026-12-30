@@ -2,7 +2,20 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Fuse from 'fuse.js';
-import { ArrowDown, ArrowUp, ArrowUpRight, Award, BookOpen, Code2, Compass, CornerDownLeft, Layers3, Search, X, XCircle } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  Code2,
+  Compass,
+  CornerDownLeft,
+  Layers3,
+  Search,
+  X,
+  XCircle,
+} from 'lucide-react';
 import { searchCorpus, searchPages, type SearchItem, type SearchResultKind } from '@/data/searchIndex';
 import { uiText } from '@/data/uiText';
 import { ModalDialog } from '@/shared/components/ui/ModalDialog';
@@ -15,8 +28,20 @@ const kindIcons = {
   page: Compass,
 } satisfies Record<SearchResultKind, typeof Search>;
 
+const recentKey = 'bh:recent-search';
+function recentItems() {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem(recentKey) ?? '[]');
+    if (Array.isArray(ids)) return ids.slice(0, 3).flatMap((id) => searchCorpus.filter((item) => item.id === id));
+  } catch {
+    /* 本机记录可选 */
+  }
+  return [];
+}
+
 const SearchPalette = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const [query, setQuery] = useState('');
+  const [recent, setRecent] = useState(recentItems);
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const resultsPane = useRef<HTMLDivElement>(null);
@@ -24,27 +49,36 @@ const SearchPalette = ({ open, onClose }: { open: boolean; onClose: () => void }
   const hasQuery = query.trim().length > 0;
   const navigate = useNavigate();
 
-  const fuse = useMemo(() => new Fuse(searchCorpus, {
-    keys: [
-      { name: 'title', weight: 3 },
-      { name: 'description', weight: 1 },
-      { name: 'tags', weight: 2 },
-    ],
-    threshold: 0.4,
-    ignoreLocation: true,
-    minMatchCharLength: 1,
-  }), []);
+  const fuse = useMemo(
+    () =>
+      new Fuse(searchCorpus, {
+        keys: [
+          { name: 'title', weight: 3 },
+          { name: 'description', weight: 1 },
+          { name: 'tags', weight: 2 },
+        ],
+        threshold: 0.4,
+        ignoreLocation: true,
+        minMatchCharLength: 1,
+      }),
+    [],
+  );
 
   const results = useMemo(() => {
     const keyword = query.trim().toLowerCase();
-    if (!keyword) return searchPages;
+    if (!open) return [];
+    if (!keyword) {
+      return [...recent, ...searchPages.filter((page) => !recent.some((item) => item.id === page.id))];
+    }
     // 明确的站内入口优先于同名的兴趣和文章标签。
-    const page = searchPages.find(({ title, tags }) =>
-      title.toLowerCase() === keyword || tags?.some((tag) => tag.toLowerCase() === keyword),
+    const page = searchPages.find(
+      ({ title, tags }) => title.toLowerCase() === keyword || tags?.some((tag) => tag.toLowerCase() === keyword),
     );
-    const matches = fuse.search(keyword, { limit: 12 }).map(({ item }) => item);
+    const ranked = fuse.search(keyword).map(({ item }) => item);
+    const exact = ranked.filter((item) => item.title.toLowerCase().includes(keyword));
+    const matches = (exact.length ? exact : ranked).slice(0, 12);
     return page ? [page, ...matches.filter(({ id }) => id !== page.id)].slice(0, 12) : matches;
-  }, [fuse, query]);
+  }, [fuse, query, open, recent]);
   const activeId = results[active] ? `${listId}-${active}` : undefined;
 
   useEffect(() => {
@@ -69,9 +103,16 @@ const SearchPalette = ({ open, onClose }: { open: boolean; onClose: () => void }
   }, [open]);
 
   const jump = (item: SearchItem) => {
+    try {
+      const ids = [item.id, ...recent.map((entry) => entry.id).filter((id) => id !== item.id)];
+      localStorage.setItem(recentKey, JSON.stringify(ids.slice(0, 3)));
+    } catch {
+      /* 导航不依赖存储 */
+    }
     onClose();
     navigate(item.href.replace(/^#/, ''));
-    requestAnimationFrame(() => document.getElementById('main-content')?.focus({ preventScroll: true }));
+    if (!item.href.includes('award=') && !item.href.includes('skill='))
+      requestAnimationFrame(() => document.getElementById('main-content')?.focus({ preventScroll: true }));
   };
 
   const handleKey = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -89,7 +130,13 @@ const SearchPalette = ({ open, onClose }: { open: boolean; onClose: () => void }
   };
 
   return (
-    <ModalDialog open={open} onClose={onClose} label={uiText.search.title} className="search-dialog" initialFocus={input}>
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      label={uiText.search.title}
+      className="search-dialog"
+      initialFocus={input}
+    >
       <div className="search-dialog-inner">
         <div className="search-dialog-header">
           <div className="search-dialog-input">
@@ -135,7 +182,29 @@ const SearchPalette = ({ open, onClose }: { open: boolean; onClose: () => void }
           </button>
         </div>
         <div className="search-dialog-results" ref={resultsPane}>
-          {!hasQuery && <p className="search-list-label">{uiText.search.quickLinks}</p>}
+          {!hasQuery && (
+            <div className="search-list-label flex items-center justify-between">
+              {recent.length ? '最近打开 · 快速跳转' : uiText.search.quickLinks}
+              {recent.length > 0 && (
+                <button
+                  type="button"
+                  className="site-text-link min-h-10"
+                  onClick={() => {
+                    try {
+                      localStorage.removeItem(recentKey);
+                    } catch {
+                      /* 存储不可用 */
+                    }
+                    setRecent([]);
+                    setActive(0);
+                    input.current?.focus();
+                  }}
+                >
+                  清除最近记录
+                </button>
+              )}
+            </div>
+          )}
           <ul id={listId} role="listbox" aria-label={hasQuery ? uiText.search.title : uiText.search.quickLinks}>
             {results.map((item, index) => {
               const Icon = item.icon ?? kindIcons[item.kind];
@@ -149,25 +218,49 @@ const SearchPalette = ({ open, onClose }: { open: boolean; onClose: () => void }
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => jump(item)}
                 >
-                  <span className="search-result-icon" aria-hidden="true"><Icon size={17} /></span>
+                  <span className="search-result-icon" aria-hidden="true">
+                    <Icon size={17} />
+                  </span>
                   <div className="min-w-0">
                     <div className="search-result-title">{item.title}</div>
                     {hasQuery && item.description && <div className="search-result-desc">{item.description}</div>}
                   </div>
-                  {hasQuery
-                    ? <span className="search-kind">{uiText.search.kind[item.kind]}</span>
-                    : <ArrowUpRight className="search-result-arrow" size={15} aria-hidden="true" />}
+                  {!hasQuery && index < recent.length ? (
+                    <span className="search-kind">最近</span>
+                  ) : hasQuery ? (
+                    <span className="search-kind">{uiText.search.kind[item.kind]}</span>
+                  ) : (
+                    <ArrowUpRight className="search-result-arrow" size={15} aria-hidden="true" />
+                  )}
                 </li>
               );
             })}
           </ul>
-          {results.length === 0 && <p className="search-dialog-empty" role="status">{uiText.search.empty}</p>}
+          {results.length === 0 && (
+            <p className="search-dialog-empty" role="status">
+              {uiText.search.empty}
+            </p>
+          )}
         </div>
         <div className="search-dialog-footer" data-results={hasQuery && results.length > 0}>
           <div className="search-shortcuts" aria-hidden="true">
-            <span><kbd><ArrowUp size={12} /><ArrowDown size={12} /></kbd>{uiText.search.move}</span>
-            <span><kbd><CornerDownLeft size={13} /></kbd>{uiText.search.open}</span>
-            <span><kbd>Esc</kbd>{uiText.common.close}</span>
+            <span>
+              <kbd>
+                <ArrowUp size={12} />
+                <ArrowDown size={12} />
+              </kbd>
+              {uiText.search.move}
+            </span>
+            <span>
+              <kbd>
+                <CornerDownLeft size={13} />
+              </kbd>
+              {uiText.search.open}
+            </span>
+            <span>
+              <kbd>Esc</kbd>
+              {uiText.common.close}
+            </span>
           </div>
           {hasQuery && results.length > 0 && <span role="status">{uiText.search.results(results.length)}</span>}
         </div>

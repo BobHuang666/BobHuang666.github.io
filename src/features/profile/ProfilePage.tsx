@@ -1,19 +1,18 @@
 /** 角色档案页：Tab 编排，五个 Tab 展示全部个人数据 */
 import type { ComponentType } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useSyncedScroll } from '@/hooks/useSyncedScroll';
+import { SectionTabs } from '@/shared/components/ui/SectionTabs';
 import {
   Mail, MapPin, Shield,
   CreditCard, Award, Compass, Briefcase, FlaskConical,
   type LucideIcon,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { OrbitScene } from '@/shared/components/layout/OrbitScene';
 import { uiText } from '@/data/uiText';
 import { profile } from '@/data/profile';
 import { RelatedLink } from '@/shared/components/ui/RelatedLink';
 import Avatar from '@/shared/components/ui/Avatar';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { scrollToId } from '@/utils/scroll';
 import { BasicInfoTab } from './tabs/BasicInfoTab';
 import { AwardsTab } from './tabs/AwardsTab';
 import { InternshipTab } from './tabs/InternshipTab';
@@ -24,16 +23,17 @@ type TabId = 'basic' | 'awards' | 'internship' | 'experience' | 'research';
 
 interface TabDef {
   id: TabId;
-  name: string;
+  label: string;
+  short: string;
   icon: LucideIcon;
 }
 
 const TABS: TabDef[] = [
-  { id: 'basic', name: uiText.profile.tabs.basic, icon: CreditCard },
-  { id: 'awards', name: uiText.profile.tabs.awards, icon: Award },
-  { id: 'internship', name: uiText.profile.tabs.internship, icon: Briefcase },
-  { id: 'experience', name: uiText.profile.tabs.experience, icon: Compass },
-  { id: 'research', name: uiText.profile.tabs.research, icon: FlaskConical },
+  { id: 'basic', label: uiText.profile.tabs.basic, short: '资料', icon: CreditCard },
+  { id: 'awards', label: uiText.profile.tabs.awards, short: '获奖', icon: Award },
+  { id: 'internship', label: uiText.profile.tabs.internship, short: '实习', icon: Briefcase },
+  { id: 'experience', label: uiText.profile.tabs.experience, short: '经历', icon: Compass },
+  { id: 'research', label: uiText.profile.tabs.research, short: '科研', icon: FlaskConical },
 ];
 
 const TAB_CONTENT: Record<TabId, ComponentType> = {
@@ -44,67 +44,20 @@ const TAB_CONTENT: Record<TabId, ComponentType> = {
   research: ResearchTab,
 };
 
-/** 五个 Tab 的导航条，顶部与底部共用同一份状态，保证两个导航栏同步 */
-const TabNav = ({
-  activeTab,
-  onSelect,
-  scrollRef,
-  onScroll,
-}: {
-  activeTab: TabId;
-  onSelect: (id: TabId) => void;
-  scrollRef?: React.Ref<HTMLDivElement>;
-  onScroll?: () => void;
-}) => (
-  <div className="site-surface mb-6">
-    <div
-      ref={scrollRef}
-      onScroll={onScroll}
-      className="topic-tab-strip flex overflow-x-auto scrollbar-none"
-    >
-      {TABS.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          aria-pressed={activeTab === tab.id}
-          onClick={() => onSelect(tab.id)}
-          className={`flex items-center gap-2 px-5 py-3.5 whitespace-nowrap transition-colors text-sm font-medium ${activeTab === tab.id
-            ? 'text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600 dark:border-indigo-400 bg-indigo-50/60 dark:bg-indigo-950/30'
-            : 'text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-50 dark:hover:bg-slate-800/50'
-            }`}
-        >
-          <tab.icon className="h-4 w-4" />
-          {tab.name}
-        </button>
-      ))}
-    </div>
-  </div>
-);
-
 function ProfilePage() {
   const [params, setParams] = useSearchParams();
   const activeTab = TABS.find((tab) => tab.id === params.get('tab'))?.id ?? 'basic';
   const setActiveTab = (tab: TabId) => setParams(tab === 'basic' ? {} : { tab }, { replace: true });
   usePageMeta(uiText.nav.profile, uiText.search.pageDetails.profile);
-  const { topRef, bottomRef, onTopScroll, onBottomScroll } = useSyncedScroll<HTMLDivElement>();
   const ActiveContent = TAB_CONTENT[activeTab];
 
-  // 切换底部 Tab 时滚动回到主体内容（顶部 Tab）位置
-  const scrollToTop = () => {
-    scrollToId('profile-tabs');
-  };
-
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen profile-page">
       <div className="site-container site-page">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="site-page-intro"
-        >
+        <header className="site-page-intro sky-band">
+          <OrbitScene scene="profile" />
           <div className="profile-heading">
-            <Avatar src={profile.avatar} name={profile.name} size="lg" />
+            <Avatar src={profile.avatar} name={profile.name} size="md" />
             <div className="min-w-0 flex-1 max-[512px]:contents">
               <div>
                 <p className="profile-zone">{uiText.nav.profile}</p>
@@ -120,39 +73,16 @@ function ProfilePage() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </header>
 
-        <div id="profile-tabs" className="scroll-mt-24">
-          <TabNav activeTab={activeTab} onSelect={setActiveTab} scrollRef={topRef} onScroll={onTopScroll} />
-        </div>
-
-        <motion.div
-          key={activeTab}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="site-surface p-4 sm:p-6 md:p-8"
-        >
+        <SectionTabs id="profile-tabs" label="档案栏目" tabs={TABS} value={activeTab} onChange={setActiveTab}>
           <ActiveContent />
-        </motion.div>
-
-        {/* Tabs（底部导航，状态与顶部同步，切换后滚回顶部） */}
-        <div className="mt-6">
-          <TabNav
-            activeTab={activeTab}
-            scrollRef={bottomRef}
-            onScroll={onBottomScroll}
-            onSelect={(id) => {
-              setActiveTab(id);
-              scrollToTop();
-            }}
-          />
-        </div>
+        </SectionTabs>
 
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <RelatedLink to="/" emoji="🏰" title={uiText.related.home.title} desc={uiText.related.home.desc} />
-          <RelatedLink to="/blog" emoji="📝" title={uiText.related.blog.title} desc={uiText.related.blog.desc} />
-          <RelatedLink to="/friends" emoji="🤝" title={uiText.related.friends.title} desc={uiText.related.friends.desc} />
+          <RelatedLink to="/" title={uiText.related.home.title} desc={uiText.related.home.desc} />
+          <RelatedLink to="/blog" title={uiText.related.blog.title} desc={uiText.related.blog.desc} />
+          <RelatedLink to="/friends" title={uiText.related.friends.title} desc={uiText.related.friends.desc} />
         </div>
       </div>
     </div>
