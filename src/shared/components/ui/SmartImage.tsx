@@ -1,6 +1,6 @@
 /** 智能图片：懒加载 / webp+avif 自动协商 / 失败降级 / 点击放大 */
 import { uiText } from '@/data/uiText';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ZoomIn } from 'lucide-react';
 import Lightbox from './Lightbox';
 
@@ -40,9 +40,8 @@ export const SmartImage = ({
   width,
   height,
 }: Props) => {
-  const [failed, setFailed] = useState(false);
-  const [zoomed, setZoomed] = useState(false);
-  const showFallback = !src || failed;
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const showFallback = !src || failedSrc === src;
 
   if (showFallback) {
     return (
@@ -76,19 +75,27 @@ export const SmartImage = ({
         <source key={s.srcSet} srcSet={s.srcSet} type={s.type} />
       ))}
       <img
+        key={src}
         src={src}
         alt={alt}
         loading={loading}
         decoding="async"
         width={width}
         height={height}
-        onError={() => setFailed(true)}
+        onLoad={event => { event.currentTarget.dataset.loaded = 'true'; }}
+        onError={() => setFailedSrc(src)}
         className={className}
       />
     </picture>
   );
 
-  if (!zoomable) return image;
+  if (!zoomable || !src) return image;
+  return <ZoomableImage src={src} alt={alt}>{image}</ZoomableImage>;
+};
+
+/** 单图和并排的设备预览均可放大到同一张原图。 */
+export function ZoomableImage({ src, alt, children }: { src: string; alt: string; children: ReactNode }) {
+  const [zoomed, setZoomed] = useState(false);
 
   return (
     <>
@@ -98,12 +105,12 @@ export const SmartImage = ({
         onClick={() => setZoomed(true)}
         aria-label={uiText.common.zoomImage(alt)}
       >
-        {image}
+        {children}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 rounded-lg">
           <ZoomIn className="h-8 w-8 text-white drop-shadow" />
         </div>
       </button>
-      <Lightbox src={src!} alt={alt} open={zoomed} onClose={() => setZoomed(false)} />
+      <Lightbox src={src} alt={alt} open={zoomed} onClose={() => setZoomed(false)} />
     </>
   );
-};
+}

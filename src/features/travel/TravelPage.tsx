@@ -13,6 +13,7 @@ import { buildFootprints, buildRouteSegments, buildStats } from './utils/footpri
 import { StatsSection } from './sections/StatsSection';
 import { MapSection, type MapMode } from './sections/MapSection';
 import { TimelineSection } from './sections/TimelineSection';
+import './travel.css';
 
 const TravelPage = () => {
   usePageMeta(uiText.nav.travel, uiText.travel.subtitle);

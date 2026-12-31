@@ -1,0 +1,98 @@
+/* 旅行页的海图、交通图例、行程手账共用一套墨色。 */
+.site-topic-travel {
+  --accent: var(--positive);
+  --action: var(--positive);
+  --accent-soft: color-mix(in srgb, var(--positive) 10%, var(--surface));
+  --selected: var(--accent-soft);
+  --focus: var(--positive);
+  --map-water: #f0f8f7;
+  --map-border: #a4bebc;
+  --route-plane: #634da6;
+  --route-train: #176b9c;
+  --route-car: #ad560f;
+  --route-bus: #00725e;
+  --route-ship: #087f91;
+  --route-walk: #b13f72;
+}
+.dark .site-topic-travel {
+  --map-water: #14232e;
+  --map-border: #536e79;
+  --route-plane: #ccafff;
+  --route-train: #8bcaff;
+  --route-car: #ffbe78;
+  --route-bus: #76edc2;
+  --route-ship: #75e1f5;
+  --route-walk: #ffa5ca;
+}
+.map-region { stroke: var(--map-border); }
+.map-neutral { fill: #dce9e5; }
+.map-wishlist { fill: #a3b4c6; }
+.map-lived { fill: #a08bc9; }
+.map-transit { fill: #f4b966; }
+.map-visited { fill: #58b9a0; }
+.dark .map-neutral { fill: #263c48; }
+.dark .map-wishlist { fill: #62758d; }
+.dark .map-lived { fill: #9a78c6; }
+.dark .map-transit { fill: #d79041; }
+.dark .map-visited { fill: #2c977e; }
+
+.atlas-layout .atlas-sheet {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  border-radius: var(--surface-radius) 0 0 var(--surface-radius);
+  --grid-ink: color-mix(in srgb, var(--map-border) 25%, transparent);
+  background:
+    linear-gradient(var(--grid-ink) 1px, transparent 1px) center / 2rem 2rem,
+    linear-gradient(90deg, var(--grid-ink) 1px, transparent 1px) center / 2rem 2rem,
+    var(--map-water);
+}
+.atlas-sheet > div { width: 100%; max-width: clamp(31rem,120svh - 27rem,43rem); justify-self: center; }
+.atlas-sheet .map-controls button { background: var(--surface); }
+.atlas-compass {
+  position: absolute;
+  width: clamp(2rem, 4vw, 3.6rem);
+  top: 1%;
+  left: 1%;
+  color: var(--positive);
+  pointer-events: none;
+}
+.atlas-info .featured-trip {
+  padding-block: 1.4rem;
+  border-block-style: dashed;
+}
+.atlas-info .featured-trip h3 { line-height: 1.32; letter-spacing: -.02em; }
+.atlas-info .featured-trip p:first-of-type { font-variant-numeric: tabular-nums; font-size: .92rem; }
+.featured-stops { display: flex; flex-wrap: wrap; gap: .12rem .36rem; }
+.site-topic-travel .trip-history .trip-record {
+  background-image: linear-gradient(90deg, var(--positive) 0 42%, transparent 42% 56%, var(--warm) 56%);
+  background-size: 1.7rem 3px;
+  background-repeat: repeat-x;
+  background-position: top;
+}
+.trip-record .trip-distance { display: inline-flex; align-items: center; position: relative; margin-left: 2rem; }
+.trip-distance svg { position: absolute; right: calc(100% + 2px); opacity: .55; }
+.trip-record .trip-stops {
+  column-gap: .34rem;
+  background-color: color-mix(in srgb, var(--positive) 5%, var(--surface));
+  background-size: 8px 8px;
+  border-radius: .55rem;
+  padding: .8rem;
+  row-gap: .65rem;
+}
+.trip-record .trip-stops li { gap: .34rem; }
+.trip-record .trip-connection { gap: .15rem; }
+.trip-record .trip-connection::before, .trip-record .trip-connection::after { width: .57rem; }
+@media (max-width: 58rem) {
+  .atlas-layout .atlas-sheet { border-radius: var(--surface-radius) var(--surface-radius) 0 0; }
+  .atlas-sheet > div { max-width: none; }
+}
+@media (max-width: 40rem) {
+  .atlas-layout .atlas-sheet { padding: .7rem; }
+  .trip-record .trip-distance { margin-left: 0; font-size: .8rem; }
+  .trip-distance svg { display: none; }
+  .trip-record .trip-stops { font-size: .9rem; }
+}

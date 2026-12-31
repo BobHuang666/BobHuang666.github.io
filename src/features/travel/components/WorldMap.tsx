@@ -264,7 +264,7 @@ export const WorldMap = ({
               <path
                 key={country.n}
                 d={d}
-                className={`${meta ? meta.fill : NEUTRAL_FILL} stroke-slate-300 dark:stroke-slate-500/80 hover:brightness-95 dark:hover:brightness-110`}
+                className={`${meta ? meta.fill : NEUTRAL_FILL} map-region hover:brightness-95 dark:hover:brightness-110`}
                 strokeWidth={0.5}
                 vectorEffect="non-scaling-stroke"
                 onMouseEnter={() =>

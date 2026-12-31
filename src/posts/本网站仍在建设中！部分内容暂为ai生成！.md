@@ -5,7 +5,7 @@ updated: 2026-10-10T09:37:48.568Z
 category: 随笔
 tags:
   - 公告
-excerpt: 公告测试
+excerpt: 小站还在建设中，欢迎通过邮件或文章底部的评论区提出建议。
 cover: ''
 readTime: null
 author: Bob Huang

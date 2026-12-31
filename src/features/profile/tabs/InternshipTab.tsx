@@ -13,7 +13,7 @@ export function InternshipTab() {
     <div className="space-y-10">
       <div>
         <SectionHeading icon={Briefcase} title={uiText.profile.internship} />
-        <div className="space-y-4">
+        <div className="intern-timeline">
           {experiences.map((exp, i) => (
             <div key={i} tabIndex={-1} id={exp.projectId && 'intern-' + exp.projectId}>
               <TimelineCard item={exp} bullets />
@@ -23,7 +23,7 @@ export function InternshipTab() {
       </div>
       <div>
         <SectionHeading icon={GraduationCap} title={uiText.profile.training} />
-        <div className="space-y-4">
+        <div className="intern-timeline">
           {trainingExperiences.map((t, i) => (
             <TimelineCard key={i} item={t} accent="amber" />
           ))}

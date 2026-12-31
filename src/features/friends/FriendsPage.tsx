@@ -2,22 +2,27 @@
 import { useState } from 'react';
 import { PageIntro } from '@/shared/components/layout/PageIntro';
 import { CopyButton } from '@/shared/components/ui/CopyButton';
-import { Heart, Mail, Link2, ArrowUpRight, Github } from 'lucide-react';
+import { Heart, Mail, Link2, Github } from 'lucide-react';
 import { uiText } from '@/data/uiText';
 import { friends, myLinkCard } from '@/data/friends';
 import { profile } from '@/data/profile';
 import { RelatedLink } from '@/shared/components/ui/RelatedLink';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { BusinessCardModal } from './components/BusinessCardModal';
+import { FriendCard } from './components/FriendCard';
+import './friends.css';
 
 const FriendsPage = () => {
   const [showCard, setShowCard] = useState(false);
   usePageMeta(uiText.friends.heading, uiText.friends.desc);
 
-  const myCardText = `站名：${myLinkCard.name}
-网址：${myLinkCard.url}
-简介：${myLinkCard.description}
-头像链接：${new URL(myLinkCard.avatar, myLinkCard.url).toString()}`;
+  const fields = [
+    ['站名', myLinkCard.name],
+    ['网址', myLinkCard.url],
+    ['简介', myLinkCard.description],
+    ['头像链接', new URL(myLinkCard.avatar, myLinkCard.url).toString()],
+  ];
+  const myCardText = fields.map(([label, value]) => label + '：' + value).join('\n');
 
   const mailto = profile.email
     ? `mailto:${profile.email}?subject=${encodeURIComponent(uiText.friends.requestSubject)}&body=${encodeURIComponent(uiText.friends.requestBody)}`
@@ -28,34 +33,8 @@ const FriendsPage = () => {
       <div className="site-container site-page">
         <PageIntro scene="friends" label={<><Link2 size={16} />{uiText.friends.subtitle}</>} title={uiText.friends.heading} subtitle={uiText.friends.desc} />
 
-        {/* 友链列表 */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
-          {friends.map((f, i) => (
-            <a
-              key={f.url + i}
-              href={f.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center gap-3 p-4 card-base transition-colors"
-            >
-              <div className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-white font-bold text-base shadow">
-                {f.avatar ? (
-                  <img src={f.avatar} alt="" width={44} height={44} loading="lazy" className="w-full h-full rounded-full object-cover" />
-                ) : (
-                  f.name.charAt(0)
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="font-semibold text-slate-900 dark:text-slate-100 break-words group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                  {f.name}
-                </div>
-                <div className="text-sm text-[var(--muted)]">
-                  {f.description}
-                </div>
-              </div>
-              <ArrowUpRight size={18} />
-            </a>
-          ))}
+        <div className="friend-wall">
+          {friends.map(friend => <FriendCard key={friend.url} friend={friend} />)}
         </div>
 
         {/* 申请友链 */}
@@ -79,7 +58,11 @@ const FriendsPage = () => {
                 </h3>
                 <CopyButton text={myCardText} label={uiText.friends.copy} />
               </div>
-              <pre className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-all font-mono">{myCardText}</pre>
+              <dl className="friend-fields">
+                {fields.map(([label, value]) => (
+                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                ))}
+              </dl>
             </div>
 
             {/* 申请方式 */}

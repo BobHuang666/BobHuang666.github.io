@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { blogMeta } from '@/data/blog';
 import { projects } from '@/data/projects';
-import { AnnouncementBar } from './AnnouncementBar';
 import { SmartImage } from '@/shared/components/ui/SmartImage';
 import { ResumeReading } from '@/shared/components/ui/ResumeReading';
 
@@ -21,7 +20,6 @@ export function BlogSection() {
         <time dateTime={post.publishDate}>{post.publishDate.slice(5).replace('-', '.')}</time>
         <strong>{post.title}</strong><span className="journal-category">{post.category}</span>
       </Link>)}
-      <AnnouncementBar />
     </section>
     {featured && <section>
       <div className="split-heading">
@@ -29,7 +27,7 @@ export function BlogSection() {
         <Link to="/?section=projects" className="site-text-link">全部项目 →</Link>
       </div>
       <Link className="featured-project" to={'/projects/' + featured.id}>
-        <SmartImage src={featured.image} alt="" width={1280} height={613} fallbackTitle={featured.title} />
+        <SmartImage src={featured.image} alt="" width={featured.imageSize[0]} height={featured.imageSize[1]} fallbackTitle={featured.title} />
         <span><strong>{featured.title}</strong><small>{featured.role}</small><small>{featured.highlight}</small></span>
         <ArrowUpRight size={20} />
       </Link>

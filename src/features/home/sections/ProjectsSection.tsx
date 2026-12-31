@@ -3,8 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ProjectMark } from '@/shared/components/ui/ProjectMark';
 import { uiText } from '@/data/uiText';
 import { projects } from '@/data/projects';
-import { gradient } from '@/utils/gradients';
-import { SmartImage } from '@/shared/components/ui/SmartImage';
+import { ProjectCover } from '@/features/projects/ProjectCover';
 import { SectionShell } from '@/shared/components/layout/SectionShell';
 
 export const ProjectsSection = () => {
@@ -47,20 +46,14 @@ export const ProjectsSection = () => {
         <article className="project-preview mission-preview" data-project={active.id} id="mission-preview">
           <Link state={{from: 'projects'}} to={`/projects/${active.id}`} className="project-image-link" aria-label={active.title}>
             <div className="mission-visual" key={active.id} data-transition={id !== null}>
-              <SmartImage
-                src={active.image}
-                alt=""
-                fallbackTitle={active.title}
-                fallbackGradient={gradient(active.imageTone)}
-                className={active.id === 'aicv-resume' ? 'w-full h-full object-contain' : 'w-full h-full object-cover'}
-                width={800}
-                height={400}
-              />
+              <ProjectCover project={active} />
             </div>
-            {active.highlight && <span className="mission-highlight">{active.highlight}</span>}
           </Link>
           <div className="project-preview-content">
-            <h3 aria-live="polite">{active.title}</h3>
+            <div className="mission-heading">
+              <h3 aria-live="polite">{active.titleParts[0]}<wbr />{active.titleParts[1]}</h3>
+              {active.highlight && <span className="mission-highlight">{active.highlight}</span>}
+            </div>
             <p className="mission-role">{active.role} · {active.timeline}</p>
             <p>{active.contribution}</p>
             <ul className="project-tags">

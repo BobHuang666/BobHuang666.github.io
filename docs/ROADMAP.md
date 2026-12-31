@@ -1,5 +1,7 @@
 # Roadmap · 迭代规划
 
+站点体验的下一轮工作见[优化计划](OPTIMIZATION-PLAN.md)，包括页面优先级、性能实测和验收标准。下方保留内容待办和长期构想。
+
 > 当前功能与架构状态以 [README](../README.md) 为准，本文只记录**要做的事**与**迭代历史**；更细的改动以 git 提交记录为准。
 > 优先级：🔴 P0 必做 · 🟠 P1 应做 · 🟡 P2 可做 · 🟢 P3 探索
 
@@ -9,10 +11,9 @@
 
 | 项 | 位置 | 说明 |
 | --- | --- | --- |
-| 项目真实截图 | `public/img/projects/` | 命名对应 `projects.ts` 的 `image` 字段，缺失时 SmartImage 降级为渐变块 |
 | AiCV 项目链接 | `src/data/projects.ts` → `aicv-resume.link` | 补小程序码或体验地址 |
 | 追星感悟首条 | `src/data/fandom.ts` → `lessons` | 当前是 `TODO` 占位，补一句真实感悟 |
-| 周边收藏条目 | `src/data/fandom.ts` → `collections` | 部分为示例占位（主推一号 / 二号），替换为真实收藏 |
+| 周边收藏条目 | `src/data/fandom.ts` → `collectionCatalog` | 5 条示例已标为草稿，替换为真实收藏后再移除 `draft` |
 
 ---
 
@@ -21,7 +22,7 @@
 - [ ] 补充 2-3 篇完整博客：iGEM Wiki 前端复盘、AiCV 实习总结、算法题解系列
 - [ ] 完成 `src/drafts/` 中的草稿并移入 `src/posts/`
 - [ ] 博客列表分页，文章数量增长后防止单页过长
-- [ ] 博客展示「最后更新于」：front-matter 已有 `updated` 字段，列表与详情页尚未展示
+- [x] 博客列表和详情页展示更新时间
 
 ---
 
@@ -44,7 +45,7 @@
 
 ## 🐛 已知技术债
 
-- 测试覆盖 0%（个人站，可接受；核心工具函数如 `frontMatter` / `crypto` 适合优先补单测）
+- 已有 [Playwright 跨页交互检查](../scripts/ui-smoke.py)，尚未统计单元测试覆盖率。优先补文章元数据解析和搜索结果排序用例。
 - HashRouter 的 URL 带 `#`，SEO / 分享弱于 History 模式（迁移 Astro 时一并解决）
 
 ---

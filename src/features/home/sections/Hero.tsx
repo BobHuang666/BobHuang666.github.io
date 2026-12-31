@@ -16,7 +16,14 @@ export const Hero = () => (
           </picture>
           <span>{profile.location}<span className="hero-presence-separator" aria-hidden="true">·</span>{profile.education[0].major}</span>
         </Link>
-        <h1 id="home-title" translate="no">{profile.name}</h1>
+        <h1 id="home-title" translate="no">
+          {profile.name}
+          <svg className="hero-signature" aria-hidden="true" viewBox="0 0 240 38" fill="currentColor">
+            <path d="M1 31Q60 8 196 15Q79 15 3 35Z" />
+            <path d="M206 1Q208 14 220 15Q208 17 206 29Q204 17 192 15Q204 14 206 1Z" />
+            <circle cx="228" cy="8" r="2" />
+          </svg>
+        </h1>
         <p className="hero-intro">
           {uiText.home.intro}<br />{uiText.home.journalIntro}
         </p>

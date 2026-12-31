@@ -220,8 +220,8 @@ export const MapSection = ({
   const award = selectedTrip && awards.find((item) => item.tripId === selectedTrip.id);
   const legs = segments.filter((segment) => segment.tripId === featured?.id);
   const route = legs.flatMap((leg, i) => [
-    ...(legs[i - 1]?.to.place.id === leg.from.place.id ? [] : [leg.from.place.name]),
-    leg.to.place.name,
+    ...(legs[i - 1]?.to.place.id === leg.from.place.id ? [] : [leg.from.place.region || leg.from.place.name]),
+    leg.to.place.region || leg.to.place.name,
   ]);
   return (
     <section
@@ -317,7 +317,7 @@ export const MapSection = ({
         </div>
       ) : (
         <div className="atlas-layout" aria-busy={!geo}>
-          <div className="min-w-0">
+          <div className="atlas-sheet min-w-0">
             {geo && !visiblePoints.length && !playing && (
               <p role="status" className="mb-3 text-sm">
                 {uiText.travel.noPlaces}
@@ -383,7 +383,7 @@ export const MapSection = ({
                       <option value="">{uiText.travel.pickPlace}</option>
                       {visiblePoints.map(({ place }) => (
                         <option key={place.id} value={place.id}>
-                          {place.name}
+                          {place.region || place.name}
                         </option>
                       ))}
                     </select>
@@ -469,7 +469,9 @@ export const MapSection = ({
                     {legs.length === featured.legs.length &&
                       ' · ' + legs.reduce((sum, leg) => sum + leg.km, 0).toLocaleString() + ' km'}
                   </p>
-                  <p>{route.join(' → ')}</p>
+                  <p className="featured-stops">
+                    {route.map((stop, i) => <span key={i}>{i > 0 && '→ '}{stop}</span>)}
+                  </p>
                   <button className="site-button site-button-primary" onClick={() => onSelectTrip(featured.id)}>
                     只看这条路线
                   </button>

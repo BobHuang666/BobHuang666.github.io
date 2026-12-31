@@ -3,14 +3,16 @@ import type { GradientTone } from '@/types';
 
 /**
  * 追星专题数据，全部为可公开内容。
- * 头像字段支持网络 URL 或 public/img/fandom/ 下的本地路径。
+ * 艺人照片和封面对应 public/img/fandom/wall/ 下的 WebP 文件。
+ * 唱片用于艺人展示，不纳入个人周边收藏。
  */
 export interface Idol {
   name: string;
   group?: string;
   date?: string;
   since?: string;
-  avatar?: string;
+  photo: string;
+  albums: { title: string; cover: string }[];
 }
 
 export interface Concert {
@@ -45,6 +47,7 @@ export type Rarity = 'common' | 'rare' | 'epic' | 'legend';
 
 export interface Collection {
   id: string;
+  productImage?: string;
   name: string;
   idol: string;
   draft?: boolean;
@@ -69,49 +72,77 @@ export const idols: Idol[] = [
     group: 'EXO / 染色体娱乐',
     date: '1991.10.07',
     since: '2017',
-    avatar: '/img/fandom/idol-lay.webp',
+    photo: 'lay',
+    albums: [
+      { title: 'STEP · Deluxe', cover: 'step' },
+      { title: '莲 LIT', cover: 'lit' },
+    ],
   },
   {
     name: 'R.E.D',
     group: '染色体娱乐',
     date: '2024.07.11（出道）',
     since: '2024',
-    avatar: '/img/fandom/group-red.jpg',
+    photo: 'red',
+    albums: [
+      { title: '影', cover: 'shadow-play' },
+      { title: '釉', cover: 'glaze' },
+    ],
   },
   {
     name: 'EXO',
     group: 'SM Entertainment',
     date: '2012.04.08（出道）',
     since: '2017',
-    avatar: '/img/fandom/group-exo.webp',
+    photo: 'exo',
+    albums: [
+      { title: 'EXIST', cover: 'exist' },
+      { title: 'THE WAR', cover: 'the-war' },
+    ],
   },
   {
     name: 'NCT',
     group: 'SM Entertainment',
     date: '2016.04.09（出道）',
     since: '2021',
-    avatar: '/img/fandom/group-nct.webp',
+    photo: 'nct',
+    albums: [
+      { title: 'Golden Age', cover: 'golden-age' },
+      { title: 'RESONANCE Pt. 1', cover: 'resonance' },
+    ],
   },
   {
     name: 'Red Velvet',
     group: 'SM Entertainment',
     date: '2014.08.01（出道）',
     since: '2020',
-    avatar: '/img/fandom/group-redvelvet.webp',
+    photo: 'red-velvet',
+    albums: [
+      { title: 'Chill Kill', cover: 'chill-kill' },
+      { title: 'Feel My Rhythm', cover: 'feel-my-rhythm' },
+    ],
   },
   {
     name: 'Super Junior',
     group: 'SM Entertainment',
     date: '2005.11.06（出道）',
     since: '2021',
-    avatar: '/img/fandom/group-superjunior.webp',
+    photo: 'super-junior',
+    albums: [
+      { title: 'Super Junior25', cover: 'super-junior-25' },
+      { title: 'Sorry, Sorry', cover: 'sorry-sorry' },
+    ],
   },
   {
     name: 'Taeyeon 金泰妍',
     group: '少女时代 / SM',
     date: '1989.03.09',
     since: '2022',
-    avatar: '/img/fandom/idol-taeyeon.webp',
+    photo: 'taeyeon',
+    albums: [
+      { title: 'INVU', cover: 'invu' },
+      { title: 'To. X', cover: 'to-x' },
+    ],
   },
 ];
 
@@ -362,6 +393,7 @@ const collectionCatalog: Collection[] = [
   {
     id: 'm-1',
     name: '小羊蹄 应援棒',
+    productImage: '/img/fandom/wall/lay-lightstick.jpg',
     idol: '张艺兴',
     category: 'lightstick',
     rarity: 'legend',

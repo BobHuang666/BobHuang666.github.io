@@ -7,6 +7,7 @@ import './index.css'
 import './site.css'
 import './sections.css'
 import './identity.css'
+import './motion.css'
 import { initAnalytics, logWebVitals } from './utils/analytics'
 
 window.addEventListener('vite:preloadError', (event) => {

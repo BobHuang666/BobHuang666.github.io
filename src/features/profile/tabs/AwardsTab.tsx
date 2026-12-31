@@ -20,6 +20,7 @@ function AwardRow({ item, focused }: { item: Award; focused: boolean }) {
       item.category
     ] ?? AwardMedal;
   const { state } = useLocation();
+  const date = formatAwardDate(item.year, item.month, item.day);
   const previous = new URLSearchParams(state?.travelSearch);
   const tripSearch = previous.get('trip') === item.tripId ? previous.toString() : 'trip=' + item.tripId;
   return (
@@ -30,9 +31,9 @@ function AwardRow({ item, focused }: { item: Award; focused: boolean }) {
       </div>
       <div className="award-copy">
         <h3>{item.title}</h3>
-        <p>
-          <time>{formatAwardDate(item.year, item.month, item.day)}</time> {item.organization}
-          {item.rank && ' · ' + item.rank}
+        <p className="award-meta">
+          <time dateTime={date.replaceAll('.', '-')}>{date}</time>
+          <span>{item.organization}{item.rank && ' · ' + item.rank}</span>
         </p>
         {item.description && <p>{item.description}</p>}
         {item.experienceId && (
@@ -97,7 +98,7 @@ export function AwardsTab() {
           name="award"
           autoComplete="off"
           aria-label="搜索获奖记录"
-          placeholder="搜比赛名、主办方或年份…"
+          placeholder="名称、主办方或年份"
           value={query}
           onChange={(e) => update('q', e.target.value)}
         />
@@ -121,9 +122,11 @@ export function AwardsTab() {
           list.length > 0 && (
             <section key={name} className="award-group">
               <GroupHeading title={name} count={list.length} unit="项" />
-              {list.map((item) => (
-                <AwardRow key={item.id} item={item} focused={item === focused} />
-              ))}
+              <div className="award-list">
+                {list.map((item) => (
+                  <AwardRow key={item.id} item={item} focused={item === focused} />
+                ))}
+              </div>
             </section>
           ),
       )}

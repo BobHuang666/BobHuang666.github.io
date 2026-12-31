@@ -49,7 +49,10 @@ export const TimelineCard = ({
   const related = item.id ? awards.filter((award) => award.experienceId === item.id) : [];
   return <article className="timeline-entry" data-accent={accent} id={item.id && 'role-' + item.id} tabIndex={item.id ? -1 : undefined}>
     <h3>{item.role}</h3>
-    <p className="timeline-meta">{item.org && item.org + ' · '}{item.time}</p>
+    <p className="timeline-meta">
+      {item.org && <span>{item.org}</span>}
+      <span>{item.time}</span>
+    </p>
     {lines[0] && <p>{lines[0]}</p>}
     {lines.length > 1 && <details open={!bullets}>
       <summary>经历详情</summary>

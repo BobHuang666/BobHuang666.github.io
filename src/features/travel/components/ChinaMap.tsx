@@ -249,6 +249,18 @@ export const ChinaMap = ({
 
   return (
     <div className="relative">
+      {!zoomed && (
+        <svg className="atlas-compass" viewBox="0 0 60 76" aria-hidden="true">
+          <text x="30" y="12" fill="currentColor" fontSize="13" fontWeight="700" textAnchor="middle">N</text>
+          <g stroke="currentColor" fill="none">
+            <circle cx="30" cy="45" r="21" strokeDasharray="1 3" />
+            <circle cx="30" cy="45" r="18" />
+            <path d="M2 45h56M30 19v52" />
+            <path d="M30 19l-6 31 6-5 6 5Z" fill="currentColor" />
+            <path d="M30 70l-6-20 6-5 6 5Z" />
+          </g>
+        </svg>
+      )}
       <svg
         ref={svgRef}
         viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
@@ -276,7 +288,7 @@ export const ChinaMap = ({
               <path
                 key={city.n}
                 d={d}
-                className={`${meta ? meta.fill : NEUTRAL_FILL} stroke-slate-300 dark:stroke-slate-500/80 hover:brightness-95 dark:hover:brightness-110`}
+                className={`${meta ? meta.fill : NEUTRAL_FILL} map-region hover:brightness-95 dark:hover:brightness-110`}
                 strokeWidth={0.6}
                 vectorEffect="non-scaling-stroke"
                 onMouseEnter={() =>

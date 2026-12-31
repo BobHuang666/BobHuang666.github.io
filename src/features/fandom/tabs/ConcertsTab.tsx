@@ -27,33 +27,21 @@ const groupByYear = (items: { date: string }[]) => {
 /** 单张演唱会卡片（已结束） */
 const ConcertCard = ({ c }: { c: Concert }) => (
   <article className="concert-ticket">
-    <div className="p-5">
-      <div className="flex items-center justify-between gap-2 mb-3">
-        {/* 艺人：中性浅底胶囊 + 渐变小圆点 */}
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-          <Music className="h-3 w-3 text-slate-400" />
-          {c.idol}
-        </span>
-        <span className="inline-flex items-center gap-1 text-xs text-[var(--muted)]">
-          <Calendar className="h-3.5 w-3.5" />{fmtDate(c.date)}
-        </span>
+    <div className="ticket-stub">
+      <time dateTime={c.date} aria-label={fmtDate(c.date)}>
+        {c.date.slice(0, 4)}
+        <strong>{fmtDate(c.date).slice(5)}</strong>
+      </time>
+      <span>{c.city}</span>
+    </div>
+    <div className="ticket-body">
+      <p className="ticket-artist"><Music size={15} aria-hidden="true" />{c.idol}</p>
+      <h3>{c.tour}</h3>
+      <div className="ticket-venue">
+        <span><MapPin size={15} aria-hidden="true" />{c.venue}</span>
+        {c.seat && <span><Ticket size={15} aria-hidden="true" />{c.seat}</span>}
       </div>
-      <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 leading-snug mb-2">{c.tour}</h3>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
-        <span className="inline-flex items-center gap-1">
-          <MapPin className="h-3.5 w-3.5" />{c.city} · {c.venue}
-        </span>
-        {c.seat && (
-          <span className="inline-flex items-center gap-1">
-            <Ticket className="h-3 w-3" />{c.seat}
-          </span>
-        )}
-      </div>
-      {c.highlight && (
-        <p className="text-sm mt-3 text-slate-600 dark:text-slate-300 leading-relaxed border-l-2 border-rose-300 dark:border-rose-800 pl-3">
-          {c.highlight}
-        </p>
-      )}
+      {c.highlight && <p className="ticket-note">{c.highlight}</p>}
     </div>
   </article>
 );

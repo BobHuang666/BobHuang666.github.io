@@ -1,16 +1,23 @@
 /** 项目数据 —— 简版（卡片）与详版（详情页）共用一份来源 */
-import type { Project, ProjectDetailData } from '@/types';
+import type { Project, ProjectDetailData } from '../types';
+
+// 详情页按词组换行，搜索和列表仍使用完整标题。
+function projectTitle(...titleParts: [string, string]) {
+  return { title: titleParts.join(''), titleParts };
+}
 
 // 首页卡片用
 export const projects: Project[] = [
   {
     id: 'ink-ruler',
     shortTitle: '墨尺作文平台',
-    title: '墨尺智慧作文教学平台',
+    ...projectTitle('墨尺智慧作文', '教学平台'),
     subtitle: '挑战杯项目 · 技术负责人',
     description:
       '面向中学生议论文写作的 AI 教学平台，对接团队训练的 LLM 实现自动批改、逻辑/语言/素材多维度评价。校赛第一名推荐至省赛，获软件著作权登记证书。',
     image: '/img/projects/inkruler.png',
+    imageSize: [1600, 740],
+    mobileImage: '/img/projects/inkruler-mobile.webp',
     imageTone: 'cardEmerald',
     tags: ['Vue3', 'TypeScript', 'Go', 'LLM', 'AI 教育'],
     link: 'https://www.inkruler.cn/',
@@ -23,11 +30,12 @@ export const projects: Project[] = [
   {
     id: 'aicv-resume',
     shortTitle: 'AiCV 简历王',
-    title: 'AiCV 简历王 微信小程序',
+    ...projectTitle('AiCV 简历王', ' 微信小程序'),
     subtitle: '实习项目 · 已上线',
     description:
       '面向大学生的 AI 简历优化平台，实习期间上线获 1000+ 用户。参与简历上传/编辑/优化流程、面试题集、用户中心、会员充值等核心模块，完成 40+ 功能点。',
     image: '/img/projects/aicv.jpg',
+    imageSize: [1280, 1280],
     imageTone: 'cardIndigo',
     tags: ['Vue3', 'uni-app', 'uView', 'SCSS', '小程序'],
     link: '', // TODO: 补小程序码或体验地址
@@ -39,11 +47,12 @@ export const projects: Project[] = [
   {
     id: 'igem-wiki',
     shortTitle: 'iGEM Wiki',
-    title: 'iGEM Wiki 前端开发',
+    ...projectTitle('iGEM Wiki', ' 前端开发'),
     subtitle: '国际基因工程机器大赛',
     description:
       '国际基因工程机器大赛 Wiki 前端设计开发，使用 HTML+CSS+JS 实现响应式布局，设计 10+ 动态模块，处理 50MB+ 科研资料可视化，获最佳 Wiki 提名 + 团队 TOP10。',
     image: '/img/projects/igem.png',
+    imageSize: [1600, 800],
     imageTone: 'cardAmber',
     tags: ['HTML', 'CSS', 'JavaScript', '响应式设计', 'iGEM'],
     link: 'https://2024.igem.wiki/bnuzh-china/',
@@ -55,11 +64,12 @@ export const projects: Project[] = [
   {
     id: 'ledger',
     shortTitle: '善堂收客系统',
-    title: '汕头存心善堂收客记录系统',
+    ...projectTitle('汕头存心善堂', '收客记录系统'),
     subtitle: '历史数据管理系统 · 全栈独立开发',
     description:
       '用于管理、搜索、统计与可视化汕头存心善堂二十世纪四十年代收客记录的数据系统，收录 8005 条历史记录、17 个字段，已在线部署可访问。',
     image: '/img/projects/ledger.png',
+    imageSize: [1600, 906],
     imageTone: 'cardSky',
     tags: ['React 19', 'TypeScript', 'FastAPI', 'Pandas', 'ECharts', '数据可视化'],
     link: 'https://bobhuang.cn/ledger/',
@@ -81,6 +91,7 @@ const base = (id: string): Project => {
 export const projectsDetail: Record<string, ProjectDetailData> = {
   'ink-ruler': {
     ...base('ink-ruler'),
+    purpose: '中学生提交议论文后，可以查看 AI 对逻辑、语言和素材的点评，对照修改痕迹打磨文章。',
     content: {
       overview: `墨尺智慧作文教学平台是面向中学生议论文写作的 AI 教学解决方案，作为「挑战杯」项目立项。我作为技术负责人，独立完成前后端架构设计与核心功能开发。
 
@@ -130,6 +141,7 @@ export const projectsDetail: Record<string, ProjectDetailData> = {
   },
   'aicv-resume': {
     ...base('aicv-resume'),
+    purpose: '大学生可以在微信里上传和编辑简历，用 AI 优化内容，再按岗位和难度挑选面试题。',
     content: {
       overview: `AiCV 简历王是一款面向大学生的 AI 简历优化微信小程序，在实习期间完成开发并上线，获得 1000+ 用户关注。
 
@@ -175,6 +187,7 @@ export const projectsDetail: Record<string, ProjectDetailData> = {
   },
   'igem-wiki': {
     ...base('igem-wiki'),
+    purpose: '用交互图表和动画展示 BNUZH-China 团队的研究成果，方便访客在手机和电脑上浏览科研资料。',
     content: {
       overview: `iGEM（国际基因工程机器大赛）是全球顶级合成生物学竞赛，每年吸引来自 40+ 国家的 400+ 支队伍参赛。作为 BNUZH-China 团队的 Wiki 组核心成员，我负责团队 Wiki 页面的前端设计与开发。
 
@@ -222,6 +235,7 @@ export const projectsDetail: Record<string, ProjectDetailData> = {
   },
   'ledger': {
     ...base('ledger'),
+    purpose: '检索汕头存心善堂在 20 世纪 40 年代的收客记录，按年龄、籍贯等字段统计和查看分布。',
     content: {
       overview: `汕头存心善堂二十世纪四十年代收客记录系统，用于管理、搜索、统计与可视化 8005 条收客记录（含 17 个字段）。后端基于 FastAPI 托管前端并暴露数据接口，前端基于 React 19 + ECharts 提供搜索、统计与可视化界面，已通过 Docker 单容器部署上线。`,
       features: [

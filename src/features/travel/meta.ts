@@ -13,7 +13,7 @@ export const TRANSPORT_META: Record<
   {
     label: string;
     icon: LucideIcon;
-    /** SVG 描边色：明暗模式下都用同一套，因此选中间明度 */
+    /** 地图、图例和行程共用随主题切换的描边颜色。 */
     color: string;
     /** stroke-dasharray */
     dash: string;
@@ -21,17 +21,17 @@ export const TRANSPORT_META: Record<
     curvature: number;
   }
 > = {
-  plane: { label: '飞机', icon: Plane, color: '#6366f1', dash: '', curvature: 0.24 },
-  train: { label: '火车', icon: Train, color: '#0ea5e9', dash: '', curvature: 0.1 },
-  car: { label: '汽车', icon: Car, color: '#f59e0b', dash: '6 3', curvature: 0.13 },
-  bus: { label: '大巴', icon: Bus, color: '#10b981', dash: '5 4', curvature: 0.13 },
-  ship: { label: '轮渡', icon: Ship, color: '#06b6d4', dash: '2 3', curvature: 0.18 },
-  walk: { label: '步行', icon: Footprints, color: '#a855f7', dash: '1 3', curvature: 0.05 },
+  plane: { label: '飞机', icon: Plane, color: 'var(--route-plane)', dash: '', curvature: 0.24 },
+  train: { label: '火车', icon: Train, color: 'var(--route-train)', dash: '', curvature: 0.1 },
+  car: { label: '汽车', icon: Car, color: 'var(--route-car)', dash: '6 3', curvature: 0.13 },
+  bus: { label: '大巴', icon: Bus, color: 'var(--route-bus)', dash: '5 4', curvature: 0.13 },
+  ship: { label: '轮渡', icon: Ship, color: 'var(--route-ship)', dash: '2 3', curvature: 0.18 },
+  walk: { label: '步行', icon: Footprints, color: 'var(--route-walk)', dash: '1 3', curvature: 0.05 },
 };
 
 /**
  * 足迹状态 → 展示元数据。
- * fill / stroke 用 Tailwind 的 fill-* / stroke-* 工具类，自动跟随暗色模式。
+ * 地图和图例共享填色类。
  */
 export const PLACE_STATUS_META: Record<
   PlaceStatus,
@@ -39,28 +39,28 @@ export const PLACE_STATUS_META: Record<
 > = {
   lived: {
     label: '住过',
-    fill: 'fill-indigo-400 dark:fill-indigo-500',
+    fill: 'map-lived',
     marker: 'text-indigo-500 dark:text-indigo-400',
     badge: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
     order: 0,
   },
   visited: {
     label: '去过',
-    fill: 'fill-emerald-300 dark:fill-emerald-600',
+    fill: 'map-visited',
     marker: 'text-emerald-500 dark:text-emerald-400',
     badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
     order: 1,
   },
   transit: {
     label: '途经',
-    fill: 'fill-amber-200 dark:fill-amber-700',
+    fill: 'map-transit',
     marker: 'text-amber-500 dark:text-amber-400',
     badge: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
     order: 2,
   },
   wishlist: {
     label: '想去',
-    fill: 'fill-slate-200 dark:fill-slate-800',
+    fill: 'map-wishlist',
     marker: 'text-slate-400 dark:text-slate-500',
     badge: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
     order: 3,
@@ -68,7 +68,7 @@ export const PLACE_STATUS_META: Record<
 };
 
 /** 未留下足迹的行政区底色 */
-export const NEUTRAL_FILL = 'fill-slate-100 dark:fill-slate-800';
+export const NEUTRAL_FILL = 'map-neutral';
 
 /** 行政区划代码前两位 → 省级名称，用于「已点亮 N 个省级行政区」统计 */
 const PROVINCE_BY_PREFIX: Record<string, string> = {

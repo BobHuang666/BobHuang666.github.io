@@ -283,12 +283,12 @@ export const uiText = {
   },
 
   fandom: {
-    title: '追星这几年',
+    title: '追星这十年',
     tabs: { idols: '喜欢的艺人', concerts: '演出记录', checkin: '打卡记录', collection: '周边收藏' },
     stats: { years: '追星年数', shows: '看过的演出', checkins: '打卡次数', collections: '收藏的周边' },
     lessons: '从他们身上学到的事',
     notice: '这些记录仅作个人留念，不用于商业用途。',
-    since: (year: string) => `从 ${year} 年开始喜欢`,
+    since: (year: string) => `from ${year}`,
     upcoming: '接下来要看的演出',
     emptyConcerts: '还没有演出记录。',
     emptyCheckIns: '还没有打卡记录。',

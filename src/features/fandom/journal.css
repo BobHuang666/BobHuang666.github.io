@@ -1,0 +1,89 @@
+.checkin-journal, .collectibles {
+  display: grid;
+  gap: var(--panel-gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.checkin-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--panel-pad);
+  padding: var(--panel-pad);
+  border-radius: .5rem var(--surface-radius) var(--surface-radius) .5rem;
+  border: 1px solid var(--line);
+  box-shadow: var(--surface-shadow);
+  background: var(--surface);
+}
+.checkin-entry time {
+  display: grid;
+  text-align: center;
+  color: var(--topic-detail);
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: .55rem;
+  min-width: 3.6rem;
+  box-shadow: 0 3px var(--surface), 0 4px var(--line);
+}
+.checkin-entry time span {
+  font-size: .85rem;
+  font-weight: 650;
+  padding: .18rem;
+  border-radius: .5rem .5rem 0 0;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.checkin-entry time strong { font: 700 1.6rem/1.55 var(--display); font-variant-numeric: tabular-nums; }
+.checkin-idol { font-size: .9rem; font-weight: 650; color: var(--topic-detail); }
+.checkin-entry h3, .collectibles h3 { font-size: var(--item-title); line-height: 1.52; font-weight: 680; }
+.checkin-entry h3 { display: flex; align-items: baseline; gap: .4rem; margin-block: .25rem .55rem; }
+.checkin-entry h3 svg { flex: none; align-self: flex-start; margin-top: .32em; color: var(--topic-detail); }
+.checkin-entry p {
+  font-size: .94rem;
+  line-height: 1.95;
+  color: var(--muted);
+  background: linear-gradient(transparent calc(100% - 1px),var(--line) 0) 0 0 / 100% 1.95em;
+}
+.collectibles .collection-piece {
+  display: grid;
+  grid-template-columns: minmax(7rem, 36%) 1fr;
+  align-items: center;
+}
+.collectibles .collection-piece:only-child {
+  grid-column: 1/-1;
+  grid-template-columns: minmax(14rem, min(32%, 21rem)) 1fr;
+}
+.collection-art {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  color: var(--topic-detail);
+  background: var(--wash);
+  min-height: 10rem;
+}
+.collection-art:has(.collection-photo) { background: #2a242c; }
+.collection-art picture, .collection-photo { width: 100%; }
+.collection-photo { aspect-ratio: 1; object-fit: contain; }
+.collection-label { padding: var(--panel-pad); }
+.collection-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: var(--warm);
+  background: var(--warm-bg);
+  padding: .2rem .62rem;
+  border-radius: .4rem;
+  margin-bottom: .75rem;
+  font-size: .84rem;
+  font-weight: 650;
+}
+.collection-piece:only-child h3 { font-size: var(--section-title); }
+.collection-piece:only-child .collection-label { padding: clamp(1.25rem, 4vw, 3.5rem); }
+.collection-label small { display: block; margin-top: 1rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: .75rem; }
+@media (max-width: 52rem) {
+  .checkin-journal, .collectibles { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 36rem) {
+  .checkin-entry { gap: .8rem; }
+  .checkin-entry time { min-width: 2.8rem; }
+  .checkin-entry time strong { font-size: 1.3rem; }
+  .collectibles .collection-piece:only-child { grid-template-columns: minmax(0,1fr); }
+  .collection-art picture { max-width: 17rem; }
+}

@@ -114,7 +114,7 @@ function Projects() {
     <h2 id="yr-project-title">一条反馈，要走多远？</h2>
     <p>从一段论证到页边的一行批注，从车把上细微的偏转到虚拟公路上的一道弯。十二月，问题移到低空。十五架无人机共用一段频谱，彼此之间，什么时候才需要通信？</p>
     {builds.map(project => <Link key={project.id} className="yr-ink" state={{from: 'year'}} to={'/projects/' + project.id}>
-      <SmartImage src={project.image} alt="" width={1280} height={613} fallbackTitle={project.title} />
+      <SmartImage src={project.image} alt="" width={project.imageSize[0]} height={project.imageSize[1]} fallbackTitle={project.title} />
       <div>
         <small>{project.role} · {project.timeline}</small>
         <h3>{project.title} <ArrowUpRight size={19} /></h3>

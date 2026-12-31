@@ -3,6 +3,7 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { sitemap } from './scripts/sitemap-plugin'
+import { sharePages } from './scripts/share-plugin'
 
 const SITE_URL = 'https://blog.bobhuang.cn/'
 
@@ -103,6 +104,7 @@ export default defineConfig({
     react(),
     routeModulePreload(),
     inlineEntryCss(),
+    sharePages(SITE_URL),
     sitemap({
       siteUrl: SITE_URL,
       routes: [
@@ -154,9 +156,9 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        // 项目封面按浏览器支持的格式缓存，避免安装时同时下载三套图片。
+        // 项目图和唱片墙仅在浏览时缓存，避免首次安装下载所有素材。
         globPatterns: ['**/*.{ico,png,svg,jpg,jpeg,webp,avif}'],
-        globIgnores: ['img/projects/**'],
+        globIgnores: ['img/projects/**', 'img/fandom/wall/**', 'share/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           // ① 导航请求（HTML）：NetworkFirst，离线时返回缓存
@@ -213,13 +215,13 @@ export default defineConfig({
               cacheableResponse: { statuses: [0, 200] },
             },
           },
-          // 项目图片没有版本号；命中时在后台刷新，兼顾再次访问与更新。
+          // 作品和艺人图片没有版本号，命中时在后台刷新。
           {
-            urlPattern: /\/img\/projects\/.*/i,
+            urlPattern: /\/img\/(?:projects|fandom\/wall)\/.*/i,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'project-images',
-              expiration: { maxEntries: 24, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              expiration: { maxEntries: 48, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
           // ⑥ 本站静态图片（/static/img/）：CacheFirst，30 天

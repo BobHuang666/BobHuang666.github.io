@@ -1,7 +1,7 @@
 /** travel 区块共用的展示原子 */
 import { uiText } from '@/data/uiText';
 import { Maximize2, Minus, Plus, type LucideIcon } from 'lucide-react';
-import { PLACE_STATUS_META, TRANSPORT_META } from '../meta';
+import { NEUTRAL_FILL, PLACE_STATUS_META, TRANSPORT_META } from '../meta';
 import { PLACE_STATUSES, TRANSPORT_MODES } from '@/types';
 import { StatPill as SharedStatPill } from '@/shared/components/ui/StatPill';
 
@@ -47,7 +47,7 @@ export const MapLegend = () => (
       ))}
       <span className="inline-flex items-center gap-1.5">
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-          <rect width="12" height="12" rx="2" className="fill-slate-100 dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700" strokeWidth="1" />
+          <rect width="12" height="12" rx="2" className={NEUTRAL_FILL} stroke="var(--map-border)" strokeWidth="1" />
         </svg>
         {uiText.travel.unvisited}
       </span>

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bob Huang · 四个页面的改版对照</title>
+<style>
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+body{font:15px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#30273d;background:#eeedf2}
+button,a,input{font:inherit;color:inherit}
+button,a{cursor:pointer;text-decoration:none}
+button{background:none;border:0;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #aa6aea;outline-offset:3px}
+[hidden]{display:none!important}
+.tools,.explain{max-width:1488px;margin:auto;padding:20px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tools b{margin-right:auto;font-size:17px}
+.switch{display:flex;border-radius:11px;background:#dedce5;padding:3px}
+.switch button{padding:6px 14px;border-radius:8px;font-size:14px;min-height:38px}
+.switch button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #30203c18;font-weight:650}
+#version button[aria-pressed=true]{background:#36234e;color:white}
+.explain{padding-top:0;align-items:baseline;gap:5px 20px;font-size:14px;color:#51465f}
+.explain strong{color:#342644}
+#stage{max-width:1440px;margin:auto;width:calc(100% - 48px)}
+#holder{margin:auto;overflow:hidden;border-radius:15px;box-shadow:0 8px 40px #291e3914}
+#view{transform-origin:top left;overflow:auto;scrollbar-width:thin;background:#fbf9fd;--paper:#fffdff;--ink:#292035;--muted:#60566c;--line:#e6dfed;--accent:#654294;--soft:#efe8f8;--on:#fff;--green:#126152;color:var(--ink);font-size:18px}
+#view.night{background:#12101d;--paper:#1e192a;--ink:#f4edff;--muted:#c7bad8;--line:#463a57;--accent:#dbc4fb;--soft:#332641;--on:#231430;--green:#9bdfcb}
+#old{display:block;width:100%}
+footer{margin:18px auto 30px;text-align:center;font-size:13px;color:#61596c;padding-inline:16px}
+footer a{text-decoration:underline}
+@media(max-width:800px){.tools,.explain{padding-inline:12px}.tools{gap:8px;padding-block:12px}.tools b{width:100%}.switch button{padding:5px 10px}#stage{width:calc(100% - 16px)}.explain{padding-bottom:12px}}
+.wrap{width:1200px;margin:auto}
+nav{border-bottom:1px solid var(--line);font-size:16px}
+nav .wrap,.row,.navlinks,.brand,.actions,.facts{display:flex;align-items:center;gap:24px}
+nav .wrap{height:74px;justify-content:space-between}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.03em;gap:11px}
+.brand img{width:36px;height:36px;border-radius:50%}
+.navlinks{gap:36px;color:var(--muted)}
+.navlinks button,nav a,.theme{min-height:44px;display:inline-flex;align-items:center}
+.navlinks button[aria-current],.navlinks :hover,.text:hover{color:var(--accent);text-decoration:underline;text-underline-offset:8px}
+.theme{width:44px;justify-content:center;border-radius:50%;font-size:24px;background:var(--soft)}
+#view h1,#view h2,#view h3{font-weight:700;line-height:1.28;letter-spacing:-.025em;text-wrap:balance}
+#view h1{font-size:52px}
+#view h2{font-size:32px}
+#view h3{font-size:22px}
+#view p{color:var(--muted);text-wrap:pretty}
+.kicker,.date{color:var(--accent);font-size:15px;letter-spacing:.035em;font-weight:600}
+.date{font:15px/1.6 Consolas,monospace;letter-spacing:0;color:var(--muted)}
+.btn,.text{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:48px;font-weight:600;font-size:16px}
+.btn{border-radius:10px;background:var(--accent);color:var(--on);padding:0 22px}
+.btn:hover{filter:brightness(1.1)}
+.text{color:var(--accent)}
+.night .theme{color:#f7d5a3}
+.city{color:#faf3ff;--line:#ffffff24;--accent:#ead6ff;--on:#231332;--muted:#d7cbe4;--soft:#362848;background:radial-gradient(ellipse at 70% 54%,#412962,transparent 55%),#1b1329}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:35px;padding-block:32px 46px}
+#view .hero h1{font:730 96px/1.13 "Segoe UI",sans-serif;letter-spacing:-.067em;margin:15px 0 22px}
+.hero p{font-size:21px;line-height:1.78;margin-bottom:28px}
+.portal{position:relative;display:grid;min-height:418px;align-items:end;isolation:isolate}
+.portal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;mask-image:radial-gradient(ellipse 63% 65%,#000 52%,transparent 90%);transition:transform 220ms}
+.portal:hover img{transform:scale(1.025)}
+.portal .kicker{position:absolute;top:12px;left:0;font-weight:400;color:#eccb96}
+.portal button{justify-self:center;display:flex;align-items:center;gap:24px;background:#261b37ed;border:1px solid #b79cd963;padding:12px 22px;border-radius:32px;font-size:16px}
+.portal button:hover{border-color:#eccb96}
+.portal em{font-style:normal;color:#f0ca94}
+.digest{display:grid;grid-template-columns:1.25fr 1fr;gap:84px;padding-top:44px}
+.row{justify-content:space-between}
+.story,.work{padding-block:20px;display:grid;align-items:center;gap:22px;border-top:1px solid var(--line)}
+.story{grid-template-columns:70px 1fr auto}
+.work{grid-template-columns:155px 1fr;text-align:left;width:100%}
+.work img{width:100%;border-radius:9px;border:1px solid var(--line)}
+.digest .row{margin-bottom:16px}
+.story:hover,.work:hover{color:var(--accent)}
+.sub{font-size:15px;color:var(--muted)}
+.inner{padding-top:44px}
+.case{display:grid;grid-template-columns:.87fr 1.13fr;gap:52px;align-items:center;padding-top:32px}
+.case h1{margin:16px 0 22px}
+#view .case h1{font-size:46px}
+.case p{max-width:27em;line-height:1.85}
+.facts{gap:12px 24px;flex-wrap:wrap;font-size:16px;margin:24px 0}
+.facts span{border-left:2px solid var(--accent);padding-left:12px}
+.cover{background:#e1ede8;padding:38px 28px;border-radius:18px}
+.cover img{width:100%;display:block;box-shadow:0 12px 28px #15352721;border-radius:8px}
+.case-bottom{display:grid;grid-template-columns:1fr 1fr;gap:68px;margin:50px 0;padding-top:42px;border-top:1px solid var(--line)}
+.case-bottom h2{margin:9px 0 16px}
+.heading{padding:12px 0 32px}
+.heading h1{margin:7px 0 12px}
+.record{width:970px}
+.record-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px}
+.record-head input{width:300px;height:48px;padding:0 15px;border:1px solid var(--muted);border-radius:10px;color:inherit;background:var(--paper)}
+.entry{display:grid;grid-template-columns:120px 1fr auto;align-items:baseline;gap:22px;padding:30px 20px;border-bottom:1px solid var(--line)}
+.entry[data-hit]{background:var(--soft);border-left:4px solid var(--accent)}
+.entry p{font-size:16px;margin-top:8px}
+.medal{font-weight:700;color:var(--accent)}
+#travel .kicker{color:var(--green)}
+.atlas{display:grid;grid-template-columns:1.65fr 1fr;background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cartography{position:relative;background:#fcfcff}
+.cartography img{width:100%;display:block;aspect-ratio:1.22}
+#view.night .cartography img{filter:invert(.93) hue-rotate(170deg)}
+.pin{position:absolute;padding:2px 9px;border-radius:6px;background:#252139;color:white;font-size:14px}
+.route{padding:34px;align-self:center}
+.route h2{margin-block:16px 10px}
+.route ol{list-style:none;padding:0;margin:24px 0}
+.route li{padding:13px 0;border-top:1px solid var(--line);font-size:16px}
+.route li span{color:var(--muted);float:right}
+.route .text{margin-top:12px}
+.credit{padding-block:9px;font-size:13px}
+@media(prefers-reduced-motion:reduce){.portal:hover img{transform:none}}
+</style>
+<style>
+.phone#view{font-size:16px;scrollbar-width:none}
+.phone .wrap{width:auto;margin-inline:18px}
+.phone nav .wrap{height:60px;gap:6px}
+.phone .brand{font-size:17px;gap:7px}
+.phone .brand img{width:30px;height:30px}
+.phone .navlinks{gap:14px;font-size:14px}
+.phone .navlinks a,.phone .navlinks button:first-child{display:none}
+.phone .theme{width:38px;min-height:38px;font-size:21px}
+.phone#view h1{font-size:31px}
+.phone#view h2{font-size:23px}
+.phone#view h3{font-size:18px}
+.phone .kicker,.phone .sub,.phone .date{font-size:14px}
+.phone .btn,.phone .text{font-size:15px;min-height:44px}
+.phone .btn{padding-inline:16px}
+.phone .hero,.phone .digest,.phone .case,.phone .case-bottom,.phone .atlas{display:block}
+.phone .hero{padding:28px 0 22px}
+.phone#view .hero h1{font-size:53px;margin:6px 0 10px}
+.phone .hero p{font-size:16px;margin:0 0 14px}
+.phone .portal{min-height:236px;margin-top:12px}
+.phone .portal .kicker{font-size:13px}
+.phone .portal button{gap:12px;font-size:14px;padding:10px 14px;min-height:44px}
+.phone .digest{padding:18px 0}
+.phone .digest .row{margin-bottom:8px}
+.phone .story{grid-template-columns:48px 1fr auto;gap:10px;padding:14px 0}
+.phone .work{grid-template-columns:108px 1fr;gap:14px}
+.phone .digest section+section{margin-top:24px}
+.phone .actions{gap:16px}
+.phone .inner{padding-top:16px}
+.phone .case{padding-top:14px}
+.phone .case h1{margin:10px 0 14px}
+.phone .facts{gap:14px;font-size:14px;margin:16px 0}
+.phone .cover{padding:18px 12px;margin:24px 0}
+.phone .case-bottom{padding-top:18px;margin-top:22px}
+.phone .case-bottom section{margin-bottom:24px}
+.phone .heading{padding:12px 0 20px}
+.phone .record-head{gap:12px}
+.phone .record-head input{width:222px}
+.phone .entry{grid-template-columns:1fr auto;gap:8px;padding:18px 12px 14px}
+.phone .entry>div{grid-area:2/1/3/3}
+.phone .entry p{font-size:14px}
+.phone .route{padding:18px}
+.phone .route h2{margin:6px 0}
+.phone .route ol{margin:14px 0 0}
+.phone .route li{font-size:14px}
+.phone .pin{font-size:12px}
+</style>
+<header class="tools">
+<b>Bob Huang　/　界面对照稿</b>
+<div class="switch" id="pages" role="group" aria-label="对照页面">
+<button data-page="home">主城</button><button data-page="project">墨尺项目</button><button data-page="awards">获奖记录</button><button data-page="travel">足迹地图</button>
+</div>
+<div class="switch" id="device" role="group" aria-label="画布尺寸"><button data-size="wide">桌面</button><button data-size="phone">手机</button></div>
+<div class="switch" id="version" role="group" aria-label="版本"><button data-ver="old">现状</button><button data-ver="new">提案</button></div>
+</header>
+<div class="explain" aria-live="polite"><strong id="take"></strong><span id="reason"></span></div>
+<main id="stage"><div id="holder"><div id="view" tabindex="0" aria-label="预览画布，可上下滚动">
+<img id="old" hidden alt="当前站点首屏截图">
+<div id="proposal">
+<div id="top">
+<nav aria-label="提案页面">
+<div class="wrap"><button class="brand" data-go="home"><img src="../../public/static/img/avatar.webp" alt="">Bob Huang</button>
+<div class="navlinks"><button data-go="home">主城</button><a href="https://blog.bobhuang.cn/#/blog" target="_blank" rel="noopener">文章 ↗</a><button data-go="project">项目</button><button data-go="awards">荣誉</button><button data-go="travel">足迹</button></div>
+<button class="theme" aria-label="切换深浅色" aria-pressed="false">☾</button></div>
+</nav>
+<div class="wrap hero" id="hero">
+<div><div class="kicker">北京师范大学　/　人工智能</div>
+<h1>Bob Huang</h1>
+<p>我做 AI 应用，也写代码之外的事。<br>从中学生的作文批改，到去南京打比赛。</p>
+<div class="actions"><button class="btn" data-go="project">看墨尺项目　→</button><a class="text" href="https://blog.bobhuang.cn/#/blog" target="_blank" rel="noopener">读文章 ↗</a></div></div>
+<div class="portal"><img alt="" src="../../public/static/img/transfer-station.webp"><span class="kicker">✦　主城传送门</span><button data-go="travel" data-trip="yes"><em>这次去南京</em>ICPC 区域赛　→</button></div>
+</div>
+</div>
+<div class="wrap digest" id="home">
+<section><div class="row"><h2>最近写的文章</h2><a class="text" href="https://blog.bobhuang.cn/#/blog" target="_blank" rel="noopener">全部文章 ↗</a></div>
+<a class="story" target="_blank" rel="noopener" href="https://blog.bobhuang.cn/#/blog/保研完了干什么好"><span class="date">09.17</span><strong>保研完了干什么好</strong><span class="sub">随笔 ↗</span></a>
+<a class="story" target="_blank" rel="noopener" href="https://blog.bobhuang.cn/#/blog/一点摘录"><span class="date">09.11</span><strong>一点摘录</strong><span class="sub">学习笔记 ↗</span></a>
+<a class="story" target="_blank" rel="noopener" href="https://blog.bobhuang.cn/#/blog/实习感悟"><span class="date">08.31</span><strong>腾讯实习</strong><span class="sub">随笔 ↗</span></a>
+</section>
+<section><div class="row"><h2>代表项目</h2><button class="text" data-go="project">看复盘 →</button></div>
+<button class="work" data-go="project"><img src="../../public/img/projects/inkruler.webp" alt=""><span><strong>墨尺智慧作文教学平台</strong><br><span class="sub">技术负责人 · 校赛第一名</span></span></button>
+<button class="text" data-go="awards">查看获奖记录 →</button></section>
+</div>
+<div class="wrap inner" id="project" hidden>
+<button class="text" data-go="home">←　返回主城</button>
+<div class="case">
+<section><div class="kicker">挑战杯　/　2026.01 — 03</div><h1>墨尺智慧作文教学平台</h1>
+<p>我负责前后端架构和核心功能，把团队训练的模型接入作文批改流程，让学生对照修改痕迹，查看论证、语言和素材建议。</p>
+<div class="facts"><span>校赛第一名</span><span>获软件著作权登记证书</span></div>
+<div class="actions"><a class="btn" href="https://www.inkruler.cn/" target="_blank" rel="noopener">体验墨尺 ↗</a><a class="text" target="_blank" rel="noopener" href="https://github.com/BobHuang666/ink-ruler">查看源码 ↗</a></div></section>
+<figure class="cover"><img src="../../public/img/projects/inkruler.webp" alt="墨尺平台首页，提供作文批改、素材和训练入口"></figure>
+</div>
+<div class="case-bottom">
+<section><span class="kicker">01　/　可靠性</span><h2>模型响应慢，批改怎么继续？</h2><p>把模型调用收进统一接口，在接口层处理超时、重试和降级。上层批改流程只需要关心返回的结果。</p></section>
+<section><span class="kicker">02　/　检索</span><h2>如何在千余条古籍中找素材？</h2><p>用倒排索引查找关键词，再用向量检索补充语义相关的内容。学生既可以输入原文，也可以按意思找素材。</p></section>
+</div>
+</div>
+<div class="wrap inner record" id="awards" hidden>
+<div class="heading"><span class="kicker">角色档案　/　Bob Huang</span><h1>获奖记录</h1><p>程序设计、学科竞赛与其他荣誉</p></div>
+<div class="record-head"><input id="filter" type="search" aria-label="筛选示例奖项" value="ICPC" placeholder="搜索比赛或城市"><span id="count" class="sub" aria-live="polite"></span></div>
+<article class="entry" data-hit><time class="date">2026.11.08</time><div><h3>ICPC 亚洲区域赛 · 南京</h3><p>国际大学生程序设计竞赛　/　ICPC 基金会</p><button class="text" data-go="travel" data-trip="yes">沿着参赛路线看南京 →</button></div><span class="medal">铜奖</span></article>
+<article class="entry"><time class="date">2026.04.11</time><div><h3>ICPC 全国邀请赛 · 深圳</h3><p>国际大学生程序设计竞赛　/　ICPC 基金会</p></div><span class="medal">铜奖</span></article>
+<article class="entry"><time class="date">2024.10</time><div><h3>iGEM 国际基因工程机器大赛</h3><p>全球 TOP 10 · 最佳 Wiki 提名</p></div><span class="medal">金奖</span></article>
+<button class="text" id="clear">清空筛选</button>
+</div>
+<div class="wrap inner" id="travel" hidden>
+<div class="heading"><span class="kicker">足迹地图　/　中国</span><h1>我去过的地方</h1><p>33 座城市　·　15 个省级行政区</p></div>
+<div class="atlas">
+<figure class="cartography"><img src="assets/china.png" id="map" alt="中国足迹总览"><div id="labels" hidden><span class="pin" style="top:15%;left:61%">南京</span><span class="pin" style="top:78%;right:61%">珠海</span><span class="pin" style="top:70%;left:56%">揭阳</span></div></figure>
+<section class="route"><span class="kicker" id="scope">精选行程</span><h2>去南京打 ICPC</h2><p>2026.11.06 — 11.11　·　2,181 km</p>
+<ol><li>珠海　→　南京<span>11.06　飞机</span></li><li>南京　→　揭阳<span>11.11　飞机</span></li></ol>
+<button class="btn" id="route">只看这条路线</button><br><button class="text" data-go="awards">查看南京站获奖记录 →</button>
+</section></div>
+<p class="credit">底图来自阿里云 DataV.GeoAtlas 和 Natural Earth。边界已简化，仅供浏览。</p>
+</div>
+</div>
+</div></div></main>
+<footer>现状为本地首屏截图，提案为可滚动的局部原型。可试用 ☾、荣誉筛选和路线切换，↗ 将打开外部网站。<a href="../UI-UX-AUDIT.md">阅读完整评审</a></footer>
+<script>
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const notes={
+ home:['给传送门一个具体目的地','用南京参赛行程串起个人故事，把项目和文章并排展示。'],
+ project:['先看贡献和结果，再读技术取舍','把重复的概述和角色压成一个段落，让截图和解决方案提早出现。'],
+ awards:['搜索结果落到具体奖项','示例选中南京站。试试搜索「深圳」，或从南京铜奖进入参赛行程。'],
+ travel:['地图和路线放在一起','把年份等高级筛选移出首屏主路径。点击「只看这条路线」，可在总览和南京行程之间切换。']
+}
+let page='home',size=innerWidth<760?'phone':'wide',version='new',trip=false
+function scale(){
+ const phone=size==='phone',w=phone?390:1440,h=phone?844:900,k=Math.min(1,$('#stage').clientWidth/w)
+ Object.assign($('#view').style,{width:w+'px',height:h+'px',transform:'scale('+k+')'})
+ Object.assign($('#holder').style,{width:w*k+'px',height:h*k+'px'})
+}
+function route(){
+ $('#map').src='assets/'+(trip?'nanjing':'china')+'.png'
+ $('#map').alt=trip?'南京参赛行程，从珠海经南京到揭阳':'中国足迹总览'
+ $('#labels').hidden=!trip
+ $('#scope').textContent=trip?'当前路线':'精选行程'
+ $('#route').textContent=trip?'回到全部足迹':'只看这条路线'
+}
+function filter(){
+ const q=$('#filter').value.trim().toLowerCase()
+ let n=0
+ for(const entry of all('.entry')){
+  entry.hidden=!entry.textContent.toLowerCase().includes(q)
+  if(!entry.hidden)n++
+ }
+ $('#count').textContent=n+' / 3 项示例'
+ $('#clear').hidden=!q
+}
+function render(){
+ for(const [key,value] of Object.entries({page,size,ver:version})){
+  for(const el of all('[data-'+key+']'))el.setAttribute('aria-pressed',el.dataset[key]===value)
+ }
+ for(const el of all('nav button[data-go]')){
+  if(el.dataset.go===page)el.setAttribute('aria-current','page')
+  else el.removeAttribute('aria-current')
+ }
+ for(const name of Object.keys(notes))$('#'+name).hidden=page!==name
+ $('#old').hidden=version==='new'
+ $('#proposal').hidden=version==='old'
+ $('#old').src='assets/'+size+'-'+page+'.jpg'
+ $('#view').classList.toggle('phone',size==='phone')
+ $('#top').classList.toggle('city',page==='home')
+ $('#hero').hidden=page!=='home'
+ $('#take').textContent=notes[page][0]
+ $('#reason').textContent=notes[page][1]
+ scale()
+ route()
+ filter()
+ $('#view').scrollTop=0
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button')
+ if(!el)return
+ const d=el.dataset
+ if(d.page||d.go){
+  page=d.page||d.go
+  trip=!!d.trip
+  if(page==='awards')$('#filter').value='ICPC'
+ }else if(d.size)size=d.size
+ else if(d.ver)version=d.ver
+ else if(el.matches('.theme')){
+  const dark=$('#view').classList.toggle('night')
+  el.setAttribute('aria-pressed',dark)
+  el.textContent=dark?'☀':'☾'
+  return
+ }else if(el.id==='route'){trip=!trip;route();return}
+ else if(el.id==='clear'){$('#filter').value='';filter();$('#filter').focus();return}
+ else return
+ render()
+ if(d.go){$('#view').focus({preventScroll:true});$('#stage').scrollIntoView({block:'nearest'})}
+})
+$('#filter').addEventListener('input',filter)
+addEventListener('resize',scale)
+render()
+</script>
+</html>

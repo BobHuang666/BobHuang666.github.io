@@ -3,6 +3,7 @@ import { useReadingPosition } from './useReadingPosition';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { DetailBackLink } from '@/shared/components/ui/DetailBackLink';
+import { SharePreview } from '@/shared/components/ui/SharePreview';
 import { useRestoringPosition } from '@/hooks/usePageMemory';
 import { ScanLine } from 'lucide-react';
 import { uiText } from '@/data/uiText';
@@ -48,6 +49,7 @@ const BlogDetailPage = () => {
         <header className="reader-header" data-category={post.category}>
           <div className="reader-controls">
             <DetailBackLink to={journal} label={uiText.common.backToList} />
+            <SharePreview key={post.id} kind="blog" id={post.id} title={post.title} />
             <button type="button" className="reader-focus" aria-pressed={focused} onClick={() => setFocused(!focused)}>
               <ScanLine size={16} aria-hidden="true" />{focused ? uiText.blog.leaveFocus : uiText.blog.focusReading}
             </button>

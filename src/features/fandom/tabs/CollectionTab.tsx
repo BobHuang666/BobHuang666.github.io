@@ -3,6 +3,7 @@ import { uiText } from '@/data/uiText';
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Crown, Gift } from 'lucide-react';
+import { SmartImage } from '@/shared/components/ui/SmartImage';
 import { collections, type CollectionCategory } from '@/data/fandom';
 import { useSearchParams } from 'react-router-dom';
 import { categoryIcons, collectionCategoryMeta, rarityMeta } from '@/features/fandom/meta';
@@ -57,15 +58,16 @@ export const CollectionTab = () => {
               className="collection-piece"
             >
               <div className="collection-art">
-                <Icon size={36} />
-                {c.rarity === 'legend' && (
-                  <Crown className="absolute top-2 right-2 h-4 w-4 text-amber-200 drop-shadow" />
-                )}
+                {c.productImage ? (
+                  <SmartImage src={c.productImage} alt={c.name + '产品示意图'} autoModernFormats={false}
+                    width={640} height={640} className="collection-photo" />
+                ) : <Icon size={36} aria-hidden="true" />}
+              </div>
+              <div className="collection-label">
                 <span className="collection-stamp">
+                  {c.rarity === 'legend' && <Crown size={15} aria-hidden="true" />}
                   {rarity.label}
                 </span>
-              </div>
-              <div className="p-3">
                 <h3 className="font-semibold">{c.name}</h3>
                 <div className="flex flex-wrap items-center justify-between gap-1 mt-1">
                   <span className="text-sm text-[var(--topic-detail)] truncate">{c.idol}</span>
@@ -74,6 +76,7 @@ export const CollectionTab = () => {
                 {c.note && (
                   <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-snug">{c.note}</p>
                 )}
+                {c.productImage && <small>产品示意图</small>}
               </div>
             </motion.div>
           );

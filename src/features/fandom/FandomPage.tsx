@@ -18,6 +18,7 @@ import { IdolsTab } from './tabs/IdolsTab';
 import { ConcertsTab } from './tabs/ConcertsTab';
 import { CheckInTab } from './tabs/CheckInTab';
 import { CollectionTab } from './tabs/CollectionTab';
+import './journal.css';
 
 type TabId = 'idols' | 'concerts' | 'checkin' | 'collection';
 

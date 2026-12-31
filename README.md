@@ -12,11 +12,11 @@
 
 | 路由 | 页面 | 说明 |
 | --- | --- | --- |
-| `/` | **主城** | Hero / 公告 / 项目 / 博客 / 奖项 / 技能 / 联系 |
+| `/` | **主城** | 精选行程 / 近作与公告 / 项目 / 成就 / 技能 / 支线 |
 | `/profile` | **角色档案** | 五 Tab 简历：基本信息 / 奖项 / 实习 / 经历 / 科研 |
-| `/projects/:id` | 项目详情 | 概述 / 功能 / 技术栈 / 挑战 / 方案 / 成果 / 复盘 |
-| `/blog` · `/blog/:id` | **游戏攻略** | Markdown 博客：搜索 / 分类 / 标签 / TOC / 代码高亮 / giscus 评论 |
-| `/travel` | **足迹地图** | 中国 & 世界地图，足迹点亮 + 出行路线动画 |
+| `/projects/:id` | 项目详情 | 个人贡献 / 关键决策 / 背景 / 功能 / 技术栈 / 成果 / 复盘 |
+| `/blog` · `/blog/:id` | **攻略日志** | 搜索 / 分类 / 标签 / 目录 / 专注阅读 / 上次进度 / giscus 评论 |
+| `/travel` | **足迹地图** | 中国与世界地图 / 地点印章 / 年份筛选与回放 / 行程详情 |
 | `/fandom` | **追星日记** | 偶像墙 / 演唱会 / 线下打卡 / 周边收藏 |
 | `/friends` | **友人帐** | 友情链接 + 申请流程 + 加密名片生成 |
 | `/500` · `*` | 兜底页 | 500 错误页；404 内置弹弹球小游戏 |
@@ -32,6 +32,12 @@ npm run preview      # 预览构建产物
 npm run check        # typecheck + lint
 npm run size         # 打包体积报告（需先 build）
 ```
+
+## 界面与回归检查
+
+[改版后的页面、测试结果与维护说明](docs/UI-UX-IMPLEMENTATION.md) · [原始评审与对照稿](docs/UI-UX-AUDIT.md)
+
+在已有 Python Playwright 和 Chromium 的环境中运行 `python scripts/ui-smoke.py`。默认启动临时本地服务器检查已构建的 `dist/`，也可设置 `UI_BASE_URL` 指向开发服务器。覆盖手机菜单、搜索跳转、地图视野恢复、项目与文章返回、键盘阅读、复制失败以及追星栏目切换。
 
 ## 架构
 
@@ -100,4 +106,5 @@ CARD_PASSWORD=你的口令 npm run gen:card     # PowerShell: $env:CARD_PASSWORD
 | --- | --- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 分层规则、依赖方向、文件放置与注释约定 —— 参与开发前必读 |
 | [docs/CI-CD.md](docs/CI-CD.md) | 流水线、质量基线、飞书告警配置 |
+| [docs/OPTIMIZATION-PLAN.md](docs/OPTIMIZATION-PLAN.md) | 下一轮优化计划、性能基线和验收方法 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 迭代规划与版本历史 |

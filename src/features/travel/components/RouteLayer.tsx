@@ -101,8 +101,7 @@ export const RouteLayer = ({
                 <mpath href={`#route-${seg.id}`} />
               </animateMotion>
               <g transform={`scale(${scale})`}>
-                {/* 白色底衬保证图标在深色底图上也能看清 */}
-                <circle r="8" fill="#fff" opacity="0.92" />
+                <circle r="8" fill="var(--surface)" opacity="0.96" />
                 <g transform="translate(-7 -7)">
                   <Icon size={14} color={meta.color} strokeWidth={2.5} />
                 </g>

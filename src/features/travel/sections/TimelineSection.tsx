@@ -35,16 +35,10 @@ export const TimelineSection = ({
     <section className="trip-history space-y-3">
       <GroupHeading title={uiText.travel.trips} count={trips.length} unit="次" />
 
-      <div className="space-y-3">
+      <div>
         {trips.map((trip) => {
           const legs = segByTrip.get(trip.id) ?? [];
           const km = legs.reduce((sum, s) => sum + s.km, 0);
-          const stops = legs.flatMap((leg, i) => [
-            ...(legs[i - 1]?.to.place.id === leg.from.place.id
-              ? []
-              : [leg.from.place.region || leg.from.place.name]),
-            leg.to.place.region || leg.to.place.name,
-          ]);
           const opened = selectedTripId === trip.id;
 
           return (
@@ -64,17 +58,42 @@ export const TimelineSection = ({
                     aria-controls="travel-map"
                     onClick={() => onSelectTrip(opened ? null : trip.id)}
                   >
-                    <MapPin aria-hidden="true" size={18} />
+                    <MapPin aria-hidden="true" size={19} />
                     {trip.title}
                     <span className="sr-only">{opened ? '返回地图总览' : '在地图上查看'}</span>
                   </button>
                 </h3>
-                {legs.length === trip.legs.length && <strong>{km.toLocaleString()} km</strong>}
+                {legs.length === trip.legs.length && (
+                  <strong className="trip-distance">
+                    <svg aria-hidden="true" viewBox="0 0 36 20" width="36" height="20" fill="none" stroke="currentColor">
+                      {[4, 10, 16].map(y => <path key={y} d={`M0 ${y} q9 -5 18 0 t18 0`} />)}
+                    </svg>
+                    {km.toLocaleString()} km
+                  </strong>
+                )}
               </header>
               <p className="trip-period">
-                {trip.scope === 'china' ? '中国' : '世界'} · {trip.dateRange[0]} — {trip.dateRange[1]}
+                <span>{trip.scope === 'china' ? '中国' : '世界'}</span>
+                {trip.dateRange[0]} — {trip.dateRange[1]}
               </p>
-              {stops.length > 0 && <p className="trip-stops">{stops.join(' → ')}</p>}
+              {legs.length > 0 && (
+                <ol className="trip-stops" aria-label="行程路线">
+                  {legs.map(({ id, from, to, leg }, i) => {
+                    const { icon: Icon, label } = TRANSPORT_META[leg.transport];
+                    const startsRoute = legs[i - 1]?.to.place.id !== from.place.id;
+                    return (
+                      <li key={id}>
+                        {startsRoute && <span>{from.place.region || from.place.name}</span>}
+                        <span className="trip-connection" style={{ color: TRANSPORT_META[leg.transport].color }}>
+                          <Icon aria-hidden="true" size={16} />
+                          <span className="sr-only">{label}前往</span>
+                        </span>
+                        <span>{to.place.region || to.place.name}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
               {legs.length > 0 && (
                 <details>
                   <summary>

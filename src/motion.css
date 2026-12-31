@@ -1,0 +1,37 @@
+/* 交互只改变绘制属性，保持键盘焦点和滚动位置。 */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.site-button, .btn-primary, .btn-outline, .filter-chip, .mission-option,
+      .site-nav-link, .topic-tab-strip button, .section-pager button, .map-controls button,
+      .copy-action, .site-topic-links a, .hero-social, .site-related-link, .friend-card,
+      .featured-project, .story-line, .skill-stories a, .trip-record, .journal-row) {
+    transition-property: background-color, color, border-color, box-shadow, translate;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+  }
+  :is(.site-button, .btn-primary, .btn-outline, .filter-chip, .mission-option, .copy-action,
+      .map-controls button, .topic-tab-strip button, .section-pager button, .hero-social,
+      .site-related-link, .friend-card, .featured-project):not(:disabled):active {
+    translate: 0 1px;
+    transition-duration: 65ms;
+  }
+  /* 路由或栏目内容挂载时淡入，筛选、翻页时保持主体稳定。 */
+  #main-content > .site-page, #main-content > div > .site-page,
+  .topic-content > :nth-child(2), .site-topic-links[data-open="true"] {
+    animation: content-enter 180ms ease-out;
+  }
+  img[data-loaded="true"] { animation: image-enter 220ms ease-out; }
+  .trip-record summary svg, .year-picker summary svg, .brand-mark svg,
+  .year-invitation svg:last-child, .friend-card .friend-arrow, .featured-project > svg {
+    transition: transform 190ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.site-related-link, .friend-card, .featured-project, .skill-stories a):hover:not(:active) {
+      translate: 0 -2px;
+    }
+    .site-brand:hover .brand-mark svg { transform: rotate(-20deg); }
+    .year-invitation:hover svg:last-child, .friend-card:hover .friend-arrow,
+    .featured-project:hover > svg { transform: translate(2px,-2px); }
+  }
+}
+@keyframes content-enter { from { opacity: .68; } to { opacity: 1; } }
+@keyframes image-enter { from { opacity: .36; } to { opacity: 1; } }

@@ -19,10 +19,13 @@ export interface Project {
   shortTitle?: string;
   id: string;
   title: string;
+  titleParts: [string, string];
   subtitle?: string;
   description: string;
   /** 可选：项目封面图，不存在则降级为渐变色块 */
   image?: string;
+  imageSize: [width: number, height: number];
+  mobileImage?: string;
   /** 封面图缺失时的渐变 fallback：语义名，由 gradient() 映射为类名 */
   imageTone?: GradientTone;
   tags: string[];
@@ -35,6 +38,7 @@ export interface Project {
 }
 
 export interface ProjectDetailData extends Project {
+  purpose: string;
   content: {
     overview: string;
     features: string[];

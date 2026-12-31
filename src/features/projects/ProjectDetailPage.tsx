@@ -1,4 +1,5 @@
 import { DetailBackLink } from '@/shared/components/ui/DetailBackLink';
+import { SharePreview } from '@/shared/components/ui/SharePreview';
 import { ProjectMark } from '@/shared/components/ui/ProjectMark';
 import { awards, awardPath } from '@/data/awards';
 import { experiences } from '@/data/profile';
@@ -11,8 +12,9 @@ import {
   Database,
   Shield,
   Zap,
-  Users,
-  Calendar,
+  Trophy,
+  Lightbulb,
+  UserRound,
   ChevronDown,
   ExternalLink,
   Github,
@@ -20,18 +22,18 @@ import {
 } from 'lucide-react';
 import { getProjectDetail } from '@/data/projects';
 import { uiText } from '@/data/uiText';
-import { gradient } from '@/utils/gradients';
 import { jumpToHeading } from '@/utils/scroll';
-import { SmartImage } from '@/shared/components/ui/SmartImage';
+import { ProjectCover } from './ProjectCover';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 const SECTIONS = [
-  { id: 'challenges', title: uiText.project.sections.challenges, icon: Zap },
+  { id: 'results', title: uiText.project.sections.results, icon: Trophy },
   { id: 'overview', title: '项目背景', icon: Globe },
+  { id: 'contribution', title: '个人分工', icon: UserRound },
   { id: 'features', title: uiText.project.sections.features, icon: Code2 },
+  { id: 'challenges', title: uiText.project.sections.challenges, icon: Zap },
   { id: 'techStack', title: uiText.project.sections.techStack, icon: Database },
-  { id: 'results', title: uiText.project.sections.results, icon: Users },
-  { id: 'lessons', title: uiText.project.sections.lessons, icon: Calendar },
+  { id: 'lessons', title: uiText.project.sections.lessons, icon: Lightbulb },
 ] as const;
 
 const TECH_COLUMNS = [
@@ -46,13 +48,13 @@ const projectIndex = '/?section=projects';
 const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
   const projectData = getProjectDetail(id);
-  const [activeSection, setActiveSection] = useState<(typeof SECTIONS)[number]['id']>('challenges');
+  const [activeSection, setActiveSection] = useState<(typeof SECTIONS)[number]['id']>(SECTIONS[0].id);
 
   usePageMeta(projectData?.title ?? uiText.project.missing, projectData?.description);
 
   useEffect(() => {
     const update = () => {
-      let current: typeof activeSection = 'challenges';
+      let current: typeof activeSection = SECTIONS[0].id;
       for (const section of SECTIONS) {
         const element = document.getElementById(section.id);
         if (element && element.getBoundingClientRect().top <= 135) current = section.id;
@@ -97,19 +99,21 @@ const ProjectDetail = () => {
 
   return (
     <div className="site-container site-page case-study" data-project={projectData.id}>
-      <DetailBackLink to={`${projectIndex}&project=${encodeURIComponent(projectData.id)}`} label={uiText.project.backToProjects} />
+      <div className="reader-controls">
+        <DetailBackLink to={`${projectIndex}&project=${encodeURIComponent(projectData.id)}`} label={uiText.project.backToProjects} />
+        <SharePreview key={projectData.id} kind="projects" id={projectData.id} title={projectData.title} />
+      </div>
       <div className="case-header">
         <header>
           <div className="case-kicker">
             <ProjectMark id={projectData.id} />
-            <p>
-              {projectData.role} · {projectData.timeline}
-            </p>
+            <strong>{projectData.highlight ?? projectData.subtitle}</strong>
           </div>
-          <h1 className="page-title">{projectData.title}</h1>
-          <p className="case-intro">{projectData.contribution}</p>
-          <strong className="case-result">{projectData.highlight}</strong>
-          <div className="flex flex-wrap items-center gap-3">
+          <h1 className="page-title">
+            {projectData.titleParts[0]}<wbr />{projectData.titleParts[1]}
+          </h1>
+          <p className="case-intro">{projectData.purpose}</p>
+          <div className="case-actions">
             {projectData.link && (
               <a
                 href={projectData.link}
@@ -130,32 +134,24 @@ const ProjectDetail = () => {
                 <Github size={16} aria-hidden="true" /> {uiText.project.source}
               </a>
             )}
+            {award && (
+              <Link className="site-text-link" to={awardPath(award.id)}>
+                相关获奖记录 →
+              </Link>
+            )}
+            {experience && (
+              <Link className="site-text-link" to="/profile?tab=internship&project=aicv-resume">
+                AiCV 实习经历 →
+              </Link>
+            )}
           </div>
-          {award && (
-            <Link className="site-text-link inline-block mt-4" to={awardPath(award.id)}>
-              相关获奖记录 →
-            </Link>
-          )}
-          {experience && (
-            <Link className="site-text-link inline-block mt-4" to="/profile?tab=internship&project=aicv-resume">
-              AiCV 实习经历 →
-            </Link>
-          )}
+          <dl className="case-facts">
+            {projectData.role && <div><dt>我的角色</dt><dd>{projectData.role}</dd></div>}
+            {projectData.timeline && <div><dt>项目周期</dt><dd>{projectData.timeline}</dd></div>}
+          </dl>
         </header>
 
-        <div className="project-cover">
-          <SmartImage
-            src={projectData.image}
-            alt={projectData.title}
-            fallbackTitle={projectData.title}
-            fallbackGradient={gradient(projectData.imageTone)}
-            zoomable
-            loading="eager"
-            width={1280}
-            height={projectData.id === 'aicv-resume' ? 1280 : 613}
-            className="project-cover-image"
-          />
-        </div>
+        <ProjectCover key={projectData.id} project={projectData} zoomable />
       </div>
       <div className="project-layout">
         <aside>
@@ -186,8 +182,8 @@ const ProjectDetail = () => {
                     </li>
                   ))}
                 </ol>
-              ) : id === 'overview' ? (
-                <p className="whitespace-pre-line leading-relaxed">{content.overview}</p>
+              ) : id === 'overview' || id === 'contribution' ? (
+                <p className="whitespace-pre-line">{id === 'overview' ? content.overview : projectData.contribution}</p>
               ) : id === 'techStack' ? (
                 <div className="case-tools">
                   {TECH_COLUMNS.map(({ title, icon: Icon, key }) => (
