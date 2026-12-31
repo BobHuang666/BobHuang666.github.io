@@ -105,7 +105,7 @@ npx skills add vercel-labs/agent-skills@web-design-guidelines
 - [site.css](../src/site.css) 定义全站明暗色、字体、页宽和交互状态。[sections.css](../src/sections.css) 管理专题和内容页面，[home.css](../src/features/home/home.css) 管理主城场景。新页面可复用 `PageIntro`、`SectionTabs`、`Chip`、`StatPill` 和 `CopyButton`。
 - 通过 [awards.ts](../src/data/awards.ts) 的稳定 ID、`tripId` 和 `projectId` 连接对应经历。给实习添加项目关联时维护 [profile.ts](../src/data/profile.ts)。保留原有 ID，以免旧链接失效。
 - 搜索面板和导航共用 [siteLinks.ts](../src/shared/navigation/siteLinks.ts)。本机记录最多保存 3 个从搜索打开的条目 ID 和 1 篇未读完文章的 ID 与进度，均可清除。关闭浏览器存储不影响访问。
-- 周边收藏的 5 条示例保留在 [fandom.ts](../src/data/fandom.ts) 中并标为 `draft`，统计和助手只使用 1 条公开记录。《五一江南行》标明示例，未与不同年份的南京行程关联。AiCV 未提供体验链接，页面隐藏该操作。教育记录按入学年月显示「计划入学」。
+- 周边收藏的 5 条示例保留在 [fandom.ts](../src/data/fandom.ts) 中并标为 `draft`，统计和助手只使用 1 条公开记录。AiCV 未提供体验链接，页面隐藏该操作。教育记录按入学年月显示「计划入学」。
 
 ## 验收
 

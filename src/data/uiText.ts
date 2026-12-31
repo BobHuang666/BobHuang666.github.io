@@ -48,7 +48,7 @@ export const uiText = {
 
   related: {
     home: { title: '返回主城', desc: '看看小站最近的更新' },
-    blog: { title: '攻略日志', desc: '实习随笔、学习笔记和游记' },
+    blog: { title: '攻略日志', desc: '实习随笔、保研感悟和学习笔记' },
     friends: { title: '友人帐', desc: '逛逛朋友的小站，也可以交换友链' },
     fandom: { title: '追星日记', desc: '看过的演出、打卡的地方和收藏的周边' },
     travel: { title: '足迹地图', desc: '按年份看我去过的城市和走过的路线' },
@@ -238,7 +238,7 @@ export const uiText = {
     pageDetails: {
       home: '首页和最近更新',
       profile: '教育经历、实习、获奖记录和科研成果',
-      blog: '实习、保研、旅行和摘录',
+      blog: '实习、保研和摘录',
       projects: '项目演示、技术选型和开发心得',
     },
   },

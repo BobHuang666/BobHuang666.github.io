@@ -105,7 +105,7 @@ dialog, .search-dialog-results { overscroll-behavior: contain; }
 }
 
 /* 主题色标明条目所属的内容类型。 */
-[data-project], [data-category], .award-kind { --pigment: var(--accent); }
+[data-project], [data-category], .award-line { --pigment: var(--accent); }
 [data-project="ink-ruler"], [data-category="游记"], [data-kind="学科竞赛"] { --pigment: var(--positive); }
 [data-project="aicv-resume"], [data-category="学习笔记"], [data-kind="其他"] { --pigment: #315daa; }
 [data-project="igem-wiki"] { --pigment: #18657a; }
@@ -247,11 +247,13 @@ dialog, .search-dialog-results { overscroll-behavior: contain; }
 .experience-org > h3 { margin-bottom: .8rem; }
 .experience-org .timeline-entry + .timeline-entry { margin-top: .68rem; }
 .award-kind { display: inline-flex; align-items: center; gap: .5rem; color: var(--pigment); font-size: var(--item-meta); font-weight: 640; }
-.award-kind svg { box-sizing: content-box; padding: .4rem; border-radius: .6rem; background: color-mix(in srgb,var(--pigment) 10%,var(--surface)); }
+.award-kind svg, .award-description { background: color-mix(in srgb,var(--pigment) 10%,var(--surface)); }
+.award-kind svg { box-sizing: content-box; padding: .4rem; border-radius: .6rem; }
 .award-copy h3 { text-wrap: pretty; }
 .award-copy p { margin-top: .35rem; color: var(--muted); font-size: var(--item-meta); line-height: 1.7; }
 .award-meta { display: grid; grid-template-columns: 6rem 1fr; align-items: baseline; }
 .award-meta span { padding-left: .85rem; border-left: 1px solid var(--line); }
+.award-description { padding: .5rem .75rem; border-radius: .5rem; }
 .award-line .tag-chip { justify-self: end; margin-top: .1rem; font-weight: 640; border-radius: .5rem; }
 .award-line :is([data-level="国际级"],[data-level="国家级"]) { color: var(--warm); background: var(--warm-bg); }
 .award-line:is([data-highlight=true],:focus-within) { background: color-mix(in srgb,var(--selected) 65%,var(--surface)); box-shadow: inset 4px 0 var(--accent); }

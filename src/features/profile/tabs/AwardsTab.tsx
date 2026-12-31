@@ -24,8 +24,8 @@ function AwardRow({ item, focused }: { item: Award; focused: boolean }) {
   const previous = new URLSearchParams(state?.travelSearch);
   const tripSearch = previous.get('trip') === item.tripId ? previous.toString() : 'trip=' + item.tripId;
   return (
-    <article id={'award-' + item.id} tabIndex={-1} data-highlight={focused} className="award-line">
-      <div className="award-kind" data-kind={item.category}>
+    <article id={'award-' + item.id} tabIndex={-1} data-highlight={focused} data-kind={item.category} className="award-line">
+      <div className="award-kind">
         <Icon aria-hidden="true" size={18} />
         <span>{item.category}</span>
       </div>
@@ -35,7 +35,7 @@ function AwardRow({ item, focused }: { item: Award; focused: boolean }) {
           <time dateTime={date.replaceAll('.', '-')}>{date}</time>
           <span>{item.organization}{item.rank && ' · ' + item.rank}</span>
         </p>
-        {item.description && <p>{item.description}</p>}
+        {item.description && <p className="award-description">{item.description}</p>}
         {item.experienceId && (
           <Link className="site-text-link" to={'/profile?tab=experience&role=' + item.experienceId}>
             程序设计竞赛社社长经历 →

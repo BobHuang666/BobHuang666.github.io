@@ -101,7 +101,7 @@
 }
 .intern-timeline > :first-child::after { background: var(--accent); }
 .intern-timeline .timeline-meta { justify-content: space-between; }
-.timeline-entry summary,.registration summary { cursor: pointer; color: var(--accent); min-height: 44px; line-height: 44px; font-size: .94rem; }
+.registration summary { cursor: pointer; color: var(--accent); min-height: 44px; line-height: 44px; font-size: .94rem; }
 .awards-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; color: var(--muted); font-size: .94rem; }
 .awards-tools input { border: 1px solid var(--line); min-width: 0; width: min(21rem,100%); background: var(--surface); color: var(--ink); border-radius: var(--control-radius); padding: .65rem .85rem; min-height: 46px; font-size: 1rem; }
 .awards-tools > div { margin-left: auto; }

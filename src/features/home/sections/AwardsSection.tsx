@@ -4,7 +4,7 @@ import { awards, awardPath } from '@/data/awards';
 import { formatAwardDate } from '@/utils/awardDate';
 import { SectionShell } from '@/shared/components/layout/SectionShell';
 
-const selected = ['icpc-nanjing-2026', 'jingshi-cup-2025', 'igem-2024'];
+const selected = ['icpc-nanjing-2026', 'huitong-2025', 'igem-2024'];
 
 export function AwardsSection() {
   return <SectionShell id="awards" title="成就簿">

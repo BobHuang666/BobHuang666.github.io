@@ -16,7 +16,7 @@ export function InternshipTab() {
         <div className="intern-timeline">
           {experiences.map((exp, i) => (
             <div key={i} tabIndex={-1} id={exp.projectId && 'intern-' + exp.projectId}>
-              <TimelineCard item={exp} bullets />
+              <TimelineCard item={exp} />
             </div>
           ))}
         </div>

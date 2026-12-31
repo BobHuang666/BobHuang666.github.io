@@ -56,7 +56,6 @@ const BlogDetailPage = () => {
           </div>
           <p className="reader-category">{post.category}</p>
           <h1 className="page-title">{post.title}</h1>
-          {post.id === '江南行' && <span className="tag-chip">示例游记</span>}
           {post.excerpt && <p className="reader-excerpt">{post.excerpt}</p>}
           <div className="reader-meta">
             <span>{post.author}</span>

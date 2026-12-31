@@ -144,6 +144,11 @@ export const ResearchTab = () => (
                   </li>
                 ))}
             </ul>
+            {r.paper && (
+              <Link className="site-text-link mt-2 flex min-h-11 items-center" to={r.paper.path} state={{ from: 'research' }}>
+                查看论文详情 →
+              </Link>
+            )}
           </div>
         ))}
       </div>

@@ -39,11 +39,9 @@ export const Stars = ({ count }: { count: number }) => {
 export const TimelineCard = ({
   item,
   accent = 'indigo',
-  bullets = false,
 }: {
   item: Experience;
   accent?: 'indigo' | 'green' | 'amber';
-  bullets?: boolean;
 }) => {
   const lines = item.description?.split('\n').filter(Boolean) ?? [];
   const related = item.id ? awards.filter((award) => award.experienceId === item.id) : [];
@@ -53,11 +51,7 @@ export const TimelineCard = ({
       {item.org && <span>{item.org}</span>}
       <span>{item.time}</span>
     </p>
-    {lines[0] && <p>{lines[0]}</p>}
-    {lines.length > 1 && <details open={!bullets}>
-      <summary>经历详情</summary>
-      {lines.slice(1).map(line => <p key={line}>{line}</p>)}
-    </details>}
+    {lines.map(line => <p key={line}>{line}</p>)}
     {item.projectId && <Link className="site-text-link" to={'/projects/' + item.projectId}>AiCV 简历王项目复盘 →</Link>}
     {related.map((award) => (
       <Link key={award.id} className="site-text-link" to={awardPath(award.id)}>{award.title}获奖记录 →</Link>
