@@ -9,20 +9,7 @@ updates:
     open-pull-requests-limit: 5
     # 只允许 minor / patch；major 升级容易引入破坏性变更，统一改为人工评估
     ignore:
-      # React 19 有破坏性变更，且会影响所有 React 生态 peer，必须人工迁移
-      - dependency-name: 'react'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'react-dom'
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@types/react'
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@types/react-dom'
-        update-types: ['version-update:semver-major']
-      # React Router 7 是大版本变更
-      - dependency-name: 'react-router-dom'
-        update-types: ['version-update:semver-major']
-      # Tailwind 4 是大重写
-      - dependency-name: 'tailwindcss'
+      - dependency-name: '*'
         update-types: ['version-update:semver-major']
 
     groups:
@@ -70,6 +57,10 @@ updates:
     directory: '/'
     schedule:
       interval: 'monthly'
+    # 只自动升级 minor / patch，actions 大版本（如 checkout v6→v7）人工评估
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     groups:
       gh-actions:
         patterns:

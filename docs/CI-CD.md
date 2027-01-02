@@ -12,7 +12,7 @@
 | 部署 | push main | 构建上传 GH Pages，随后自动枚举全站页面跑 Lighthouse | `deploy.yml` |
 | 站点探测 | 每 15 分钟 | 探测 `blog.bobhuang.cn`，3 次重试防误报，状态翻转才通知 | `uptime.yml` |
 | 每日日报 | 每天 08:05 北京时间 | 昨日 / 本周访客、热门页面 TOP5、SSL 剩余天数 | `daily-report.yml` |
-| 依赖维护 | 每周一 | Dependabot 自动升级 npm 与 actions 依赖 | — |
+| 依赖维护 | 每周一 | Dependabot 自动升级 npm（每周）与 actions（每月）的 minor / patch 依赖，major 版本不自动开 PR，需人工评估 | — |
 
 ## 质量基线
 
