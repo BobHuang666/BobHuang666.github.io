@@ -38,6 +38,7 @@ test('Worker 固定上游配置，只返回模型流，隐藏上游错误详情'
   const [url, options] = upstream.mock.calls[0].arguments;
   assert.equal(url, 'https://api.siliconflow.cn/v1/chat/completions');
   assert.equal(options.headers.Authorization, 'Bearer ' + env.AI_API_KEY);
+  assert.equal(options.redirect, 'manual');
   const body = JSON.parse(options.body);
   assert.equal(body.model, 'Qwen/Qwen3-8B');
   assert.equal(body.enable_thinking, false);
@@ -51,4 +52,9 @@ test('Worker 固定上游配置，只返回模型流，隐藏上游错误详情'
   assert.equal(error.status, 502);
   assert.equal(error.headers.get('X-Assistant-Error'), 'upstream-401');
   assert.equal(await error.text(), '');
+  upstream.mock.mockImplementation(async () => Response.redirect('https://example.com/', 307));
+  const redirect = await worker.fetch(request(), env);
+  assert.equal(redirect.status, 502);
+  assert.equal(redirect.headers.get('X-Assistant-Error'), 'upstream-307');
+  assert.equal(redirect.headers.has('Location'), false);
 });

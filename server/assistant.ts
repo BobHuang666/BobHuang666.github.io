@@ -38,7 +38,8 @@ export async function answer(request: Request, env: AssistantEnv) {
   try {
     const upstream = await fetch(`${settings.base}/chat/completions`, {
       method: 'POST',
-      redirect: 'error',
+      // 在 Workers 和 Node 中均禁止自动跟随重定向，3xx 由下方非成功分支处理。
+      redirect: 'manual',
       signal: AbortSignal.timeout(45000),
       headers: {
         'Content-Type': 'application/json',
