@@ -34,7 +34,7 @@ test('Worker 固定上游配置，只返回模型流，隐藏上游错误详情'
   const upstream = t.mock.method(globalThis, 'fetch', async () =>
     new Response(stream, { headers: { 'Content-Type': 'text/event-stream', 'X-Test': env.AI_API_KEY } }));
   const input = { ...question, model: 'override', base: 'https://example.com', max_tokens: 9999 };
-  const response = await worker.fetch(request(input), env);
+  const response = await worker.fetch(request(input), { ...env, AI_API_KEY: 'Bearer ' + env.AI_API_KEY });
   const [url, options] = upstream.mock.calls[0].arguments;
   assert.equal(url, 'https://api.siliconflow.cn/v1/chat/completions');
   assert.equal(options.headers.Authorization, 'Bearer ' + env.AI_API_KEY);
@@ -49,5 +49,6 @@ test('Worker 固定上游配置，只返回模型流，隐藏上游错误详情'
   upstream.mock.mockImplementation(async () => new Response(env.AI_API_KEY, { status: 401 }));
   const error = await worker.fetch(request(), env);
   assert.equal(error.status, 502);
+  assert.equal(error.headers.get('X-Assistant-Error'), 'upstream-401');
   assert.equal(await error.text(), '');
 });

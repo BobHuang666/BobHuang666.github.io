@@ -14,9 +14,17 @@ function validQuestion(data: Question): boolean {
       typeof m.content === 'string' && m.content.length <= 2400 && m.content.trim().length > 0);
 }
 
+// 仅暴露错误类别和状态码，避免上游错误正文包含密钥或对话内容。
+function unavailable(reason: string, status = 502) {
+  return new Response(null, {
+    status,
+    headers: { 'X-Assistant-Error': reason, 'Cache-Control': 'no-store' },
+  });
+}
+
 // 仅转发本站约定的对话数据。上游、密钥、模型、系统提示和生成参数全部由服务端决定。
 export async function answer(request: Request, env: AssistantEnv) {
-  const key = env.AI_API_KEY?.trim();
+  const key = env.AI_API_KEY?.trim().replace(/^Bearer\s+/i, '');
   if (!key) return new Response(null, { status: 503 });
   if (request.method !== 'POST') return new Response(null, { status: 405 });
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') {
@@ -32,17 +40,22 @@ export async function answer(request: Request, env: AssistantEnv) {
       method: 'POST',
       redirect: 'error',
       signal: AbortSignal.timeout(45000),
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
+        'User-Agent': 'BobHuang-Site-Assistant/1.0 (+https://blog.bobhuang.cn/)',
+        Authorization: `Bearer ${key}`,
+      },
       body: JSON.stringify(completionBody(data, settings)),
     });
-    if (!upstream.ok || !upstream.headers.get('content-type')?.startsWith('text/event-stream')) {
+    if (!upstream.ok || !upstream.headers.get('content-type')?.toLowerCase().startsWith('text/event-stream')) {
       await upstream.body?.cancel();
-      return new Response(null, { status: upstream.status === 429 ? 429 : 502 });
+      return unavailable(upstream.ok ? 'invalid-stream' : `upstream-${upstream.status}`, upstream.status === 429 ? 429 : 502);
     }
     return new Response(upstream.body, {
       headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store' },
     });
-  } catch {
-    return new Response(null, { status: 502 });
+  } catch (error) {
+    return unavailable(error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'connection');
   }
 }
