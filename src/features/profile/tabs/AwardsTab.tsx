@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { GroupHeading } from '@/shared/components/ui/GroupHeading';
 import { Award as AwardMedal, Code2, GraduationCap, Trophy, Star } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
@@ -51,6 +52,11 @@ function AwardRow({ item, focused }: { item: Award; focused: boolean }) {
             南京站参赛路线 →
           </Link>
         )}
+        {item.link && (
+          <a className="site-text-link" href={item.link} target="_blank" rel="noopener noreferrer">
+            查看公众号推文 →
+          </a>
+        )}
       </div>
       <span className="tag-chip" data-level={item.level}>
         {item.level}
@@ -64,6 +70,11 @@ export function AwardsTab() {
   const view = views.find(([key]) => key === params.get('view'))?.[0] ?? 'timeline';
   const target = awards.find((item) => item.id === params.get('award'));
   const query = params.get('q') ?? '';
+  const [draft, setDraft] = useState(query);
+  const composing = useRef(false);
+  useEffect(() => {
+    if (!composing.current) setDraft(query);
+  }, [query]);
   const needle = query.trim().toLowerCase();
   const matches = sorted.filter((item) =>
     [item.title, item.organization, item.level, item.category, item.year, item.description].some((value) =>
@@ -95,12 +106,22 @@ export function AwardsTab() {
       <div className="awards-tools">
         <input
           type="search"
-          name="award"
+          name="q"
           autoComplete="off"
           aria-label="搜索获奖记录"
           placeholder="名称、主办方或年份"
-          value={query}
-          onChange={(e) => update('q', e.target.value)}
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            if (!composing.current) update('q', e.target.value);
+          }}
+          onCompositionStart={() => {
+            composing.current = true;
+          }}
+          onCompositionEnd={(e) => {
+            composing.current = false;
+            update('q', e.currentTarget.value);
+          }}
         />
         <span role="status">{matches.length} 项荣誉</span>
         <div className="flex gap-1 flex-wrap">
@@ -112,7 +133,13 @@ export function AwardsTab() {
         </div>
       </div>
       {(query || target) && (
-        <button className="site-text-link min-h-11" onClick={() => update('q', '')}>
+        <button
+          className="site-text-link min-h-11"
+          onClick={() => {
+            setDraft('');
+            update('q', '');
+          }}
+        >
           {query ? '清除搜索' : '取消高亮'}
         </button>
       )}

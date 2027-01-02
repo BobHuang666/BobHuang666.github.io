@@ -33,7 +33,7 @@ export function buildKB(): KBChunk[] {
     `姓名：${profile.name}`,
     `头衔：${profile.title}`,
     `学校：${[...new Set(profile.education.map((e) => e.school))].join('、')}`,
-    `专业：${profile.education.map((e) => `${e.major}（${e.degree}，${e.period}）`).join('；')}`,
+    `专业：${profile.education.map((e) => `${e.major}（${e.degree}，${e.period}${e.rank ? '，' + e.rank : ''}）`).join('；')}`,
     `政治面貌：${profile.politicalStatus}`,
     `证书：${profile.certificates.map((c) => `${c.name}（${c.date}）`).join('、')}`,
     `兴趣爱好：${hobbies.flatMap((h) => h.skills).join('、')}`,
@@ -352,19 +352,10 @@ export function retrieve(query: string, chunks: KBChunk[], topK = 4): KBChunk[] 
     .map(x => x.chunk);
 }
 
-export function buildSystemPrompt(chunks: KBChunk[]): string {
+export function buildContext(chunks: KBChunk[]): string {
+  const navigation = [...primaryLinks, ...topicLinks].map(({ label, to }) => `[${label}](#${to})`).join('、');
   const context = chunks.map(c => `【${c.category}：${c.title}】\n${c.content}`).join('\n\n---\n\n');
-  return `你是 Bob Huang 个人网站的 AI 助手，名叫「${uiText.assistant.title}」。Bob 是北京师范大学的本科生（数据科学与大数据技术专业，2023 级），已保研本校人工智能硕士（2027 年入学，目前研0），热爱算法竞赛、全栈开发与 AI 应用。
-
-你只负责回答关于 Bob 和他的网站的问题。对于无关问题，请礼貌地说明你只能介绍 Bob 的信息。
-
-站内导航：${[...primaryLinks, ...topicLinks].map(({ label, to }) => `[${label}](#${to})`).join('、')}。需要引导访客时，使用对应的站内链接。
-
-回答要简洁、友好、有温度，以中文为主，可适当使用 Markdown 格式。资料里没有的信息不要编造。
-
-以下是从站内检索到的相关资料，请基于此作答：
-
-${context}`;
+  return `站内导航：${navigation}\n\n${context}`.slice(0, 10000);
 }
 
 export function fallbackReply(chunks: KBChunk[]): string {

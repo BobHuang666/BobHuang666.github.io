@@ -33,8 +33,6 @@ export function BasicInfoTab() {
   const [params] = useSearchParams();
   const skill = params.get('skill');
   useTargetFocus(skill ? 'skill-' + skill : null);
-  const today = new Date();
-  const month = today.getFullYear() + '.' + String(today.getMonth() + 1).padStart(2, '0');
   const related = projects.filter((p) => skill && p.tags.some((tag) => tag.startsWith(skill)));
   return (
     <div className="space-y-8">
@@ -50,8 +48,8 @@ export function BasicInfoTab() {
                 </p>
               </div>
               <span>
-                {edu.period.slice(0, 7) > month && '计划入学 · '}
                 {edu.period}
+                {edu.rank && ` · ${edu.rank}`}
               </span>
             </div>
           ))}
@@ -78,7 +76,7 @@ export function BasicInfoTab() {
       <div>
         <SectionHeading icon={Award} title={uiText.profile.skills} />
         <div className="space-y-3 credentials">
-          {profile.certificates.map((c, i) => (
+          {[...profile.certificates].sort((a, b) => b.date.localeCompare(a.date)).map((c, i) => (
             <div
               key={i}
               className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3"

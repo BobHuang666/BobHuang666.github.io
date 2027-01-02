@@ -63,7 +63,7 @@ export interface SkillCategory {
 }
 
 /** 奖项级别常量：数据、筛选器、类型共用同一份，避免各处重复声明 */
-export const AWARD_LEVELS = ['国际级', '国家级', '省级', '校级', '院系级'] as const;
+export const AWARD_LEVELS = ['国际级', '国家级', '省级', '市级', '校级', '院系级'] as const;
 export type AwardLevel = (typeof AWARD_LEVELS)[number];
 
 /** 奖项分类常量：分类视图按此顺序分组 */
@@ -82,6 +82,8 @@ export interface Award {
   projectId?: string;
   tripId?: string;
   title: string;
+  /** 可选：关联链接里使用的短标题，缺省时用 title */
+  shortTitle?: string;
   organization: string;
   year: string;
   month?: string;
@@ -90,6 +92,8 @@ export interface Award {
   category: AwardCategory;
   description?: string;
   rank?: string;
+  /** 可选：相关报道等外部链接 */
+  link?: string;
 }
 
 export interface BlogPost {
@@ -114,6 +118,18 @@ export interface Experience {
   org: string;
   role: string;
   description?: string;
+  /** 可选：相关报道等外部链接 */
+  link?: string;
+}
+
+/** 教育经历：学校、专业、学位、时间，可补充排名等信息 */
+export interface Education {
+  school: string;
+  major: string;
+  degree: string;
+  period: string;
+  /** 可选：综合排名等补充信息 */
+  rank?: string;
 }
 
 export interface Research {

@@ -59,7 +59,7 @@
 
 ### 组件与设计参考
 
-[OrbitScene](../src/shared/components/layout/OrbitScene.tsx) 提供页头插图，[ProjectMark](../src/shared/components/ui/ProjectMark.tsx) 管理项目图标，[GroupHeading](../src/shared/components/ui/GroupHeading.tsx) 管理年份及计数。[identity.css](../src/identity.css) 集中定义主题色、内容间距和不同信息层级的表现。添加项目时按 ID 指定图标和颜色，未指定时使用默认标志。
+[OrbitScene](../src/shared/components/layout/OrbitScene.tsx) 提供页头插图，[ProjectMark](../src/shared/components/ui/ProjectMark.tsx) 管理项目图标，[GroupHeading](../src/shared/components/ui/GroupHeading.tsx) 管理年份及计数。[identity.css](../src/identity.css) 集中定义主题色、内容间距和不同信息层级的表现。获奖等级标签按「国际级、国家级、省级、市级、校级、院系级」分别使用玫红、暖棕、青绿、天青、蓝色、紫色，明暗主题各有一组对应色值，色板由 `--level-*` 变量维护。添加项目时按 ID 指定图标和颜色，未指定时使用默认标志。
 
 本轮直接阅读并使用了 [Anthropic frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) 和 [Vercel web-design-guidelines](https://github.com/vercel-labs/agent-skills/blob/main/skills/web-design-guidelines/SKILL.md)。前者用于构思星轨主题、确定排版和分组方式，后者用于检查焦点、触控、长文字、动效和明暗主题。两者均未加入项目依赖。可选的安装命令如下。
 
@@ -103,9 +103,9 @@ npx skills add vercel-labs/agent-skills@web-design-guidelines
 ## 维护约定
 
 - [site.css](../src/site.css) 定义全站明暗色、字体、页宽和交互状态。[sections.css](../src/sections.css) 管理专题和内容页面，[home.css](../src/features/home/home.css) 管理主城场景。新页面可复用 `PageIntro`、`SectionTabs`、`Chip`、`StatPill` 和 `CopyButton`。
-- 通过 [awards.ts](../src/data/awards.ts) 的稳定 ID、`tripId` 和 `projectId` 连接对应经历。给实习添加项目关联时维护 [profile.ts](../src/data/profile.ts)。保留原有 ID，以免旧链接失效。
+- 通过 [awards.ts](../src/data/awards.ts) 的稳定 ID、`tripId` 和 `projectId` 连接对应经历。奖项和学生工作可通过 `link` 字段挂外部推文链接，在获奖记录与经历卡片中显示「查看公众号推文」，以新窗口打开；经历卡片里的相关奖项链接可用 `shortTitle` 缩短显示。给实习添加项目关联时维护 [profile.ts](../src/data/profile.ts)。教育经历可带 `rank` 字段，显示在就读时间之后；技能证书列表按时间倒序展示。保留原有 ID，以免旧链接失效。
 - 搜索面板和导航共用 [siteLinks.ts](../src/shared/navigation/siteLinks.ts)。本机记录最多保存 3 个从搜索打开的条目 ID 和 1 篇未读完文章的 ID 与进度，均可清除。关闭浏览器存储不影响访问。
-- 周边收藏的 5 条示例保留在 [fandom.ts](../src/data/fandom.ts) 中并标为 `draft`，统计和助手只使用 1 条公开记录。AiCV 未提供体验链接，页面隐藏该操作。教育记录按入学年月显示「计划入学」。
+- 周边收藏的 5 条示例保留在 [fandom.ts](../src/data/fandom.ts) 中并标为 `draft`，统计和助手只使用 1 条公开记录。AiCV 未提供体验链接，页面隐藏该操作。教育记录显示起止年月。
 
 ## 验收
 

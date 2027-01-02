@@ -1,5 +1,5 @@
 /** 个人资料数据 —— 教育、技能、经历、科研等全部个人事实的单一来源 */
-import type { SkillCategory, Experience, Research, Work } from '@/types';
+import type { SkillCategory, Experience, Research, Work, Education } from '@/types';
 
 // 基础个人信息
 export const profile = {
@@ -24,12 +24,14 @@ export const profile = {
       major: '数据科学与大数据技术',
       degree: '学士',
       period: '2023.09 - 2027.07',
+      rank: '综合排名 7/25',
     },
-  ],
+  ] as Education[],
 
   certificates: [
+    { name: 'CCF CSP 软件能力认证 305 分（排名前 2.72%）', date: '2025.12', issuer: '中国计算机学会' },
     { name: '大学英语六级', date: '2024.06', issuer: '教育部教育考试院' },
-    { name: '业余钢琴十级', date: '2019', issuer: '中国音乐家协会' },
+    { name: '业余钢琴十级', date: '2019.08', issuer: '中国音乐家协会' },
   ],
 } as const;
 
@@ -135,13 +137,14 @@ export const studentWork: Experience[] = [
     role: '社长',
     description:
       '组织校级程序设计竞赛、算法讲堂、赛前培训、周赛训练，吸引 50+ 同学加入，每周活动 20+ 人。',
+    link: 'https://mp.weixin.qq.com/s/MfYWm0idjNGG09Y2nzfOzQ',
   },
   {
     time: '2024.09 - 2025.08',
     org: '校团委青年科技创新协会',
-    role: '部长',
+    role: '学术创新部 部长',
     description:
-      '带领学术创新部 17 人团队，策划学术文化节等大型校园活动，覆盖 1000+ 师生。',
+      '带领学术创新部 17 人团队，策划北京师范大学珠海校区第二届“智盈山谷”学术文化节、“竞拍中的博弈论”学术沙龙等大型校园活动，覆盖 1000+ 师生。',
   },
   {
     time: '2024.09 - 2025.08',
@@ -165,8 +168,33 @@ export const studentWork: Experience[] = [
   {
     time: '2023.09 - 2024.08',
     org: '校团委青年科技创新协会',
-    role: '干事',
-    description: '学术创新部干事，参与校园学术活动策划与执行',
+    role: '学术创新部 干事',
+    description: '学术创新部干事，参与校园学术活动策划与执行。',
+  },
+  {
+    time: '2018.09 - 2019.07',
+    org: '潮州市金山实验学校',
+    role: '第十届学生会 学习部部长',
+  },
+  {
+    time: '2018.06 - 2020.07',
+    org: '潮州市金山实验学校',
+    role: '班级团支部书记',
+  },
+  {
+    time: '2017.09 - 2019.07',
+    org: '潮州市金山实验学校',
+    role: '班级生物科代表',
+  },
+  {
+    time: '2016.09 - 2017.07',
+    org: '潮州市实验学校',
+    role: '副大队长 大队委员',
+  },
+  {
+    time: '2011.09 - 2017.07',
+    org: '潮州市实验学校',
+    role: '班长',
   },
 ];
 

@@ -1,11 +1,10 @@
 /** 全站导航：主入口、专题下拉与移动菜单。 */
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowUpRight, ChevronDown, Menu, Orbit, X } from 'lucide-react';
+import { ChevronDown, Menu, Orbit, X } from 'lucide-react';
 import { uiText } from '@/data/uiText';
 import { profile } from '@/data/profile';
 import { scrollToId } from '@/utils/scroll';
-import { ThemeToggle } from '@/shared/components/controls/ThemeToggle';
 import { primaryLinks, topicLinks } from '@/shared/navigation/siteLinks';
 
 const Navigation = ({ children }: { children: React.ReactNode }) => {
@@ -137,13 +136,11 @@ const Navigation = ({ children }: { children: React.ReactNode }) => {
               {uiText.nav.more}
               <ChevronDown size={15} aria-hidden="true" />
             </button>
-            <p className="site-topic-label-mobile">{uiText.nav.more}</p>
             <div id="site-topics" className="site-topic-links" data-open={moreOpen}>
-              {topicLinks.map(({ id, to, label, description, icon: Icon }) => (
-                <NavLink to={to} key={id} onClick={handleLink}>
+              {topicLinks.map(({ id, to, label, icon: Icon }) => (
+                <NavLink className="site-nav-link" to={to} key={id} onClick={handleLink}>
                   <Icon className="site-topic-icon" size={17} aria-hidden="true" />
-                  <span>{label}<small>{description}</small></span>
-                  <ArrowUpRight className="site-topic-arrow" size={14} aria-hidden="true" />
+                  {label}
                 </NavLink>
               ))}
             </div>
@@ -152,7 +149,6 @@ const Navigation = ({ children }: { children: React.ReactNode }) => {
 
         <div className="site-tools">
           {children}
-          <ThemeToggle />
           <button
             ref={mobileButton}
             type="button"

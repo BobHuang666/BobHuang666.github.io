@@ -36,6 +36,26 @@ mermaid / katex / cytoscape / markdown 等按需 chunk 不计入首屏关键体�
 
 > GitHub Pages 固定 `Cache-Control: max-age=600`，Lighthouse 的 `uses-long-cache-ttl` / `cache-insight` 告警为平台限制，无法修复。
 
+## 小站助手
+
+本地 `.env` 由 Vite 开发服务器读取，不会同步到 GitHub。生产环境按下面的步骤配置。
+
+1. 在[硅基流动](https://cloud.siliconflow.cn/account/ak)创建一个专供小站使用的 API 密钥。
+2. 登录 [Cloudflare](https://dash.cloudflare.com/)，在 Workers & Pages 确认账号已经有 `workers.dev` 子域，复制 Account ID。按[官方说明](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)用 Edit Cloudflare Workers 模板创建令牌，限制为目标账号。
+3. 打开[仓库 Actions Secrets](https://github.com/BobHuang666/BobHuang666.github.io/settings/secrets/actions)，选 New repository secret，分别新增以下三项。
+
+| Repository secret | 填写内容 |
+| --- | --- |
+| `AI_API_KEY` | 硅基流动密钥原文，不加 Bearer |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare 部署令牌 |
+| `CLOUDFLARE_ACCOUNT_ID` | 32 位 Account ID，注意与 Zone ID 区分 |
+
+默认使用 `https://api.siliconflow.cn/v1` 和 `Qwen/Qwen3-8B`。如需换服务，可在[仓库 Actions Variables](https://github.com/BobHuang666/BobHuang666.github.io/settings/variables/actions)填写公开的 `VITE_AI_API_BASE` 和 `VITE_AI_MODEL`，同时更换匹配的 `AI_API_KEY`。密钥只能放 Secrets，公开地址中也不要包含密钥。
+
+修改推到 main 后，[Deploy to GitHub Pages](https://github.com/BobHuang666/BobHuang666.github.io/actions/workflows/deploy.yml) 自动发现子域，发布独立 Worker `bobhuang-site-assistant` 并部署站点。仅更新 Secrets 或 Variables 后，需手动选择 main 并 Run workflow。无需自行创建 Worker。未配置 Account ID 时跳过代理部署，站点仍支持本地查找与个人 API。移除配置不会删除已发布的 Worker，停用时还需在 Cloudflare 禁用该服务并撤销密钥。
+
+用无痕窗口打开站点，确认小站助手显示「站点默认」并能回答问题。共享请求只把问题、近期对话和相关资料发给 Worker。代理限定站点来源、模型和输出长度，并按 IP 在各 Cloudflare 节点每分钟近似限制 10 次。公开接口仍可能被滥用，请关注服务商用量。若代理不可用或限流，会显示站内查找结果。访客可改用自己的 API，个人密钥仅存于当前浏览器，直接请求所选服务。切回默认并保存会清除个人配置。
+
 ## 飞书通知
 
 所有通知为卡片消息，发送脚本统一在 `.github/scripts/feishu-notify.mjs`：

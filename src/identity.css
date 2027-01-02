@@ -4,8 +4,28 @@
   --panel-pad: clamp(1rem, 2vw, 1.65rem);
   --warm: #85500b;
   --warm-bg: #fbf0db;
+  --level-intl: #9a2b5e;
+  --level-intl-bg: #fbe9f1;
+  --level-national: var(--warm);
+  --level-national-bg: var(--warm-bg);
+  --level-province: #176758;
+  --level-province-bg: #e3f4ef;
+  --level-city: #0b6e8a;
+  --level-city-bg: #e2f1f6;
+  --level-school: #315daa;
+  --level-school-bg: #e8effc;
+  --level-dept: #5d398d;
+  --level-dept-bg: #efe8f8;
 }
-.dark { --warm: #ffce8f; --warm-bg: #412f28; }
+.dark {
+  --warm: #ffce8f; --warm-bg: #412f28;
+  --level-intl: #ffb1d6; --level-intl-bg: #47243a;
+  --level-national: var(--warm); --level-national-bg: var(--warm-bg);
+  --level-province: #9bdfcb; --level-province-bg: #1e3a37;
+  --level-city: #8ed8f0; --level-city-bg: #1d3440;
+  --level-school: #a9caff; --level-school-bg: #24314a;
+  --level-dept: #d3bbff; --level-dept-bg: #383051;
+}
 :where(a,button,summary) { touch-action: manipulation; }
 :where(a,button,summary,input,select):focus-visible { scroll-margin-block: calc(var(--header-height) + .8rem); }
 dialog, .search-dialog-results { overscroll-behavior: contain; }
@@ -152,7 +172,6 @@ dialog, .search-dialog-results { overscroll-behavior: contain; }
 .skill-stories ul { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-self: start; gap: .36rem; }
 .skill-stories li { font-size: .85rem; padding: .16rem .45rem; background: var(--wash); color: var(--muted); border-radius: .35rem; }
 .skill-stories a[data-project]:hover { border-color: var(--pigment); color: var(--pigment); }
-.shell-title { text-wrap: pretty; }
 .home-feed .story-line { grid-template-columns: 3.4rem minmax(0,1fr) auto; }
 .home-feed .story-line strong { font-size: clamp(1rem,1.3vw,1.14rem); }
 .home-feed .featured-project { padding: 1rem; grid-template-columns: 38% 1fr auto; min-height: 11.7rem; }
@@ -243,7 +262,7 @@ dialog, .search-dialog-results { overscroll-behavior: contain; }
 .skill-catalog h3 { color: var(--accent); font-weight: 660; margin-bottom: .9rem; }
 .skill-catalog .skill-label:not([data-highlight=true]) { font-size: .94rem; background: var(--wash); border-color: transparent; padding: .35rem .62rem; }
 .credentials > div > span:first-child { font-weight: 680; margin-right: auto; }
-.timeline-entry .site-text-link { display: inline-flex; align-items: center; min-height: 44px; }
+.timeline-entry .site-text-link { display: flex; width: fit-content; align-items: center; min-height: 44px; }
 .experience-org > h3 { margin-bottom: .8rem; }
 .experience-org .timeline-entry + .timeline-entry { margin-top: .68rem; }
 .award-kind { display: inline-flex; align-items: center; gap: .5rem; color: var(--pigment); font-size: var(--item-meta); font-weight: 640; }
@@ -255,7 +274,12 @@ dialog, .search-dialog-results { overscroll-behavior: contain; }
 .award-meta span { padding-left: .85rem; border-left: 1px solid var(--line); }
 .award-description { padding: .5rem .75rem; border-radius: .5rem; }
 .award-line .tag-chip { justify-self: end; margin-top: .1rem; font-weight: 640; border-radius: .5rem; }
-.award-line :is([data-level="国际级"],[data-level="国家级"]) { color: var(--warm); background: var(--warm-bg); }
+.award-line .tag-chip[data-level="国际级"] { color: var(--level-intl); background: var(--level-intl-bg); }
+.award-line .tag-chip[data-level="国家级"] { color: var(--level-national); background: var(--level-national-bg); }
+.award-line .tag-chip[data-level="省级"] { color: var(--level-province); background: var(--level-province-bg); }
+.award-line .tag-chip[data-level="市级"] { color: var(--level-city); background: var(--level-city-bg); }
+.award-line .tag-chip[data-level="校级"] { color: var(--level-school); background: var(--level-school-bg); }
+.award-line .tag-chip[data-level="院系级"] { color: var(--level-dept); background: var(--level-dept-bg); }
 .award-line:is([data-highlight=true],:focus-within) { background: color-mix(in srgb,var(--selected) 65%,var(--surface)); box-shadow: inset 4px 0 var(--accent); }
 .group-heading { display: flex; gap: .7rem; align-items: baseline; margin-bottom: 1rem; font: 700 var(--section-title)/1.3 var(--display); font-variant-numeric: tabular-nums; color: var(--ink); }
 .group-heading small { color: var(--muted); font-size: var(--item-meta); font-weight: 500; white-space: nowrap; }

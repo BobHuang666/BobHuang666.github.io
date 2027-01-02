@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { assistantProxy } from './scripts/assistant-plugin'
 import { VitePWA } from 'vite-plugin-pwa'
 import { sitemap } from './scripts/sitemap-plugin'
 import { sharePages } from './scripts/share-plugin'
@@ -102,6 +103,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    assistantProxy(),
     routeModulePreload(),
     inlineEntryCss(),
     sharePages(SITE_URL),

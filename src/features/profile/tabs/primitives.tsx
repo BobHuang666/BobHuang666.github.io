@@ -53,8 +53,13 @@ export const TimelineCard = ({
     </p>
     {lines.map(line => <p key={line}>{line}</p>)}
     {item.projectId && <Link className="site-text-link" to={'/projects/' + item.projectId}>AiCV 简历王项目复盘 →</Link>}
+    {item.link && (
+      <a className="site-text-link" href={item.link} target="_blank" rel="noopener noreferrer">
+        查看公众号推文 →
+      </a>
+    )}
     {related.map((award) => (
-      <Link key={award.id} className="site-text-link" to={awardPath(award.id)}>{award.title}获奖记录 →</Link>
+      <Link key={award.id} className="site-text-link" to={awardPath(award.id)}>{award.shortTitle ?? award.title}获奖记录 →</Link>
     ))}
   </article>;
 };

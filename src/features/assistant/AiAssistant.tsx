@@ -8,8 +8,9 @@ import {
 } from 'lucide-react';
 import { streamAssistantReply } from './api';
 import { uiText } from '@/data/uiText';
-import { DEFAULT_ASSISTANT_CONFIG, ASSISTANT_STORAGE_KEY } from './config';
-import { buildKB, retrieve, buildSystemPrompt, fallbackReply } from './knowledgeBase';
+import { DEFAULT_ASSISTANT_CONFIG, ASSISTANT_STORAGE_KEY, ASSISTANT_PROXY, readAssistantConfig, validPersonalConfig } from './config';
+import { DEFAULT_BASE } from './protocol';
+import { buildKB, retrieve, buildContext, fallbackReply } from './knowledgeBase';
 import type { AssistantApiConfig as ApiCfg, AssistantMessage as Msg } from './types';
 
 // ── 类型 ──────────────────────────────────────────────────
@@ -98,6 +99,9 @@ function SettingsPanel({ cfg, onSave, onBack }: {
   onBack: () => void;
 }) {
   const [draft, setDraft] = useState(cfg);
+  const [personal, setPersonal] = useState(Boolean(cfg.key));
+  const normalized = { base: draft.base.trim().replace(/\/+$/, ''), model: draft.model.trim(), key: draft.key.trim() };
+  const ready = !personal || validPersonalConfig(normalized);
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2 p-3 border-b border-black/10 dark:border-white/10">
@@ -107,36 +111,69 @@ function SettingsPanel({ cfg, onSave, onBack }: {
         <span className="font-semibold text-sm">{copy.settings}</span>
       </div>
       <div className="flex-1 p-4 space-y-4 overflow-y-auto text-sm">
-        <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed">
-          {copy.settingsIntro}
-        </p>
-        {[
-          { label: copy.address, key: 'base', placeholder: 'https://api.openai.com/v1' },
-          { label: copy.model, key: 'model', placeholder: 'gpt-4o-mini' },
-          { label: copy.apiKey, key: 'key', placeholder: 'sk-…' },
-        ].map(({ label, key, placeholder }) => (
-          <label key={key} className="block space-y-1">
-            <span className="text-slate-600 dark:text-slate-300 text-xs font-medium">{label}</span>
-            <input
-              type={key === 'key' ? 'password' : 'text'}
-              value={draft[key as keyof ApiCfg]}
-              onChange={e => setDraft(prev => ({ ...prev, [key]: e.target.value }))}
-              placeholder={placeholder}
-              className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs font-mono placeholder:text-slate-400"
-            />
-          </label>
-        ))}
-        <p className="text-slate-400 dark:text-slate-500 text-xs">
-          {copy.settingsData}
-        </p>
-        <p className="text-slate-400 dark:text-slate-500 text-xs">
-          {copy.settingsOptional}
+        <div className="grid grid-cols-2 gap-1 bg-black/5 dark:bg-white/10 rounded-xl p-1">
+          {[false, true].map(value => (
+            <button key={String(value)} type="button" aria-pressed={personal === value}
+              onClick={() => setPersonal(value)}
+              className={`rounded-lg px-1 py-2 text-xs font-medium transition-colors ${personal === value
+                ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-700 dark:text-indigo-200'
+                : 'text-slate-600 dark:text-slate-300'}`}>
+              {value ? copy.personalMode : copy.siteMode}
+            </button>
+          ))}
+        </div>
+        {!personal ? (
+          <div className="space-y-3">
+            <div className="rounded-xl bg-indigo-50 dark:bg-indigo-950/60 p-4 space-y-1 [overflow-wrap:anywhere]">
+              <p className="font-semibold text-indigo-800 dark:text-indigo-200">{DEFAULT_CFG.model}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300">{DEFAULT_CFG.base}</p>
+            </div>
+            <p className="leading-relaxed">{ASSISTANT_PROXY ? copy.defaultIntro : copy.localIntro}</p>
+            {cfg.key && <p className="text-xs text-amber-800 dark:text-amber-300">{copy.resetHint}</p>}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {[
+              { label: copy.address, key: 'base', placeholder: DEFAULT_CFG.base },
+              { label: copy.model, key: 'model', placeholder: DEFAULT_CFG.model },
+              { label: copy.apiKey, key: 'key', placeholder: 'sk-…' },
+            ].map(({ label, key, placeholder }) => (
+              <label key={key} className="block space-y-1">
+                <span className="text-slate-600 dark:text-slate-300 text-xs font-medium">{label}</span>
+                <input
+                  type={key === 'key' ? 'password' : 'text'}
+                  value={draft[key as keyof ApiCfg]}
+                  onChange={e => setDraft(prev => ({
+                    ...prev, [key]: e.target.value, ...(key === 'base' && { key: '' }),
+                  }))}
+                  placeholder={placeholder}
+                  className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs font-mono placeholder:text-slate-400"
+                />
+              </label>
+            ))}
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {copy.personalIntro}{' '}
+              {normalized.base === DEFAULT_BASE && (
+                <a className="whitespace-nowrap text-indigo-600 dark:text-indigo-300 underline underline-offset-2"
+                  href="https://cloud.siliconflow.cn/account/ak" target="_blank" rel="noopener noreferrer">
+                  {copy.createKey} ↗
+                </a>
+              )}
+            </p>
+          </div>
+        )}
+        <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+          {(personal || ASSISTANT_PROXY) && copy.settingsData}
         </p>
       </div>
       <div className="p-3 border-t border-black/10 dark:border-white/10">
         <button
-          onClick={() => { onSave(draft); onBack(); }}
-          className="w-full py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium transition-colors"
+          onClick={() => {
+            onSave(personal ? normalized : DEFAULT_CFG);
+            onBack();
+          }}
+          disabled={!ready}
+          className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium transition-colors"
         >
           {copy.save}
         </button>
@@ -149,7 +186,7 @@ function SettingsPanel({ cfg, onSave, onBack }: {
 const AiAssistant = () => {
   const [open, setOpen] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
-  const [cfg, setCfg] = useState<ApiCfg>(DEFAULT_CFG);
+  const [cfg, setCfg] = useState<ApiCfg>(readAssistantConfig);
   const [msgs, setMsgs] = useState<Msg[]>([
     { id: 'welcome', role: 'assistant', content: copy.welcome },
   ]);
@@ -164,14 +201,6 @@ const AiAssistant = () => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const kb = useMemo(() => buildKB(), []);
-
-  // 从 localStorage 还原配置
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) setCfg(JSON.parse(stored));
-    } catch { /* ignore */ }
-  }, []);
 
   // 长回答从开头读，流式追加内容时不抢用户的滚动位置。
   const lastMessage = msgs[msgs.length - 1];
@@ -231,13 +260,17 @@ const AiAssistant = () => {
   }, [open]);
 
   const saveCfg = useCallback((c: ApiCfg) => {
+    if (cfg.base !== c.base || cfg.model !== c.model || cfg.key !== c.key) {
+      setMsgs([{ id: 'welcome', role: 'assistant', content: copy.welcome }]);
+    }
     setCfg(c);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+      if (c.key) localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+      else localStorage.removeItem(STORAGE_KEY);
     } catch {
       // 禁用存储时仅保留当前会话的配置。
     }
-  }, []);
+  }, [cfg]);
 
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
@@ -263,45 +296,28 @@ const AiAssistant = () => {
     setMsgs(prev => [...prev, userMsg, pendingMsg]);
     setBusy(true);
 
+    const chunks = retrieve(userMsg.content, kb);
+    const showReply = (content: string) => {
+      setMsgs(prev => prev.map(m => m.id === pendingId ? { ...m, content, pending: false } : m));
+    };
     try {
-      const chunks = retrieve(text, kb);
-
-      if (cfg.key.trim()) {
-        const systemPrompt = buildSystemPrompt(chunks);
-        const history = msgs
-          .filter(m => !m.pending && m.role !== 'system')
-          .slice(-8) // 最多携带 8 条历史
-          .map(m => ({ role: m.role, content: m.content }));
-
-        let accumulated = '';
-        await streamAssistantReply(
-          [
-            { role: 'system', content: systemPrompt },
-            ...history,
-            { role: 'user', content: text },
-          ],
-          cfg,
-          (chunk) => {
-            accumulated += chunk;
-            setMsgs(prev =>
-              prev.map(m => m.id === pendingId ? { ...m, content: accumulated, pending: false } : m)
-            );
-          },
-        );
-      } else {
-        const reply = fallbackReply(chunks);
-        setMsgs(prev =>
-          prev.map(m => m.id === pendingId ? { ...m, content: reply, pending: false } : m)
-        );
+      if (!cfg.key && !ASSISTANT_PROXY) {
+        showReply(fallbackReply(chunks));
+        return;
       }
+      const messages = [...msgs, userMsg]
+        .filter(m => !m.pending && m.id !== 'welcome' && !m.local)
+        .slice(-9)
+        .map(m => ({ role: m.role, content: m.content.slice(0, 2400) }));
+      let accumulated = '';
+      await streamAssistantReply({ context: buildContext(chunks), messages }, cfg, chunk => {
+        accumulated += chunk;
+        showReply(accumulated);
+      });
     } catch (err) {
-      const errMsg = err instanceof Error ? err.message : String(err);
-      setMsgs(prev =>
-        prev.map(m => m.id === pendingId
-          ? { ...m, content: copy.requestFailed(errMsg), pending: false }
-          : m
-        )
-      );
+      const detail = err instanceof Error ? err.message : String(err);
+      const content = cfg.key ? copy.requestFailed(detail) : `${copy.fallback}\n\n${fallbackReply(chunks)}`;
+      setMsgs(prev => prev.map(m => m.id === pendingId ? { ...m, content, pending: false, local: true } : m));
     } finally {
       setBusy(false);
       if (launcherRef.current?.getAttribute('aria-expanded') === 'false') setUnread(true);
@@ -379,11 +395,12 @@ const AiAssistant = () => {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold leading-tight">{copy.title}</p>
                       <p className="text-xs text-white/70 leading-tight truncate">
-                        {cfg.key ? cfg.model : copy.localSearch}
+                        {cfg.key ? cfg.model : ASSISTANT_PROXY ? `${copy.siteMode} · ${cfg.model}` : copy.localSearch}
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
                       <button
+                        disabled={busy}
                         aria-label={copy.clear}
                         onClick={clearChat}
                         className="p-1.5 rounded-lg hover:bg-white/20 transition-colors"
@@ -394,6 +411,7 @@ const AiAssistant = () => {
                       <button
                         onClick={() => setShowSettings(true)}
                         className="p-1.5 rounded-lg hover:bg-white/20 transition-colors"
+                        disabled={busy}
                         aria-label={copy.settings}
                         title={copy.settings}
                       >
@@ -463,6 +481,7 @@ const AiAssistant = () => {
                             void sendMessage(input);
                           }
                         }}
+                        maxLength={2400}
                         aria-label={copy.input}
                         placeholder={copy.input}
                         readOnly={busy}
@@ -481,7 +500,11 @@ const AiAssistant = () => {
                       </button>
                     </div>
                     <p className="text-center text-xs text-slate-600 dark:text-slate-300 mt-2 [@media(max-height:500px)]:hidden">
-                      {cfg.key ? copy.modelHint : copy.localHint}
+                      {cfg.key ? copy.modelHint : (
+                        <button type="button" disabled={busy} className="hover:underline" onClick={() => setShowSettings(true)}>
+                          {ASSISTANT_PROXY ? copy.defaultHint : copy.localHint}
+                        </button>
+                      )}
                     </p>
                   </div>
                 </>

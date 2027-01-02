@@ -7,6 +7,7 @@ import Footer from '@/shared/components/layout/Footer';
 import ScrollToTopButton from '@/shared/components/effects/ScrollToTopButton';
 import ScrollRestoration from '@/shared/components/effects/ScrollRestoration';
 import { ErrorBoundary } from '@/shared/components/ui/ErrorBoundary';
+import { ThemeToggle } from '@/shared/components/controls/ThemeToggle';
 import { AppProviders } from './AppProviders';
 import { AppRoutes } from './routes';
 import { SearchProvider, SearchButton } from '@/features/search';
@@ -64,6 +65,7 @@ export default function App() {
             }}>{uiText.nav.skip}</a>
             <Navigation>
               <div className="assistant-slot"><AssistantEntry /></div>
+              <ThemeToggle />
               <SearchButton />
             </Navigation>
             <main id="main-content" tabIndex={-1} className="flex-1">

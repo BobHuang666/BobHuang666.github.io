@@ -1,7 +1,7 @@
 import { CopyButton } from '@/shared/components/ui/CopyButton';
 /** 档案「科研」Tab：著作成果与课题 */
 import { uiText } from '@/data/uiText';
-import { ArrowUpRight, FlaskConical, BookMarked } from 'lucide-react';
+import { FlaskConical, BookMarked } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageState } from '@/hooks/usePageMemory';
 import type { Research } from '@/types';
@@ -101,9 +101,7 @@ export const ResearchTab = () => (
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-3">
               <h3 className="font-semibold text-base text-slate-900 dark:text-slate-100">
-                {r.paper ? <Link className="hover:underline" to={r.paper.path} state={{ from: 'research' }}>
-                  {r.paper.titleParts.map(part => <span key={part} className="inline-block">{part}</span>)} <ArrowUpRight size={17} className="inline text-[var(--accent)]" aria-hidden="true" />
-                </Link> : r.title}
+                {r.paper ? r.paper.titleParts.map(part => <span key={part} className="inline-block">{part}</span>) : r.title}
               </h3>
               <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${badge(LEVEL_BADGE, r.level)}`}>
                 {r.level}
@@ -131,19 +129,18 @@ export const ResearchTab = () => (
                 </p>
               )}
             </div>
-            <ul
-              className={`mt-3 space-y-1.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed rounded-lg p-3 ${badge(LEVEL_RESULT_BG, r.level)}`}
-            >
-              {r.result
-                .split('\n')
-                .filter(Boolean)
-                .map((line, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" />
-                    <span className="flex-1">{line}</span>
-                  </li>
-                ))}
-            </ul>
+            <div className={`mt-3 text-sm text-slate-700 dark:text-slate-300 leading-relaxed rounded-lg p-3 ${badge(LEVEL_RESULT_BG, r.level)}`}>
+              {r.paper ? <p>{r.result}</p> : (
+                <ul className="space-y-1.5">
+                  {r.result.split('\n').filter(Boolean).map((line, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" />
+                      <span className="flex-1">{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             {r.paper && (
               <Link className="site-text-link mt-2 flex min-h-11 items-center" to={r.paper.path} state={{ from: 'research' }}>
                 查看论文详情 →

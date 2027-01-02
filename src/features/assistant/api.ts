@@ -1,36 +1,34 @@
-/** AI 助手的 LLM 请求适配（OpenAI 兼容流式接口） */
-import type { AssistantApiConfig, AssistantRole } from './types';
+import type { AssistantApiConfig } from './types';
+import { ASSISTANT_PROXY } from './config';
+import { completionBody, type Question } from './protocol';
 
-/** 以 OpenAI 兼容的 chat/completions 流式接口请求回复，逐段回调输出 */
 export async function streamAssistantReply(
-  messages: { role: AssistantRole; content: string }[],
+  question: Question,
   config: AssistantApiConfig,
   onChunk: (text: string) => void,
 ): Promise<void> {
-  const response = await fetch(`${config.base}/chat/completions`, {
+  const personal = Boolean(config.key);
+  const response = await fetch(personal ? `${config.base}/chat/completions` : ASSISTANT_PROXY, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${config.key}` },
-    body: JSON.stringify({
-      model: config.model,
-      messages,
-      max_tokens: 800,
-      temperature: 0.7,
-      stream: true,
-    }),
+    redirect: 'error',
+    credentials: 'omit',
+    signal: AbortSignal.timeout(60000),
+    headers: {
+      'Content-Type': 'application/json',
+      ...(personal && { Authorization: `Bearer ${config.key}` }),
+    },
+    body: JSON.stringify(personal ? completionBody(question, config) : question),
   });
 
-  if (!response.ok) {
-    throw new Error(`API ${response.status}: ${(await response.text()).slice(0, 200)}`);
-  }
-
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  let received = false;
   const reader = response.body?.getReader();
-  if (!reader) throw new Error('The API response has no readable body.');
+  if (!reader) throw new Error('模型未返回内容');
   const decoder = new TextDecoder();
   let buffer = '';
   while (true) {
     const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
+    buffer += done ? decoder.decode() + '\n' : decoder.decode(value, { stream: true });
     const lines = buffer.split('\n');
     buffer = lines.pop() ?? '';
     for (const line of lines) {
@@ -38,10 +36,15 @@ export async function streamAssistantReply(
       if (!data || data === '[DONE]') continue;
       try {
         const text = JSON.parse(data).choices?.[0]?.delta?.content;
-        if (text) onChunk(text);
+        if (typeof text === 'string' && text) {
+          received = true;
+          onChunk(text);
+        }
       } catch {
         // 兼容厂商可能拼接出畸形事件片段，跳过即可
       }
     }
+    if (done) break;
   }
+  if (!received) throw new Error('模型未返回内容');
 }

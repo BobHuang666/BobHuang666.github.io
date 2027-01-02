@@ -1,5 +1,6 @@
 /* 主城场景、传送图、攻略摘要和任务切换。 */
-[data-sky] {
+/* 导航和首页内容是兄弟节点，共用首页按本地时间更新的天空配色。 */
+body:has([data-sky]) {
   --sky-base: #1b1427;
   --sky-horizon: #171121;
   --sky-halo: #583779;
@@ -7,7 +8,7 @@
   --sky-light: #46325e;
   --sky-button: #e6d0f8;
 }
-[data-sky="dawn"] {
+body:has([data-sky="dawn"]) {
   --sky-base: #322a52;
   --sky-horizon: #472e51;
   --sky-halo: #df947c;
@@ -15,7 +16,7 @@
   --sky-light: #905b68;
   --sky-button: #ffdbbf;
 }
-[data-sky="day"] {
+body:has([data-sky="day"]) {
   --sky-base: #16294b;
   --sky-horizon: #14243e;
   --sky-halo: #4686ad;
@@ -23,7 +24,7 @@
   --sky-light: #305b80;
   --sky-button: #bdeaff;
 }
-[data-sky="dusk"] {
+body:has([data-sky="dusk"]) {
   --sky-base: #291a3b;
   --sky-horizon: #311c35;
   --sky-halo: #b85745;
@@ -31,7 +32,7 @@
   --sky-light: #724047;
   --sky-button: #ffcf96;
 }
-.dark [data-sky] { --sky-shade: #0e0b214d; }
+.dark body:has([data-sky]) { --sky-shade: #0e0b214d; }
 [data-sky="day"] .home-district::before { opacity: .42; }
 [data-sky="day"] .portal-link img { filter: hue-rotate(-38deg); }
 [data-sky="dusk"] .portal-link img { filter: hue-rotate(41deg); }
@@ -61,6 +62,33 @@
   .year-invitation { gap: .5rem; font-size: .85rem; }
   .year-invitation span { display: none; }
 }
+.site-header[data-scene="home"] {
+  --canvas: var(--sky-base);
+  --surface: color-mix(in srgb, var(--sky-base) 80%, var(--sky-cloud));
+  --wash: var(--surface);
+  --ink: #fffaff;
+  --muted: color-mix(in srgb, var(--sky-button) 45%, white);
+  --accent: var(--sky-button);
+  --accent-soft: color-mix(in srgb, var(--sky-base) 84%, var(--sky-button));
+  --line: color-mix(in srgb, var(--sky-button) 26%, transparent);
+  --focus: var(--sky-button);
+  color: var(--ink);
+  border-bottom-color: transparent;
+}
+.home-district, .site-header[data-scene="home"]::before {
+  background:
+    linear-gradient(var(--sky-shade, transparent),var(--sky-shade, transparent)),
+    radial-gradient(ellipse 38% 78% at 75% 60%, var(--sky-halo), transparent 94%),
+    radial-gradient(ellipse at 12% 10%, var(--sky-cloud), transparent 57%),
+    var(--sky-base);
+}
+/* 将首屏顶部的渐变向上镜像延伸，吸顶时也能遮住滚过的文字。 */
+.site-header[data-scene="home"]::before {
+  bottom: -1px;
+  background-size: 100% 32rem;
+  transform: scaleY(-1);
+  backdrop-filter: none;
+}
 .home-district {
   --ink: #f8f0ff;
   --muted: #ede5fa;
@@ -74,11 +102,6 @@
   position: relative;
   isolation: isolate;
   color: var(--ink);
-  background:
-    linear-gradient(var(--sky-shade, transparent),var(--sky-shade, transparent)),
-    radial-gradient(ellipse 38% 78% at 75% 60%, var(--sky-halo), transparent 94%),
-    radial-gradient(ellipse at 12% 10%, var(--sky-cloud), transparent 57%),
-    var(--sky-base);
 }
 .home-district::after {
   position: absolute;
@@ -168,19 +191,33 @@
 .portal-ticket strong { color: #f4cc98; border-right: 1px solid #755b88; padding-right: .7rem; }
 .portal-link:is(:hover,:focus-visible) .portal-ticket { border-color: #f4cc98; }
 .home-feed { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6%; padding-block: clamp(1.65rem,3.6vw,3.5rem); }
-.home-feed .shell-title::before {
-  content: "";
-  display: inline-block;
-  width: .33em;
-  height: .85em;
-  margin-right: .48em;
-  border-radius: 1em;
-  transform: skew(-12deg);
-  background: var(--accent);
+.site-section { padding-bottom: clamp(2.6rem, 5vw, 4.5rem); }
+.section-heading { --title-inset: calc(var(--section-title) * .92); margin-bottom: 1rem; }
+.home-featured .section-heading, #projects .section-heading { --title-color: var(--positive); }
+#awards .section-heading { --title-color: var(--warm); }
+.split-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem 1rem; min-height: 44px; }
+.split-heading .site-text-link { display: inline-flex; align-items: center; min-height: 44px; }
+.shell-title {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding-left: var(--title-inset);
+  font-size: var(--section-title);
 }
-.home-feed section:has(.featured-project) .shell-title::before { background: var(--positive); }
-.home-feed .split-heading { margin-bottom: 1rem; align-items: center; }
-.home-feed .site-text-link { display: inline-flex; align-items: center; min-height: 44px; }
+.shell-title::before {
+  content: "";
+  position: absolute;
+  left: .1em;
+  width: .22em;
+  height: .83em;
+  border-radius: .1em;
+  transform: skew(-14deg);
+  background: var(--title-color, var(--accent));
+  box-shadow: .3em 0 color-mix(in srgb, var(--title-color, var(--accent)) 32%, transparent);
+}
+.shell-title::after { content: ""; flex: 1; height: 1px; margin-left: 1rem; background: var(--line); }
+.shell-subtitle { margin: .25rem 0 0 var(--title-inset); color: var(--muted); text-wrap: pretty; }
 .story-line, .featured-project { display: grid; align-items: center; gap: 1rem; padding-block: 1.12rem; border-top: 1px solid var(--line); }
 .story-line { grid-template-columns: 4rem minmax(0,1fr) auto; }
 .story-line :is(time,span), .featured-project small, .skill-stories span { color: var(--muted); font-size: var(--item-meta); font-variant-numeric: tabular-nums; }
